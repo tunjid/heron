@@ -25,6 +25,7 @@ import androidx.compose.foundation.lazy.staggeredgrid.items
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.LookaheadScope
 import androidx.compose.ui.unit.IntOffset
 import com.tunjid.heron.data.core.models.Embed
 import com.tunjid.heron.data.core.models.LinkTarget
@@ -202,61 +203,63 @@ internal fun PostSearchResults(
             }
         }
     }
-    LazyVerticalStaggeredGrid(
-        modifier = modifier.onDominantVideoChange(
-            topLeftInset = {
-                IntOffset(
-                    x = 0,
-                    y = gridState.layoutInfo.beforeContentPadding,
-                ) + paneScaffoldState.topAppBarOffset()
-            },
-            bottomRightInset = {
-                paneScaffoldState.bottomNavVisibleInset()
-            },
-            isEnabled = {
-                paneScaffoldState.paneState.pane == ThreePane.Primary &&
-                    autoPlayTimelineVideos &&
-                    isActivePage()
-            },
-            onIdChanged = { videoId ->
-                if (videoId != null) videoPlayerController.play(videoId = videoId)
-                else videoPlayerController.pauseActiveVideo()
-            },
-        ),
-        state = gridState,
-        cacheWindow = displayState.cacheWindow,
-        columns = StaggeredGridCells.Adaptive(
-            displayState.cardSize(presentation),
-        ),
-        verticalItemSpacing = displayState.verticalItemSpacing(presentation),
-        contentPadding = bottomNavAndInsetPaddingValues(
-            top = UiTokens.statusBarHeight + UiTokens.toolbarHeight + UiTokens.tabsHeight,
-            isCompact = paneScaffoldState.prefersCompactBottomNav,
-        ),
-        horizontalArrangement = Arrangement.spacedBy(
-            displayState.horizontalItemSpacing(presentation),
-        ),
-    ) {
-        items(
-            items = timelineState.tiledItems,
-            key = { it.id },
-            contentType = TimelineItem::contentType,
-            itemContent = { result ->
-                TimelineItem(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .animateItem(),
-                    paneTransitionScope = paneScaffoldState,
-                    presentationLookaheadScope = paneScaffoldState,
-                    now = now,
-                    item = result,
-                    sharedElementPrefix = sharedElementPrefix,
-                    showEngagementMetrics = showEngagementMetrics,
-                    presentation = presentation,
-                    postActions = postActions,
-                )
-            },
-        )
+    LookaheadScope {
+        LazyVerticalStaggeredGrid(
+            modifier = modifier.onDominantVideoChange(
+                topLeftInset = {
+                    IntOffset(
+                        x = 0,
+                        y = gridState.layoutInfo.beforeContentPadding,
+                    ) + paneScaffoldState.topAppBarOffset()
+                },
+                bottomRightInset = {
+                    paneScaffoldState.bottomNavVisibleInset()
+                },
+                isEnabled = {
+                    paneScaffoldState.paneState.pane == ThreePane.Primary &&
+                        autoPlayTimelineVideos &&
+                        isActivePage()
+                },
+                onIdChanged = { videoId ->
+                    if (videoId != null) videoPlayerController.play(videoId = videoId)
+                    else videoPlayerController.pauseActiveVideo()
+                },
+            ),
+            state = gridState,
+            cacheWindow = displayState.cacheWindow,
+            columns = StaggeredGridCells.Adaptive(
+                displayState.cardSize(presentation),
+            ),
+            verticalItemSpacing = displayState.verticalItemSpacing(presentation),
+            contentPadding = bottomNavAndInsetPaddingValues(
+                top = UiTokens.statusBarHeight + UiTokens.toolbarHeight + UiTokens.tabsHeight,
+                isCompact = paneScaffoldState.prefersCompactBottomNav,
+            ),
+            horizontalArrangement = Arrangement.spacedBy(
+                displayState.horizontalItemSpacing(presentation),
+            ),
+        ) {
+            items(
+                items = timelineState.tiledItems,
+                key = { it.id },
+                contentType = TimelineItem::contentType,
+                itemContent = { result ->
+                    TimelineItem(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .animateItem(),
+                        paneTransitionScope = paneScaffoldState,
+                        presentationLookaheadScope = this@LookaheadScope,
+                        now = now,
+                        item = result,
+                        sharedElementPrefix = sharedElementPrefix,
+                        showEngagementMetrics = showEngagementMetrics,
+                        presentation = presentation,
+                        postActions = postActions,
+                    )
+                },
+            )
+        }
     }
     gridState.PivotedTilingEffect(
         items = timelineState.tiledItems,

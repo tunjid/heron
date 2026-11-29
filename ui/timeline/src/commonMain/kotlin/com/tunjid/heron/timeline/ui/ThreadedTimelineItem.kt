@@ -22,6 +22,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -51,12 +52,14 @@ import com.tunjid.heron.data.core.models.TimelineItem
 import com.tunjid.heron.timeline.ui.post.Post
 import com.tunjid.heron.timeline.utilities.authorMuted
 import com.tunjid.heron.timeline.utilities.createdAt
+import com.tunjid.heron.ui.CountDown
 import com.tunjid.heron.ui.PaneTransitionScope
 import com.tunjid.heron.ui.icons.HeronIcons
 import com.tunjid.heron.ui.icons.regular.Commit
 import com.tunjid.heron.ui.icons.regular.LinearScale
 import com.tunjid.heron.ui.modifiers.ifTrue
 import com.tunjid.heron.ui.shapes.Circle
+import com.tunjid.heron.ui.skippableBoundsTransform
 import heron.ui.timeline.generated.resources.Res
 import heron.ui.timeline.generated.resources.see_more_posts
 import heron.ui.timeline.generated.resources.show_more
@@ -124,6 +127,25 @@ internal fun ThreadedPost(
         mutableStateOf(if (isLinear) DefaultMaxPostsInLinearThread else Int.MAX_VALUE)
     }
 
+    // Only animate bounds when the thread's own layout changes. Other changes, like a post
+    // growing as it hydrates, snap.
+    val countDown = remember(::CountDown)
+    var isFirstLayout by remember { mutableStateOf(true) }
+    SideEffect(
+        key1 = isLinear,
+        key2 = presentation,
+        key3 = maxNodes,
+    ) {
+        if (isFirstLayout) isFirstLayout = false
+        else countDown.reset()
+    }
+    val boundsTransform = remember(paneTransitionScope, countDown) {
+        skippableBoundsTransform(
+            delegate = paneTransitionScope.childBoundsTransform,
+            skip = countDown::lapsed,
+        )
+    }
+
     Column(
         modifier = modifier,
     ) {
@@ -156,7 +178,7 @@ internal fun ThreadedPost(
                         .padding(start = depth * IndentPerDepth)
                         .animateBounds(
                             lookaheadScope = presentationLookaheadScope,
-                            boundsTransform = paneTransitionScope.childBoundsTransform,
+                            boundsTransform = boundsTransform,
                         ),
                     paneTransitionScope = paneTransitionScope,
                     presentationLookaheadScope = presentationLookaheadScope,
@@ -191,7 +213,7 @@ internal fun ThreadedPost(
                             .padding(start = 8.dp)
                             .animateBounds(
                                 lookaheadScope = presentationLookaheadScope,
-                                boundsTransform = paneTransitionScope.childBoundsTransform,
+                                boundsTransform = boundsTransform,
                             ),
                         onClick = {
                             postActions.onPostAction(
@@ -213,7 +235,7 @@ internal fun ThreadedPost(
                             .height(4.dp)
                             .animateBounds(
                                 lookaheadScope = presentationLookaheadScope,
-                                boundsTransform = paneTransitionScope.childBoundsTransform,
+                                boundsTransform = boundsTransform,
                             ),
                     )
                 }
@@ -232,7 +254,7 @@ internal fun ThreadedPost(
                         modifier = Modifier
                             .animateBounds(
                                 lookaheadScope = presentationLookaheadScope,
-                                boundsTransform = paneTransitionScope.childBoundsTransform,
+                                boundsTransform = boundsTransform,
                             ),
                     ) {
                         maxNodes += DefaultMaxPostsInLinearThread

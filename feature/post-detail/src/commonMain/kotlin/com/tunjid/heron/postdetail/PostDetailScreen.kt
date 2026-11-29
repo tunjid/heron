@@ -34,6 +34,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.LookaheadScope
+import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.text.intl.Locale
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
@@ -94,12 +96,7 @@ internal fun PostDetailScreen(
     actions: (Action) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val displayState = rememberTimelineDisplayState(
-        extraSpacing = paneScaffoldState.navigationRailInsets::horizontalSpace,
-    )
-    val listState = rememberLazyListState(
-        cacheWindow = displayState.cacheWindow,
-    )
+    val listState = rememberLazyListState()
     val items by rememberUpdatedState(state.items)
 
     val now = remember { Clock.System.now() }
@@ -175,7 +172,7 @@ internal fun PostDetailScreen(
         },
     )
 
-    val currentLanguageTag = Locale.current.toLanguageTag()
+    val currentLanguageTag = LocalLocale.current.toLanguageTag()
     LaunchedEffect(currentLanguageTag) {
         actions(Action.UpdateCurrentLanguageTag(currentLanguageTag))
     }
@@ -184,204 +181,210 @@ internal fun PostDetailScreen(
         modifier = modifier
             .fillMaxSize(),
     ) {
-        LazyColumn(
-            modifier = Modifier
-                .headerBlur(
-                    state = paneScaffoldState.rememberTopAppBarHeaderState(
-                        topAppBarHeight = UiTokens.statusAndToolbarHeight,
-                    ),
-                )
-                .align(Alignment.TopCenter)
-                .padding(horizontal = 8.dp)
-                .fillMaxHeight()
-                .fillMaxRestrictedWidth()
-                .paneClip()
-                .onDominantVideoChange(
-                    topLeftInset = {
-                        IntOffset(
-                            x = 0,
-                            y = listState.layoutInfo.beforeContentPadding,
-                        ) + paneScaffoldState.topAppBarOffset()
-                    },
-                    bottomRightInset = {
-                        paneScaffoldState.bottomNavVisibleInset()
-                    },
-                    isEnabled = {
-                        paneScaffoldState.paneState.pane == ThreePane.Primary &&
-                            state.preferences.local.autoPlayTimelineVideos
-                    },
-                    onIdChanged = { videoId ->
-                        if (videoId != null) videoPlayerController.play(videoId = videoId)
-                        else videoPlayerController.pauseActiveVideo()
-                    },
-                ),
-            state = listState,
-            contentPadding = UiTokens.bottomNavAndInsetPaddingValues(
-                top = UiTokens.statusAndToolbarHeight,
-                isCompact = paneScaffoldState.prefersCompactBottomNav,
-            ),
-            verticalArrangement = Arrangement.spacedBy(displayState.verticalItemSpacing(presentation)),
-            userScrollEnabled = !paneScaffoldState.isTransitionActive,
-        ) {
-            items(
-                items = items,
-                key = TimelineItem::id,
-                contentType = TimelineItem::contentType,
-                itemContent = { item ->
-                    TimelineItem(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .animateItem(),
-                        paneTransitionScope = paneScaffoldState,
-                        presentationLookaheadScope = paneScaffoldState,
-                        now = now,
-                        item = item,
-                        sharedElementPrefix = state.sharedElementPrefix,
-                        showEngagementMetrics = state.preferences.local.showPostEngagementMetrics,
-                        presentation = presentation,
-                        postActions = remember(state.sharedElementPrefix, state.signedInProfileId) {
-                            PostActions { action ->
-                                when (action) {
-                                    is PostAction.OfLinkTarget -> {
-                                        val linkTarget = action.linkTarget
-                                        if (linkTarget is LinkTarget.Navigable) navigateTo(
-                                            pathDestination(
-                                                path = linkTarget.path,
-                                                referringRouteOption = NavigationAction.ReferringRouteOption.Current,
-                                            ),
-                                        )
-                                    }
-
-                                    is PostAction.OfPost -> {
-                                        navigateTo(
-                                            recordDestination(
-                                                referringRouteOption = NavigationAction.ReferringRouteOption.Parent,
-                                                sharedElementPrefix = state.sharedElementPrefix,
-                                                otherModels = buildList {
-                                                    action.warnedAppliedLabels?.let(::add)
-                                                    if (action.isMainPost && action.post.uri == state.anchorPost?.uri) {
-                                                        state.source?.let(::add)
-                                                        state.referringTimelineCursors?.let(::add)
-                                                    }
-                                                },
-                                                record = action.post,
-                                            ),
-                                        )
-                                    }
-
-                                    is PostAction.OfProfile -> {
-                                        if (action.clickedElement == PostAction.OfProfile.ClickedElement.Name &&
-                                            action.profile.verificationBadge() != null
-                                        ) {
-                                            verificationsSheetState.show(action.profile.did)
-                                        } else navigateTo(
-                                            profileDestination(
-                                                referringRouteOption = NavigationAction.ReferringRouteOption.Current,
-                                                profile = action.profile,
-                                                avatarSharedElementKey = action.post.avatarSharedElementKey(
-                                                    prefix = state.sharedElementPrefix,
-                                                    quotingPostUri = action.quotingPostUri,
-                                                )
-                                                    .takeIf { action.post.author.did == action.profile.did },
-                                            ),
-                                        )
-                                    }
-
-                                    is PostAction.OfRecord -> {
-                                        val record = action.record
-                                        navigateTo(
-                                            recordDestination(
-                                                referringRouteOption = NavigationAction.ReferringRouteOption.Parent,
-                                                sharedElementPrefix = action.sharedElementPrefix(
-                                                    prefix = state.sharedElementPrefix,
-                                                ),
-                                                record = record,
-                                            ),
-                                        )
-                                    }
-
-                                    is PostAction.OfMedia -> {
-                                        navigateTo(
-                                            galleryDestination(
-                                                post = action.post,
-                                                media = action.media,
-                                                startIndex = action.index,
-                                                sharedElementPrefix = state.sharedElementPrefix.withEmbeddingPostUriPrefix(
-                                                    embeddingPostUri = action.quotingPostUri,
-                                                ),
-                                                otherModels = when {
-                                                    action.isMainPost && action.post.uri == state.anchorPost?.uri -> buildList {
-                                                        state.source?.let(::add)
-                                                        state.referringTimelineCursors?.let(::add)
-                                                    }
-                                                    else -> emptyList()
-                                                },
-                                            ),
-                                        )
-                                    }
-
-                                    is PostAction.OfReply -> {
-                                        navigateTo(
-                                            if (paneScaffoldState.isSignedOut) signInDestination()
-                                            else composePostDestination(
-                                                type = Reply(
-                                                    parent = action.post,
-                                                ),
-                                                sharedElementPrefix = state.sharedElementPrefix,
-                                            ),
-                                        )
-                                    }
-
-                                    is PostAction.OfMetadata -> {
-                                        when (val postMetadata = action.metadata) {
-                                            is PostMetadata.Likes -> navigateTo(
-                                                postLikesDestination(
-                                                    profileId = postMetadata.profileId,
-                                                    postRecordKey = postMetadata.postRecordKey,
-                                                ),
-                                            )
-
-                                            is PostMetadata.Quotes -> navigateTo(
-                                                postQuotesDestination(
-                                                    profileId = postMetadata.profileId,
-                                                    postRecordKey = postMetadata.postRecordKey,
-                                                ),
-                                            )
-
-                                            is PostMetadata.Reposts -> navigateTo(
-                                                postRepostsDestination(
-                                                    profileId = postMetadata.profileId,
-                                                    postRecordKey = postMetadata.postRecordKey,
-                                                ),
-                                            )
-
-                                            is PostMetadata.Gate ->
-                                                if (state.signedInProfileId == postMetadata.postUri.profileId()) {
-                                                    items.firstOrNull { it.post.uri == postMetadata.postUri }
-                                                        ?.let(threadGateSheetState::show)
-                                                }
-                                        }
-                                    }
-
-                                    is PostAction.OfInteraction -> {
-                                        postInteractionSheetState.onInteraction(action)
-                                    }
-
-                                    is PostAction.OfMore -> {
-                                        postOptionsSheetState.showOptions(action.post)
-                                    }
-
-                                    is PostAction.RecordInteraction ->
-                                        actions(Action.RecordInteraction(action))
-                                }
-                            }
-                        },
-                    )
-                },
+        LookaheadScope {
+            val displayState = rememberTimelineDisplayState(
+                extraSpacing = paneScaffoldState.navigationRailInsets::horizontalSpace,
             )
-            // Allow for scrolling to the post selected even if others came before.
-            item {
-                Spacer(Modifier.height(400.dp))
+            LazyColumn(
+                modifier = Modifier
+                    .headerBlur(
+                        state = paneScaffoldState.rememberTopAppBarHeaderState(
+                            topAppBarHeight = UiTokens.statusAndToolbarHeight,
+                        ),
+                    )
+                    .align(Alignment.TopCenter)
+                    .padding(horizontal = 8.dp)
+                    .fillMaxHeight()
+                    .fillMaxRestrictedWidth()
+                    .paneClip()
+                    .onDominantVideoChange(
+                        topLeftInset = {
+                            IntOffset(
+                                x = 0,
+                                y = listState.layoutInfo.beforeContentPadding,
+                            ) + paneScaffoldState.topAppBarOffset()
+                        },
+                        bottomRightInset = {
+                            paneScaffoldState.bottomNavVisibleInset()
+                        },
+                        isEnabled = {
+                            paneScaffoldState.paneState.pane == ThreePane.Primary &&
+                                state.preferences.local.autoPlayTimelineVideos
+                        },
+                        onIdChanged = { videoId ->
+                            if (videoId != null) videoPlayerController.play(videoId = videoId)
+                            else videoPlayerController.pauseActiveVideo()
+                        },
+                    ),
+                state = listState,
+                cacheWindow = displayState.cacheWindow,
+                contentPadding = UiTokens.bottomNavAndInsetPaddingValues(
+                    top = UiTokens.statusAndToolbarHeight,
+                    isCompact = paneScaffoldState.prefersCompactBottomNav,
+                ),
+                verticalArrangement = Arrangement.spacedBy(displayState.verticalItemSpacing(presentation)),
+                userScrollEnabled = !paneScaffoldState.isTransitionActive,
+            ) {
+                items(
+                    items = items,
+                    key = TimelineItem::id,
+                    contentType = TimelineItem::contentType,
+                    itemContent = { item ->
+                        TimelineItem(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .animateItem(),
+                            paneTransitionScope = paneScaffoldState,
+                            presentationLookaheadScope = this@LookaheadScope,
+                            now = now,
+                            item = item,
+                            sharedElementPrefix = state.sharedElementPrefix,
+                            showEngagementMetrics = state.preferences.local.showPostEngagementMetrics,
+                            presentation = presentation,
+                            postActions = remember(state.sharedElementPrefix, state.signedInProfileId) {
+                                PostActions { action ->
+                                    when (action) {
+                                        is PostAction.OfLinkTarget -> {
+                                            val linkTarget = action.linkTarget
+                                            if (linkTarget is LinkTarget.Navigable) navigateTo(
+                                                pathDestination(
+                                                    path = linkTarget.path,
+                                                    referringRouteOption = NavigationAction.ReferringRouteOption.Current,
+                                                ),
+                                            )
+                                        }
+
+                                        is PostAction.OfPost -> {
+                                            navigateTo(
+                                                recordDestination(
+                                                    referringRouteOption = NavigationAction.ReferringRouteOption.Parent,
+                                                    sharedElementPrefix = state.sharedElementPrefix,
+                                                    otherModels = buildList {
+                                                        action.warnedAppliedLabels?.let(::add)
+                                                        if (action.isMainPost && action.post.uri == state.anchorPost?.uri) {
+                                                            state.source?.let(::add)
+                                                            state.referringTimelineCursors?.let(::add)
+                                                        }
+                                                    },
+                                                    record = action.post,
+                                                ),
+                                            )
+                                        }
+
+                                        is PostAction.OfProfile -> {
+                                            if (action.clickedElement == PostAction.OfProfile.ClickedElement.Name &&
+                                                action.profile.verificationBadge() != null
+                                            ) {
+                                                verificationsSheetState.show(action.profile.did)
+                                            } else navigateTo(
+                                                profileDestination(
+                                                    referringRouteOption = NavigationAction.ReferringRouteOption.Current,
+                                                    profile = action.profile,
+                                                    avatarSharedElementKey = action.post.avatarSharedElementKey(
+                                                        prefix = state.sharedElementPrefix,
+                                                        quotingPostUri = action.quotingPostUri,
+                                                    )
+                                                        .takeIf { action.post.author.did == action.profile.did },
+                                                ),
+                                            )
+                                        }
+
+                                        is PostAction.OfRecord -> {
+                                            val record = action.record
+                                            navigateTo(
+                                                recordDestination(
+                                                    referringRouteOption = NavigationAction.ReferringRouteOption.Parent,
+                                                    sharedElementPrefix = action.sharedElementPrefix(
+                                                        prefix = state.sharedElementPrefix,
+                                                    ),
+                                                    record = record,
+                                                ),
+                                            )
+                                        }
+
+                                        is PostAction.OfMedia -> {
+                                            navigateTo(
+                                                galleryDestination(
+                                                    post = action.post,
+                                                    media = action.media,
+                                                    startIndex = action.index,
+                                                    sharedElementPrefix = state.sharedElementPrefix.withEmbeddingPostUriPrefix(
+                                                        embeddingPostUri = action.quotingPostUri,
+                                                    ),
+                                                    otherModels = when {
+                                                        action.isMainPost && action.post.uri == state.anchorPost?.uri -> buildList {
+                                                            state.source?.let(::add)
+                                                            state.referringTimelineCursors?.let(::add)
+                                                        }
+                                                        else -> emptyList()
+                                                    },
+                                                ),
+                                            )
+                                        }
+
+                                        is PostAction.OfReply -> {
+                                            navigateTo(
+                                                if (paneScaffoldState.isSignedOut) signInDestination()
+                                                else composePostDestination(
+                                                    type = Reply(
+                                                        parent = action.post,
+                                                    ),
+                                                    sharedElementPrefix = state.sharedElementPrefix,
+                                                ),
+                                            )
+                                        }
+
+                                        is PostAction.OfMetadata -> {
+                                            when (val postMetadata = action.metadata) {
+                                                is PostMetadata.Likes -> navigateTo(
+                                                    postLikesDestination(
+                                                        profileId = postMetadata.profileId,
+                                                        postRecordKey = postMetadata.postRecordKey,
+                                                    ),
+                                                )
+
+                                                is PostMetadata.Quotes -> navigateTo(
+                                                    postQuotesDestination(
+                                                        profileId = postMetadata.profileId,
+                                                        postRecordKey = postMetadata.postRecordKey,
+                                                    ),
+                                                )
+
+                                                is PostMetadata.Reposts -> navigateTo(
+                                                    postRepostsDestination(
+                                                        profileId = postMetadata.profileId,
+                                                        postRecordKey = postMetadata.postRecordKey,
+                                                    ),
+                                                )
+
+                                                is PostMetadata.Gate ->
+                                                    if (state.signedInProfileId == postMetadata.postUri.profileId()) {
+                                                        items.firstOrNull { it.post.uri == postMetadata.postUri }
+                                                            ?.let(threadGateSheetState::show)
+                                                    }
+                                            }
+                                        }
+
+                                        is PostAction.OfInteraction -> {
+                                            postInteractionSheetState.onInteraction(action)
+                                        }
+
+                                        is PostAction.OfMore -> {
+                                            postOptionsSheetState.showOptions(action.post)
+                                        }
+
+                                        is PostAction.RecordInteraction ->
+                                            actions(Action.RecordInteraction(action))
+                                    }
+                                }
+                            },
+                        )
+                    },
+                )
+                // Allow for scrolling to the post selected even if others came before.
+                item {
+                    Spacer(Modifier.height(400.dp))
+                }
             }
         }
     }
