@@ -40,7 +40,6 @@ import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.unit.dp
 import com.tunjid.heron.data.core.models.AppliedLabels
 import com.tunjid.heron.data.core.models.Embed
-import com.tunjid.heron.data.core.models.Event
 import com.tunjid.heron.data.core.models.ExternalEmbed
 import com.tunjid.heron.data.core.models.LinkTarget
 import com.tunjid.heron.data.core.models.MediaList
@@ -170,13 +169,10 @@ internal fun QuotedPost(
                         paneTransitionScope = paneTransitionScope,
                         // Quotes are exclusively in blog view types
                         presentation = Timeline.Presentation.Text.WithEmbed,
-                        onClick = {
-                            // Events open in app, everything else opens its link.
-                            when (val externalRecord = quotedPost.externalEmbeddedRecord) {
-                                is Event -> onEmbeddedRecordClicked(externalRecord)
-                                else -> uriHandler.openUri(embed.uri.uri)
-                            }
+                        onUriClicked = { uri ->
+                            uriHandler.openUri(uri.uri)
                         },
+                        onRecordClicked = onEmbeddedRecordClicked,
                         onRecordInteraction = onRecordInteraction,
                     )
 
