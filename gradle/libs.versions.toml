@@ -1,5 +1,5 @@
  [versions]
-agp = "9.3.3"
+agp = "9.5.3"
 android-desugar-jdk-libs = "2.1.5"
 androidx-activityCompose = "1.13.0"
 androidx-appcompat = "1.8.0"
