@@ -34,7 +34,6 @@ import com.tunjid.heron.data.core.models.AppliedLabels
 import com.tunjid.heron.data.core.models.AppliedLabels.Companion.withLabels
 import com.tunjid.heron.data.core.models.Constants
 import com.tunjid.heron.data.core.models.Embed
-import com.tunjid.heron.data.core.models.Event
 import com.tunjid.heron.data.core.models.ExternalEmbed
 import com.tunjid.heron.data.core.models.FeedGenerator
 import com.tunjid.heron.data.core.models.FeedList
@@ -115,12 +114,14 @@ fun PostEmbed(
                     presentation = presentation,
                     isBlurred = isBlurred,
                     paneTransitionScope = paneTransitionScope,
-                    onClick = {
-                        // Events open in app, everything else opens its link.
-                        when (externalEmbeddedRecord) {
-                            is Event -> onEmbeddedRecordClicked(externalEmbeddedRecord, null)
-                            else -> uriHandler.openUri(embed.uri.uri)
-                        }
+                    onUriClicked = { uri ->
+                        uriHandler.openUri(uri.uri)
+                    },
+                    onRecordClicked = { record ->
+                        onEmbeddedRecordClicked(
+                            record,
+                            null,
+                        )
                     },
                     onRecordInteraction = onRecordInteraction,
                 )

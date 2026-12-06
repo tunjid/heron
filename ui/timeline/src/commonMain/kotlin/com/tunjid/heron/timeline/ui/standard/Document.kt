@@ -54,7 +54,9 @@ import com.tunjid.heron.ui.RecordTitle
 import com.tunjid.heron.ui.icons.HeronIcons
 import com.tunjid.heron.ui.icons.regular.Star
 import com.tunjid.heron.ui.rememberLatchedState
+import com.tunjid.heron.ui.subtitleSharedElementKey
 import com.tunjid.heron.ui.text.CommonStrings
+import com.tunjid.heron.ui.titleSharedElementKey
 import heron.ui.core.generated.resources.standard_publication_subscribe_to
 import heron.ui.core.generated.resources.standard_publication_unsubscribe_from
 import heron.ui.timeline.generated.resources.Res
@@ -88,27 +90,46 @@ fun Document(
             avatarSpacing = 8.dp,
             avatar = {
                 document.coverImage?.let { cover ->
-                    AsyncImage(
+                    PaneStickySharedElement(
+                        boundsTransform = sharedElementBoundsTransform,
+                        clipInOverlayDuringTransition = paneOverlayClip,
                         modifier = Modifier
                             .size(56.dp),
-                        args = remember(
-                            cover,
-                        ) {
-                            ImageArgs(
-                                url = cover.uri,
-                                contentScale = ContentScale.Crop,
-                                contentDescription = null,
-                                shape = DocumentCollectionShape,
-                            )
-                        },
-                    )
+                        sharedContentState = rememberSharedContentState(
+                            key = document.avatarSharedElementKey(
+                                prefix = sharedElementPrefix,
+                            ),
+                        ),
+                    ) {
+                        AsyncImage(
+                            modifier = Modifier
+                                .fillParentAxisIfFixedOrWrap(),
+                            args = remember(
+                                cover,
+                            ) {
+                                ImageArgs(
+                                    url = cover.uri,
+                                    contentScale = ContentScale.Crop,
+                                    contentDescription = null,
+                                    shape = DocumentCollectionShape,
+                                )
+                            },
+                        )
+                    }
                 }
             },
             label = {
-                RecordTitle(
-                    title = document.title,
-                    maxLines = 2,
-                )
+                DocumentSharedElement(
+                    key = titleSharedElementKey(
+                        prefix = sharedElementPrefix,
+                        type = document.uri,
+                    ),
+                ) {
+                    RecordTitle(
+                        title = document.title,
+                        maxLines = 2,
+                    )
+                }
                 Spacer(Modifier.height(2.dp))
 
                 if (onPublicationClicked != null) document.publication?.let { publication ->
@@ -153,9 +174,16 @@ fun Document(
                             }
                         },
                         description = {
-                            RecordSubtitle(
-                                subtitle = publisherDescription,
-                            )
+                            DocumentSharedElement(
+                                key = subtitleSharedElementKey(
+                                    prefix = sharedElementPrefix,
+                                    type = document.uri,
+                                ),
+                            ) {
+                                RecordSubtitle(
+                                    subtitle = publisherDescription,
+                                )
+                            }
                         },
                         onClick = {
                             onPublicationClicked(publication)
@@ -166,41 +194,84 @@ fun Document(
         )
 
         document.description.takeUnless(String?::isNullOrEmpty)?.let {
-            RecordText(
-                text = it,
-            )
+            DocumentSharedElement(
+                key = document.sharedElementKey(
+                    prefix = sharedElementPrefix,
+                    part = "description",
+                ),
+            ) {
+                RecordText(
+                    text = it,
+                )
+            }
         }
-        LabelFlowRow {
-            RecordBlurb(
-                remember(document.publishedAt) {
-                    document.publishDate()
-                },
-            )
-
-            document.tags
-                .take(3)
-                .forEach {
-                    Label(
-                        contentDescription = it,
-                        isElevated = true,
-                        icon = {},
-                        description = {
-                            RecordBlurb(it)
-                        },
-                        onClick = {},
-                    )
-                }
-
-            if (onRecommendationToggled != null) RecommendButton(
-                document = document,
-                onRecommendationToggled = onRecommendationToggled,
-            )
-
-            if (onSubscriptionToggled != null) SubscribeButton(
+        DocumentSharedElement(
+            key = document.sharedElementKey(
+                prefix = sharedElementPrefix,
+                part = "labels",
+            ),
+        ) {
+            DocumentLabels(
                 document = document,
                 onSubscriptionToggled = onSubscriptionToggled,
+                onRecommendationToggled = onRecommendationToggled,
             )
         }
+    }
+}
+
+@Composable
+private fun DocumentLabels(
+    document: StandardDocument,
+    onSubscriptionToggled: ((StandardPublication, StandardSubscription?) -> Unit)?,
+    onRecommendationToggled: ((StandardDocument) -> Unit)?,
+) {
+    LabelFlowRow {
+        RecordBlurb(
+            remember(document.publishedAt) {
+                document.publishDate()
+            },
+        )
+
+        document.tags
+            .take(3)
+            .forEach {
+                Label(
+                    contentDescription = it,
+                    isElevated = true,
+                    icon = {},
+                    description = {
+                        RecordBlurb(it)
+                    },
+                    onClick = {},
+                )
+            }
+
+        if (onRecommendationToggled != null) RecommendButton(
+            document = document,
+            onRecommendationToggled = onRecommendationToggled,
+        )
+
+        if (onSubscriptionToggled != null) SubscribeButton(
+            document = document,
+            onSubscriptionToggled = onSubscriptionToggled,
+        )
+    }
+}
+
+@Composable
+private fun PaneTransitionScope.DocumentSharedElement(
+    key: String,
+    content: @Composable () -> Unit,
+) {
+    PaneStickySharedElement(
+        boundsTransform = sharedElementBoundsTransform,
+        clipInOverlayDuringTransition = paneOverlayClip,
+        sharedContentState = rememberSharedContentState(
+            key = key,
+        ),
+    ) {
+        content()
     }
 }
 
@@ -282,6 +353,11 @@ private fun RecommendButton(
         },
     )
 }
+
+private fun StandardDocument.sharedElementKey(
+    prefix: String,
+    part: String,
+): String = "$prefix-${uri.uri}-$part"
 
 private fun StandardDocument.publishDate(): String =
     publishedAt
