@@ -28,4 +28,6 @@
     <string name="reply_hint">Write a reply…</string>
     <string name="reply_desc">Reply input</string>
     <string name="reply_send">Reply</string>
+    <string name="expand_alt_text">Show full alt text</string>
+    <string name="collapse_alt_text">Collapse alt text</string>
 </resources>
