@@ -58,6 +58,12 @@ valkyrie {
     }
 }
 
+// KSP's Kotlin/Native tasks read the generated commonMain sources, but Valkyrie
+// registers them as a plain path, so declare the dependency.
+tasks.withType<com.google.devtools.ksp.gradle.KspAATask>().configureEach {
+    dependsOn("generateValkyrieImageVectorCommonMain")
+}
+
 abstract class GenerateIosIconAssets : DefaultTask() {
 
     @get:InputDirectory

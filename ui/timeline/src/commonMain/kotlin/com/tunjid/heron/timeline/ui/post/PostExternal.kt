@@ -81,7 +81,8 @@ fun ExternalEmbedPreview(
             presentation = Timeline.Presentation.Text.WithEmbed,
             isBlurred = false,
             paneTransitionScope = paneTransitionScope,
-            onClick = {},
+            onUriClicked = {},
+            onRecordClicked = {},
             onRecordInteraction = {},
         )
     }
@@ -96,13 +97,25 @@ internal fun PostExternalEmbed(
     presentation: Timeline.Presentation,
     isBlurred: Boolean,
     paneTransitionScope: PaneTransitionScope,
-    onClick: () -> Unit,
+    onUriClicked: (GenericUri) -> Unit,
+    onRecordClicked: (Record.Embeddable.External) -> Unit,
     onRecordInteraction: (PostAction.RecordInteraction) -> Unit,
 ) = with(paneTransitionScope) {
     val gif = remember(feature) { feature.asEmbeddedGifOrNull() }
     FeatureContainer(
         modifier = Modifier,
-        onClick = onClick,
+        onClick = {
+            when (externalRecord) {
+                is Event,
+                is StandardPublication,
+                -> onRecordClicked(
+                    externalRecord,
+                )
+                // There's no document destination in app, open the browser
+                is StandardDocument -> onUriClicked(feature.uri)
+                null -> Unit
+            }
+        },
     ) {
         Column(
             verticalArrangement = spacedBy(8.dp),
@@ -148,8 +161,18 @@ internal fun PostExternalEmbed(
                         ),
                         document = record,
                         // The publication below already shows itself and offers subscribing.
-                        onPublicationClicked = null,
-                        onSubscriptionToggled = null,
+                        onPublicationClicked = { publication ->
+                            onRecordClicked(
+                                publication,
+                            )
+                        },
+                        onSubscriptionToggled = { toggledPublication, _ ->
+                            onRecordInteraction(
+                                PostAction.OfPublicationSubscription(
+                                    publication = toggledPublication,
+                                ),
+                            )
+                        },
                         onRecommendationToggled = { document ->
                             onRecordInteraction(
                                 PostAction.OfDocumentRecommendation(
@@ -297,10 +320,7 @@ private inline fun Record.Embeddable.External.onEachRecord(
         block(1, 0, this)
     }
     is StandardDocument -> {
-        block(2, 0, this)
-        publication?.let {
-            block(2, 1, it)
-        }
+        block(1, 0, this)
     }
     is StandardPublication -> {
         block(1, 0, this)

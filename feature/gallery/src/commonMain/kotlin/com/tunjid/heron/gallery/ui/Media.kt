@@ -17,17 +17,22 @@
 package com.tunjid.heron.gallery.ui
 
 import androidx.compose.animation.SharedTransitionScope
+import androidx.compose.animation.animateContentSize
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.PolygonShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -35,13 +40,17 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
@@ -75,6 +84,7 @@ import com.tunjid.heron.ui.icons.automirrored.VolumeOff
 import com.tunjid.heron.ui.icons.automirrored.VolumeUp
 import com.tunjid.heron.ui.icons.regular.Close
 import com.tunjid.heron.ui.isPrimaryOrActive
+import com.tunjid.heron.ui.modifiers.ifTrue
 import com.tunjid.heron.ui.modifiers.shapedClickable
 import com.tunjid.heron.ui.scaffold.navigation.NavigationAction
 import com.tunjid.heron.ui.scaffold.navigation.pathDestination
@@ -84,6 +94,8 @@ import com.tunjid.heron.ui.shapes.Rectangle
 import com.tunjid.heron.ui.text.CommonStrings
 import com.tunjid.treenav.compose.UpdatedMovableStickySharedElementOf
 import heron.feature.gallery.generated.resources.Res
+import heron.feature.gallery.generated.resources.collapse_alt_text
+import heron.feature.gallery.generated.resources.expand_alt_text
 import heron.feature.gallery.generated.resources.mute_video
 import heron.feature.gallery.generated.resources.unmute_video
 import heron.ui.core.generated.resources.close
@@ -272,22 +284,68 @@ internal fun MediaCreatorAndDescription(
                 )
             },
         )
-        val altText = (media as? GalleryItem.Media.Photo)?.image?.alt
-        if (!altText.isNullOrBlank()) {
-            ElevatedCard(
-                modifier = Modifier
-                    .fillMaxWidth(),
-            ) {
-                Text(
-                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
-                    text = altText,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    maxLines = 3,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
+        val altText = when (media) {
+            is GalleryItem.Media.Photo -> media.image.alt
+            is GalleryItem.Media.Video -> media.video.alt
         }
+        if (!altText.isNullOrBlank()) MediaAltText(
+            modifier = Modifier
+                .fillMaxWidth(),
+            altText = altText,
+        )
+    }
+}
+
+@Composable
+private fun MediaAltText(
+    modifier: Modifier = Modifier,
+    altText: String,
+) {
+    var isExpanded by remember(altText) { mutableStateOf(false) }
+    var hasOverflow by remember(altText) { mutableStateOf(false) }
+    val scrollState = remember(altText) { ScrollState(initial = 0) }
+
+    val windowInfo = LocalWindowInfo.current
+    val density = LocalDensity.current
+    val maxExpandedHeight = with(density) {
+        (windowInfo.containerSize.height * MaxExpandedAltTextHeightFraction).toDp()
+    }
+
+    ElevatedCard(
+        modifier = modifier
+            .animateContentSize(),
+    ) {
+        Text(
+            modifier = Modifier
+                .ifTrue(isExpanded) {
+                    heightIn(max = maxExpandedHeight)
+                }
+                .clickable(
+                    enabled = isExpanded || hasOverflow,
+                    onClickLabel = stringResource(
+                        if (isExpanded) Res.string.collapse_alt_text
+                        else Res.string.expand_alt_text,
+                    ),
+                    onClick = { isExpanded = !isExpanded },
+                )
+                .ifTrue(isExpanded) {
+                    verticalScroll(scrollState)
+                }
+                .padding(
+                    horizontal = 12.dp,
+                    vertical = 8.dp,
+                ),
+            text = altText,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurface,
+            maxLines =
+            if (isExpanded) Int.MAX_VALUE
+            else CollapsedAltTextMaxLines,
+            overflow = TextOverflow.Ellipsis,
+            onTextLayout = { result ->
+                if (!isExpanded) hasOverflow = result.hasVisualOverflow
+            },
+        )
     }
 }
 
@@ -479,5 +537,7 @@ internal val OverlayIconSize = 36.dp
 internal val OverlayIconTint = Color.LightGray
 
 private const val UnmatchedPrefix = "UnmatchedPrefix"
+private const val CollapsedAltTextMaxLines = 8
+private const val MaxExpandedAltTextHeightFraction = 0.5f
 private const val VisibleOverlayZIndex = 1f
 private const val InVisibleOverlayZIndex = -1f

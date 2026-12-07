@@ -145,7 +145,7 @@ private fun SingleMemberTitle(
     paneScaffoldState: PaneScaffoldState,
     onProfileClicked: (Profile) -> Unit,
 ) = with(paneScaffoldState) {
-    val profile = participants.firstOrNull { it.did != signedInProfileId } ?: return
+    val profile = participants.firstOrNull { it.did != signedInProfileId } ?: return@with
     AttributionLayout(
         avatar = {
             UpdatedMovableStickySharedElementOf(

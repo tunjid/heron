@@ -68,8 +68,7 @@ class ExoplayerController(
     context: Context,
     private val scope: CoroutineScope,
     private val diffingDispatcher: CoroutineDispatcher,
-) : VideoPlayerController,
-    Player.Listener {
+) : VideoPlayerController {
 
     /**
      * A [Job] for diffing the [ExoPlayer] playlist such that changing the active video does not discard buffered
@@ -86,6 +85,24 @@ class ExoplayerController(
     private val states = VideoPlayerStates(
         onEvicted = ::onStateEvicted,
     )
+
+    private val playerListener = object : Player.Listener {
+        override fun onPlaybackStateChanged(playbackState: Int) {
+            player?.currentMediaItem?.let(::currentMediaItem::set)
+        }
+
+        override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) {
+            player?.currentMediaItem?.let(::currentMediaItem::set)
+        }
+
+        override fun onTimelineChanged(timeline: Timeline, reason: Int) {
+            player?.currentMediaItem?.let(::currentMediaItem::set)
+        }
+
+        override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
+            currentMediaItem = mediaItem
+        }
+    }
 
     override var isMuted: Boolean by states::isMuted
 
@@ -107,7 +124,7 @@ class ExoplayerController(
     init {
         player = exoPlayer(context = context).apply {
             // The first listener should always be the ExoplayerManager
-            addListener(this@ExoplayerController)
+            addListener(playerListener)
             // Bind active video to restore its properties and attach its listener
             val hasActiveVideo = states.activeState?.let(::bind) != null
             playWhenReady = states.activeState?.autoplay == true
@@ -231,22 +248,6 @@ class ExoplayerController(
         )
     }
 
-    override fun onPlaybackStateChanged(playbackState: Int) {
-        player?.currentMediaItem?.let(::currentMediaItem::set)
-    }
-
-    override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) {
-        player?.currentMediaItem?.let(::currentMediaItem::set)
-    }
-
-    override fun onTimelineChanged(timeline: Timeline, reason: Int) {
-        player?.currentMediaItem?.let(::currentMediaItem::set)
-    }
-
-    override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
-        currentMediaItem = mediaItem
-    }
-
     override fun registerVideo(
         videoUrl: String,
         videoId: String,
@@ -297,9 +298,6 @@ class ExoplayerController(
                 existingItems.filterNot { it.mediaId == state.videoId }
             }
         }
-    }
-
-    override fun onPlayerError(error: PlaybackException) {
     }
 
     private fun playAsync(

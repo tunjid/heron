@@ -62,3 +62,9 @@ lexicons {
         suspending.set(true)
     }
 }
+
+// KSP's Kotlin/Native tasks read the generated commonMain sources, but the
+// generator registers them as a plain path, so declare the dependency.
+tasks.withType<com.google.devtools.ksp.gradle.KspAATask>().configureEach {
+    dependsOn("generateLexicons")
+}
