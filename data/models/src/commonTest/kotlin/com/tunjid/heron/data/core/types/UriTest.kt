@@ -407,4 +407,197 @@ class UriTest {
         val input = "$authority/${ProfileLinkUri.NAMESPACE}/$rkey"
         assertNull(input.asEmbeddableRecordUriOrNull())
     }
+
+    // ----- Spaces -----
+
+    private val spaceAuthority = "did:plc:space123"
+    private val spaceType = "com.example.forum"
+    private val skey = "general"
+    private val spaceRef = "at:space/$spaceAuthority/$spaceType/$skey"
+
+    private fun spaceRecordUri(
+        collection: String,
+    ) = "$spaceRef/$authority/$collection/$rkey"
+
+    @Test
+    fun asRecordUriOrNull_spaceRecordKeepsCollectionType() {
+        val post = spaceRecordUri(collection = PostUri.NAMESPACE)
+        val parsedPost = post.asRecordUriOrNull()
+        assertIs<PostUri>(parsedPost)
+        assertEquals(post, parsedPost.uri)
+
+        assertIs<ListUri>(spaceRecordUri(collection = ListUri.NAMESPACE).asRecordUriOrNull())
+        assertIs<EventUri>(spaceRecordUri(collection = EventUri.NAMESPACE).asRecordUriOrNull())
+    }
+
+    @Test
+    fun asRecordUriOrNull_spaceRecordUnknownCollectionBecomesUnknownRecordUri() {
+        val input = spaceRecordUri(collection = "made.up.collection")
+        val parsed = input.asRecordUriOrNull()
+        assertIs<UnknownRecordUri>(parsed)
+        assertEquals(input, parsed.uri)
+    }
+
+    @Test
+    fun asRecordUriOrNull_spaceRecordIsNotRewrittenWithAtProtoPrefix() {
+        val input = spaceRecordUri(collection = PostUri.NAMESPACE)
+        val parsed = input.asRecordUriOrNull()
+        assertIs<PostUri>(parsed)
+        assertEquals(input, parsed.uri)
+        assertEquals(false, parsed.uri.startsWith("at://"))
+    }
+
+    @Test
+    fun asRecordUriOrNull_spaceRecordWithoutPrefixIsNotInSpace() {
+        // Without "at:space/" the string is read as an unprefixed public URI, never a space one.
+        val input = spaceRecordUri(collection = PostUri.NAMESPACE)
+            .removePrefix(SpaceRef.PREFIX)
+        val parsed = input.asRecordUriOrNull()
+        assertEquals(false, parsed?.isInSpace)
+        assertNull(input.asSpaceRefOrNull())
+    }
+
+    @Test
+    fun asRecordUriOrNull_oldAlphaSpaceSyntaxIsNotASpaceRecord() {
+        val input = "at://$spaceAuthority/space/$spaceType/$skey/$authority/${PostUri.NAMESPACE}/$rkey"
+        val parsed = input.asRecordUriOrNull()
+        assertIs<UnknownRecordUri>(parsed)
+        assertEquals(false, parsed.isInSpace)
+    }
+
+    @Test
+    fun spaceRecord_accessorsResolveAuthorCollectionAndRkey() {
+        val parsed = spaceRecordUri(collection = PostUri.NAMESPACE).asRecordUriOrNull()
+        assertIs<PostUri>(parsed)
+        assertEquals(ProfileId(authority), parsed.profileId())
+        assertEquals(RecordKey(rkey), parsed.recordKey)
+        assertEquals(PostUri.NAMESPACE, parsed.requireCollection())
+    }
+
+    @Test
+    fun spaceRecord_isInSpaceAndResolvesItsSpace() {
+        val parsed = spaceRecordUri(collection = PostUri.NAMESPACE).asRecordUriOrNull()
+        assertIs<PostUri>(parsed)
+        assertEquals(true, parsed.isInSpace)
+
+        val space = parsed.spaceRefOrNull()
+        assertEquals(SpaceRef(spaceRef), space)
+        assertEquals(ProfileId(spaceAuthority), space?.authority)
+        assertEquals(spaceType, space?.spaceType)
+        assertEquals(skey, space?.skey)
+    }
+
+    @Test
+    fun publicRecord_isNotInSpace() {
+        val parsed = "at://$authority/${PostUri.NAMESPACE}/$rkey".asRecordUriOrNull()
+        assertIs<PostUri>(parsed)
+        assertEquals(false, parsed.isInSpace)
+        assertNull(parsed.spaceRefOrNull())
+    }
+
+    @Test
+    fun asRecordUriOrNull_spaceReferenceIsNotARecord() {
+        assertNull(spaceRef.asRecordUriOrNull())
+    }
+
+    @Test
+    fun asSpaceRefOrNull_parsesSpaceReference() {
+        val parsed = spaceRef.asSpaceRefOrNull()
+        assertEquals(SpaceRef(spaceRef), parsed)
+        assertEquals(ProfileId(spaceAuthority), parsed?.authority)
+        assertEquals(spaceType, parsed?.spaceType)
+        assertEquals(skey, parsed?.skey)
+    }
+
+    @Test
+    fun asSpaceRefOrNull_rejectsRecordsAndPublicUris() {
+        assertNull(spaceRecordUri(collection = PostUri.NAMESPACE).asSpaceRefOrNull())
+        assertNull("at://$authority/${PostUri.NAMESPACE}/$rkey".asSpaceRefOrNull())
+        assertNull("at:space/$spaceAuthority/$spaceType".asSpaceRefOrNull())
+        assertNull("at:space/$spaceAuthority/$spaceType/".asSpaceRefOrNull())
+        assertNull("$spaceRef/".asSpaceRefOrNull())
+        assertNull("$spaceRef?ref=share".asSpaceRefOrNull())
+        assertNull("at://$spaceAuthority/space/$spaceType/$skey".asSpaceRefOrNull())
+    }
+
+    @Test
+    fun asSpaceRefOrNull_rejectsHandleAuthority() {
+        assertNull("at:space/heron.tunji.dev/$spaceType/$skey".asSpaceRefOrNull())
+    }
+
+    @Test
+    fun asRecordUriOrNull_malformedSpaceRecordsReturnNull() {
+        // Missing segments
+        assertNull("$spaceRef/$authority/${PostUri.NAMESPACE}".asRecordUriOrNull())
+        assertNull("$spaceRef/$authority".asRecordUriOrNull())
+        assertNull("at:space/$spaceAuthority/$spaceType".asRecordUriOrNull())
+        assertNull("at:space/$spaceAuthority".asRecordUriOrNull())
+        // Empty segments
+        assertNull("at:space/$spaceAuthority/$spaceType//$authority/${PostUri.NAMESPACE}/$rkey".asRecordUriOrNull())
+        assertNull("$spaceRef//${PostUri.NAMESPACE}/$rkey".asRecordUriOrNull())
+        assertNull("$spaceRef/$authority//$rkey".asRecordUriOrNull())
+        // Trailing slash and extra segments
+        assertNull("${spaceRecordUri(collection = PostUri.NAMESPACE)}/".asRecordUriOrNull())
+        assertNull("${spaceRecordUri(collection = PostUri.NAMESPACE)}/extra".asRecordUriOrNull())
+        // Query and fragment
+        assertNull("${spaceRecordUri(collection = PostUri.NAMESPACE)}?ref=share".asRecordUriOrNull())
+        assertNull("${spaceRecordUri(collection = PostUri.NAMESPACE)}#/text".asRecordUriOrNull())
+    }
+
+    @Test
+    fun asRecordUriOrNull_spaceRecordRejectsHandles() {
+        // Handle as the space authority
+        assertNull("at:space/heron.tunji.dev/$spaceType/$skey/$authority/${PostUri.NAMESPACE}/$rkey".asRecordUriOrNull())
+        // Handle as the author
+        assertNull("$spaceRef/heron.tunji.dev/${PostUri.NAMESPACE}/$rkey".asRecordUriOrNull())
+        assertNull(
+            recordUriOrNull(
+                profileId = ProfileId("heron.tunji.dev"),
+                namespace = PostUri.NAMESPACE,
+                recordKey = RecordKey(rkey),
+                space = SpaceRef(spaceRef),
+            ),
+        )
+    }
+
+    @Test
+    fun asRecordUriOrNull_publicRkeyWithSlashKeepsExistingBehavior() {
+        val input = "at://$authority/${PostUri.NAMESPACE}/$rkey/extra"
+        val parsed = input.asRecordUriOrNull()
+        assertIs<PostUri>(parsed)
+        assertEquals(RecordKey("$rkey/extra"), parsed.recordKey)
+        assertEquals(false, parsed.isInSpace)
+    }
+
+    @Test
+    fun asEmbeddableRecordUriOrNull_parsesSpaceRecord() {
+        val input = spaceRecordUri(collection = PostUri.NAMESPACE)
+        val parsed = input.asEmbeddableRecordUriOrNull()
+        assertIs<PostUri>(parsed)
+        assertEquals(input, parsed.uri)
+        assertNull(spaceRecordUri(collection = FollowUri.NAMESPACE).asEmbeddableRecordUriOrNull())
+    }
+
+    @Test
+    fun recordUriOrNull_buildsSpaceRecordUri() {
+        val built = recordUriOrNull(
+            profileId = ProfileId(authority),
+            namespace = PostUri.NAMESPACE,
+            recordKey = RecordKey(rkey),
+            space = SpaceRef(spaceRef),
+        )
+        assertIs<PostUri>(built)
+        assertEquals(spaceRecordUri(collection = PostUri.NAMESPACE), built.uri)
+    }
+
+    @Test
+    fun recordUriOrNull_withoutSpaceBuildsPublicUri() {
+        val built = recordUriOrNull(
+            profileId = ProfileId(authority),
+            namespace = PostUri.NAMESPACE,
+            recordKey = RecordKey(rkey),
+        )
+        assertIs<PostUri>(built)
+        assertEquals("at://$authority/${PostUri.NAMESPACE}/$rkey", built.uri)
+    }
 }
