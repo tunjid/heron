@@ -72,6 +72,7 @@ internal object DatabaseCleanupCallback : RoomDatabase.Callback() {
         }
 
         execSQL(DeleteOldNotificationsSql)
+        execSQL(DeleteOldNotificationGroupsSql)
     }
 
     /**
@@ -254,6 +255,8 @@ private val DeleteOrphanedProfilesSql = """
         UNION SELECT senderId FROM messages
         UNION SELECT authorId FROM notifications
         UNION SELECT ownerId FROM notifications
+        UNION SELECT ownerId FROM notificationGroups
+        UNION SELECT recordUri FROM notificationGroupRecords WHERE recordUri LIKE 'did:%'
         UNION SELECT creatorId FROM feedGenerators
         UNION SELECT creatorId FROM lists
         UNION SELECT creatorId FROM starterPacks
@@ -275,10 +278,23 @@ private val DeleteOldNotificationsSql = """
     ) >= $MaxNotificationsPerOwner
 """.trimIndent()
 
+// Keeps the newest groups per owner and feed. Their records are deleted by cascade.
+private val DeleteOldNotificationGroupsSql = """
+    DELETE FROM notificationGroups
+    WHERE (
+        SELECT COUNT(*)
+        FROM notificationGroups g2
+        WHERE g2.ownerId = notificationGroups.ownerId
+          AND g2.feed = notificationGroups.feed
+          AND g2.indexedAt > notificationGroups.indexedAt
+    ) >= $MaxNotificationGroupsPerFeed
+""".trimIndent()
+
 private const val MaxPosts = 10_000L
 private const val TargetPosts = 7_500L
 private const val PostDeleteBatchSize = 500L
 private const val MaxNotificationsPerOwner = 500
+private const val MaxNotificationGroupsPerFeed = 300
 
 private val CleanupBudget = 250.milliseconds
 private val StaleTimelineAge = 14.days

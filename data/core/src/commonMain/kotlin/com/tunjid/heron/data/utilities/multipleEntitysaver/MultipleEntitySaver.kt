@@ -46,6 +46,8 @@ import com.tunjid.heron.data.database.entities.MessageEntity
 import com.tunjid.heron.data.database.entities.MessageLocalIdEntity
 import com.tunjid.heron.data.database.entities.MessageReactionEntity
 import com.tunjid.heron.data.database.entities.NotificationEntity
+import com.tunjid.heron.data.database.entities.NotificationGroupEntity
+import com.tunjid.heron.data.database.entities.NotificationGroupRecordEntity
 import com.tunjid.heron.data.database.entities.PostEntity
 import com.tunjid.heron.data.database.entities.PostLikeEntity
 import com.tunjid.heron.data.database.entities.PostThreadDetailsEntity
@@ -212,6 +214,10 @@ internal class MultipleEntitySaver(
     private val feedGeneratorEntities = LazyList<FeedGeneratorEntity>()
 
     private val notificationEntities = LazyList<NotificationEntity>()
+
+    private val notificationGroupEntities = LazyList<NotificationGroupEntity>()
+
+    private val notificationGroupRecordEntities = LazyList<NotificationGroupRecordEntity>()
 
     private val starterPackEntities = LazyList<StarterPackEntity>()
 
@@ -383,6 +389,14 @@ internal class MultipleEntitySaver(
 
         if (notificationEntities.isNotEmpty) {
             notificationsDao.upsertNotifications(notificationEntities.list)
+        }
+
+        if (notificationGroupEntities.isNotEmpty) {
+            notificationsDao.replaceNotificationGroups(notificationGroupEntities.list)
+        }
+
+        if (notificationGroupRecordEntities.isNotEmpty) {
+            notificationsDao.upsertNotificationGroupRecords(notificationGroupRecordEntities.list)
         }
 
         // Order matters to satisfy foreign key constraints
@@ -574,6 +588,10 @@ internal class MultipleEntitySaver(
     fun add(entity: FeedGeneratorEntity) = feedGeneratorEntities.add(entity)
 
     fun add(entity: NotificationEntity) = notificationEntities.add(entity)
+
+    fun add(entity: NotificationGroupEntity) = notificationGroupEntities.add(entity)
+
+    fun add(entity: NotificationGroupRecordEntity) = notificationGroupRecordEntities.add(entity)
 
     fun add(entity: StarterPackEntity) = starterPackEntities.add(entity)
 
