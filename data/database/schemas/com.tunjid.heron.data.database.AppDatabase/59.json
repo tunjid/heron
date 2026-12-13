@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "database": {
     "version": 59,
-    "identityHash": "98107826a65c0780cf6e96076c54cd2f",
+    "identityHash": "bc7c56a41afe5d29f26e9202953839d2",
     "entities": [
       {
         "tableName": "bookmarks",
@@ -2774,7 +2774,7 @@
       },
       {
         "tableName": "notificationGroupRecords",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`ownerId` TEXT NOT NULL, `feed` TEXT NOT NULL, `groupId` TEXT NOT NULL, `recordUri` TEXT NOT NULL, `position` INTEGER NOT NULL, PRIMARY KEY(`ownerId`, `feed`, `groupId`, `recordUri`), FOREIGN KEY(`ownerId`, `feed`, `groupId`) REFERENCES `notificationGroups`(`ownerId`, `feed`, `id`) ON UPDATE CASCADE ON DELETE CASCADE )",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`ownerId` TEXT NOT NULL, `feed` TEXT NOT NULL, `groupId` TEXT NOT NULL, `recordUri` TEXT NOT NULL, `parentUri` TEXT, `position` INTEGER NOT NULL, PRIMARY KEY(`ownerId`, `feed`, `groupId`, `recordUri`), FOREIGN KEY(`ownerId`, `feed`, `groupId`) REFERENCES `notificationGroups`(`ownerId`, `feed`, `id`) ON UPDATE CASCADE ON DELETE CASCADE )",
         "fields": [
           {
             "fieldPath": "ownerId",
@@ -2801,6 +2801,11 @@
             "notNull": true
           },
           {
+            "fieldPath": "parentUri",
+            "columnName": "parentUri",
+            "affinity": "TEXT"
+          },
+          {
             "fieldPath": "position",
             "columnName": "position",
             "affinity": "INTEGER",
@@ -2816,6 +2821,17 @@
             "recordUri"
           ]
         },
+        "indices": [
+          {
+            "name": "index_notificationGroupRecords_groupId",
+            "unique": false,
+            "columnNames": [
+              "groupId"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_notificationGroupRecords_groupId` ON `${TABLE_NAME}` (`groupId`)"
+          }
+        ],
         "foreignKeys": [
           {
             "table": "notificationGroups",
@@ -5610,7 +5626,7 @@
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '98107826a65c0780cf6e96076c54cd2f')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'bc7c56a41afe5d29f26e9202953839d2')"
     ]
   }
 }

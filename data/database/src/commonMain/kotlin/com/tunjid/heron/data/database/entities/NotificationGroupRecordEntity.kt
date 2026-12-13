@@ -18,6 +18,7 @@ package com.tunjid.heron.data.database.entities
 
 import androidx.room.Entity
 import androidx.room.ForeignKey
+import androidx.room.Index
 import com.tunjid.heron.data.core.models.NotificationGroup
 import com.tunjid.heron.data.core.types.GenericId
 import com.tunjid.heron.data.core.types.GenericUri
@@ -48,11 +49,18 @@ import com.tunjid.heron.data.core.types.ProfileId
             onUpdate = ForeignKey.CASCADE,
         ),
     ],
+    // Groups load their records by group id alone.
+    indices = [
+        Index(value = ["groupId"]),
+    ],
 )
 data class NotificationGroupRecordEntity(
     val ownerId: ProfileId,
     val feed: NotificationGroup.Feed,
     val groupId: GenericId,
     val recordUri: GenericUri,
+    // For a post, the post it replied to, as the server paired them. Stored whether or not the
+    // parent was hydrated; it resolves on read if the parent is cached.
+    val parentUri: GenericUri?,
     val position: Int,
 )

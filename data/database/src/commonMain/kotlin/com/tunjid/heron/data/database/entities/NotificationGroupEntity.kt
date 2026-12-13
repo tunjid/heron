@@ -28,6 +28,7 @@ import com.tunjid.heron.data.core.models.ProfileWithViewerState
 import com.tunjid.heron.data.core.models.Record
 import com.tunjid.heron.data.core.models.StarterPack
 import com.tunjid.heron.data.core.types.GenericId
+import com.tunjid.heron.data.core.types.PostUri
 import com.tunjid.heron.data.core.types.ProfileId
 import com.tunjid.heron.data.database.entities.NotificationGroupEntity.Kind
 import kotlin.time.Instant
@@ -107,9 +108,35 @@ val PopulatedNotificationGroupEntity.ownedRecords: List<NotificationGroupRecordE
         .filter { it.ownerId == entity.ownerId && it.feed == entity.feed }
         .sortedBy(NotificationGroupRecordEntity::position)
 
-fun NotificationGroupEntity.asExternalModel(
+fun PopulatedNotificationGroupEntity.asExternalModel(
     profiles: List<ProfileWithViewerState>,
     records: List<Record.Embeddable>,
+): NotificationGroup? {
+    val didsToProfiles = profiles.associateBy { it.profile.did.id }
+    val urisToRecords = records.associateBy { it.reference.uri.uri }
+    val recordEntities = ownedRecords
+    return entity.asExternalModel(
+        profiles = recordEntities.mapNotNull { recordEntity ->
+            didsToProfiles[recordEntity.recordUri.uri]
+        },
+        records = recordEntities.mapNotNull { recordEntity ->
+            urisToRecords[recordEntity.recordUri.uri]
+        },
+        parents = buildMap {
+            recordEntities.forEach { recordEntity ->
+                val post = urisToRecords[recordEntity.recordUri.uri] as? Post
+                val parent = recordEntity.parentUri?.let { urisToRecords[it.uri] } as? Post
+                if (post != null && parent != null) put(post.uri, parent)
+            }
+        },
+    )
+}
+
+private fun NotificationGroupEntity.asExternalModel(
+    profiles: List<ProfileWithViewerState>,
+    records: List<Record.Embeddable>,
+    // Parents keyed by the URI of the post that replied to them.
+    parents: Map<PostUri, Post>,
 ): NotificationGroup? {
     val actors = profiles.map(ProfileWithViewerState::profile)
     val posts = records.filterIsInstance<Post>()
@@ -206,12 +233,12 @@ fun NotificationGroupEntity.asExternalModel(
             )
 
         Kind.SubscribedPost -> {
-            val subscribedPosts = posts.subscribedPosts(
-                actorIds = actors.mapTo(
-                    destination = mutableSetOf(),
-                    transform = { it.did },
-                ),
-            )
+            val subscribedPosts = posts.map { post ->
+                NotificationGroup.SubscribedPosts.SubscribedPost(
+                    post = post,
+                    parent = parents[post.uri],
+                )
+            }
             if (subscribedPosts.isEmpty()) null
             else NotificationGroup.SubscribedPosts(
                 id = id,
@@ -222,36 +249,36 @@ fun NotificationGroupEntity.asExternalModel(
             )
         }
 
-        Kind.Reply -> posts.withParent()?.let { [post, parent] ->
+        Kind.Reply -> posts.firstOrNull()?.let { post ->
             NotificationGroup.RepliedTo(
                 id = id,
                 isRead = isRead,
                 indexedAt = indexedAt,
                 count = count,
                 post = post,
-                parent = parent,
+                parent = parents[post.uri],
             )
         }
 
-        Kind.Quote -> posts.withParent()?.let { [post, parent] ->
+        Kind.Quote -> posts.firstOrNull()?.let { post ->
             NotificationGroup.Quoted(
                 id = id,
                 isRead = isRead,
                 indexedAt = indexedAt,
                 count = count,
                 post = post,
-                parent = parent,
+                parent = parents[post.uri],
             )
         }
 
-        Kind.Mention -> posts.withParent()?.let { [post, parent] ->
+        Kind.Mention -> posts.firstOrNull()?.let { post ->
             NotificationGroup.Mentioned(
                 id = id,
                 isRead = isRead,
                 indexedAt = indexedAt,
                 count = count,
                 post = post,
-                parent = parent,
+                parent = parents[post.uri],
             )
         }
 
@@ -317,40 +344,4 @@ fun NotificationGroupEntity.asExternalModel(
             count = count,
         )
     }
-}
-
-/**
- * Splits a single-post group's posts into the notifying post and the post it replied to,
- * telling them apart by the notifying post's own reply ref.
- */
-private fun List<Post>.withParent(): Pair<Post, Post?>? {
-    val parentUris = mapNotNullTo(
-        destination = mutableSetOf(),
-        transform = { it.record?.replyRef?.parentUri },
-    )
-    val post = firstOrNull { it.uri !in parentUris } ?: return null
-    val parentUri = post.record?.replyRef?.parentUri
-    return post to firstOrNull { it.uri == parentUri }
-}
-
-/**
- * Splits a subscribed-post group's posts into the subscribed posts and the posts they replied
- * to. A post is only a parent if another post in the group replies to it and none of the
- * group's actors wrote it; a subscribed actor replying to their own post keeps both.
- */
-private fun List<Post>.subscribedPosts(
-    actorIds: Set<ProfileId>,
-): List<NotificationGroup.SubscribedPosts.SubscribedPost> {
-    val urisToPosts = associateBy(Post::uri)
-    val parentUris = mapNotNullTo(
-        destination = mutableSetOf(),
-        transform = { it.record?.replyRef?.parentUri },
-    )
-    return filter { post -> post.uri !in parentUris || post.author.did in actorIds }
-        .map { post ->
-            NotificationGroup.SubscribedPosts.SubscribedPost(
-                post = post,
-                parent = post.record?.replyRef?.parentUri?.let(urisToPosts::get),
-            )
-        }
 }

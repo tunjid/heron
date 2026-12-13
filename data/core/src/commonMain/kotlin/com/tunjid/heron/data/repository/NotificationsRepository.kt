@@ -72,6 +72,7 @@ import com.tunjid.heron.data.core.types.FeedGeneratorUri
 import com.tunjid.heron.data.core.types.GenericId
 import com.tunjid.heron.data.core.types.MutedThreadException
 import com.tunjid.heron.data.core.types.NotificationFilteredOutException
+import com.tunjid.heron.data.core.types.PostUri
 import com.tunjid.heron.data.core.types.ProfileId
 import com.tunjid.heron.data.core.types.RecordUri
 import com.tunjid.heron.data.core.types.RestrictedProfileException
@@ -96,6 +97,8 @@ import com.tunjid.heron.data.network.NetworkService
 import com.tunjid.heron.data.utilities.Collections
 import com.tunjid.heron.data.utilities.asGenericId
 import com.tunjid.heron.data.utilities.asGenericUri
+import com.tunjid.heron.data.utilities.cursorQueryRefreshTracker.CursorQueryRefreshTracker
+import com.tunjid.heron.data.utilities.cursorQueryRefreshTracker.groupedNotificationsIdentity
 import com.tunjid.heron.data.utilities.distinctUntilChangedFlatMapLatest
 import com.tunjid.heron.data.utilities.distinctUntilChangedMap
 import com.tunjid.heron.data.utilities.mapCatchingUnlessCancelled
@@ -207,6 +210,7 @@ internal class OfflineNotificationsRepository(
     private val networkService: NetworkService,
     private val savedStateDataSource: SavedStateDataSource,
     private val notificationPreferenceUpdater: NotificationPreferenceUpdater,
+    private val cursorQueryRefreshTracker: CursorQueryRefreshTracker,
 ) : NotificationsRepository {
 
     override val unreadCount: Flow<Long> =
@@ -329,11 +333,20 @@ internal class OfflineNotificationsRepository(
                     },
                     nextCursor = GetGroupedNotificationsResponse::cursor,
                     onResponse = {
+                        val shouldRefresh = cursorQueryRefreshTracker
+                            .isFirstPageForDifferentAnchor(
+                                query = query,
+                                identity = {
+                                    query.groupedNotificationsIdentity(
+                                        ownerId = signedInProfileId,
+                                    )
+                                },
+                            )
                         multipleEntitySaverProvider.saveInTransaction {
                             // Groups aren't stable across fetches; delete ranges when new
                             // data comes in
-                            when (query.data.page) {
-                                0 -> notificationsDao.deleteNotificationGroups(
+                            when {
+                                shouldRefresh -> notificationsDao.deleteNotificationGroups(
                                     ownerId = signedInProfileId.id,
                                     feed = query.feed.name,
                                 )
@@ -730,8 +743,13 @@ internal class OfflineNotificationsRepository(
             val recordUris = mutableSetOf<EmbeddableRecordUri>()
             populatedGroupEntities.forEach { populatedGroupEntity ->
                 populatedGroupEntity.ownedRecords.forEach { recordEntity ->
-                    recordEntity.profileIdOrNull()?.let(profileIds::add)
-                        ?: recordEntity.embeddableRecordUriOrNull()?.let(recordUris::add)
+                    recordEntity.profileIdOrNull()
+                        ?.let(profileIds::add)
+                        ?: recordEntity.embeddableRecordUriOrNull()
+                            ?.let(recordUris::add)
+
+                    recordEntity.parentPostUriOrNull()
+                        ?.let(recordUris::add)
                 }
             }
             combine(
@@ -747,21 +765,13 @@ internal class OfflineNotificationsRepository(
                 ),
                 ::Pair,
             ).distinctUntilChangedMap { [populatedProfileEntities, records] ->
-                val profiles = populatedProfileEntities.associate {
-                    it.entity.did to it.asExternalModelWithViewerState()
+                val profiles = populatedProfileEntities.map {
+                    it.asExternalModelWithViewerState()
                 }
-                val urisToRecords = records.associateBy { it.reference.uri.uri }
-
                 populatedGroupEntities.mapNotNull { populatedGroupEntity ->
-                    // Records are already in position order.
-                    val recordEntities = populatedGroupEntity.ownedRecords
-                    populatedGroupEntity.entity.asExternalModel(
-                        profiles = recordEntities.mapNotNull { recordEntity ->
-                            recordEntity.profileIdOrNull()?.let(profiles::get)
-                        },
-                        records = recordEntities.mapNotNull { recordEntity ->
-                            urisToRecords[recordEntity.recordUri.uri]
-                        },
+                    populatedGroupEntity.asExternalModel(
+                        profiles = profiles,
+                        records = records,
                     )
                 }
             }
@@ -907,6 +917,9 @@ private fun NotificationGroupRecordEntity.profileIdOrNull(): ProfileId? =
 
 private fun NotificationGroupRecordEntity.embeddableRecordUriOrNull(): EmbeddableRecordUri? =
     recordUri.asRecordUriOrNull() as? EmbeddableRecordUri
+
+private fun NotificationGroupRecordEntity.parentPostUriOrNull(): PostUri? =
+    parentUri?.asRecordUriOrNull() as? PostUri
 
 private fun NotificationGroup.Feed.networkFeed(): GetGroupedNotificationsFeed = when (this) {
     NotificationGroup.Feed.All -> GetGroupedNotificationsFeed.All

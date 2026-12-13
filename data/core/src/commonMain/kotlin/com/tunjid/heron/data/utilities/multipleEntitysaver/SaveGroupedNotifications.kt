@@ -82,6 +82,7 @@ internal fun MultipleEntitySaver.add(
                     indexedAt = group.indexedAt,
                 ),
             )
+            val postUrisToParentUris = group.kind.postUrisToParentUris()
             group.kind.recordUris()
                 .filter(hydratedRecordUris::contains)
                 .distinct()
@@ -92,6 +93,7 @@ internal fun MultipleEntitySaver.add(
                             feed = feed,
                             groupId = groupId,
                             recordUri = GenericUri(recordUri),
+                            parentUri = postUrisToParentUris[recordUri]?.let(::GenericUri),
                             position = position,
                         ),
                     )
@@ -122,11 +124,6 @@ private fun GetGroupedNotificationsGroupKindUnion.kind(): Kind = when (this) {
     is GetGroupedNotificationsGroupKindUnion.Unknown -> Kind.Unknown
 }
 
-/**
- * Every record a group references, DIDs for profiles and at-uris for everything else, in the
- * order the server listed them. Repost record uris (`viaRepost`) are left out; the kind
- * already says a notification came through a repost.
- */
 private fun GetGroupedNotificationsGroupKindUnion.recordUris(): List<String> = when (this) {
     is GetGroupedNotificationsGroupKindUnion.LikeGroup -> buildList {
         add(value.post.atUri)
@@ -174,21 +171,11 @@ private fun GetGroupedNotificationsGroupKindUnion.recordUris(): List<String> = w
         value.items.forEach { item ->
             add(item.actor.did)
             add(item.post.atUri)
-            item.parent?.let { add(it.atUri) }
         }
     }
-    is GetGroupedNotificationsGroupKindUnion.ReplyNotification -> listOf(
-        value.post.atUri,
-        value.parent.atUri,
-    )
-    is GetGroupedNotificationsGroupKindUnion.QuoteNotification -> listOfNotNull(
-        value.post.atUri,
-        value.parent?.atUri,
-    )
-    is GetGroupedNotificationsGroupKindUnion.MentionNotification -> listOfNotNull(
-        value.post.atUri,
-        value.parent?.atUri,
-    )
+    is GetGroupedNotificationsGroupKindUnion.ReplyNotification -> listOf(value.post.atUri)
+    is GetGroupedNotificationsGroupKindUnion.QuoteNotification -> listOf(value.post.atUri)
+    is GetGroupedNotificationsGroupKindUnion.MentionNotification -> listOf(value.post.atUri)
     is GetGroupedNotificationsGroupKindUnion.FollowBackNotification -> listOfNotNull(
         value.actor.did,
         value.starterPack?.atUri,
@@ -202,3 +189,18 @@ private fun GetGroupedNotificationsGroupKindUnion.recordUris(): List<String> = w
     is GetGroupedNotificationsGroupKindUnion.ContactMatchNotification -> listOf(value.actor.did)
     is GetGroupedNotificationsGroupKindUnion.Unknown -> emptyList()
 }
+
+private fun GetGroupedNotificationsGroupKindUnion.postUrisToParentUris(): Map<String, String> =
+    when (this) {
+        is GetGroupedNotificationsGroupKindUnion.SubscribedPostGroup ->
+            value.items
+                .mapNotNull { item -> item.parent?.let { item.post.atUri to it.atUri } }
+                .toMap()
+        is GetGroupedNotificationsGroupKindUnion.ReplyNotification ->
+            mapOf(value.post.atUri to value.parent.atUri)
+        is GetGroupedNotificationsGroupKindUnion.QuoteNotification ->
+            value.parent?.let { mapOf(value.post.atUri to it.atUri) }.orEmpty()
+        is GetGroupedNotificationsGroupKindUnion.MentionNotification ->
+            value.parent?.let { mapOf(value.post.atUri to it.atUri) }.orEmpty()
+        else -> emptyMap()
+    }
