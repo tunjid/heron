@@ -45,7 +45,6 @@ import dev.zacsweers.metro.AssistedInject
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.flow.map
 
 @Stable
 internal interface NotificationsStateHolder :
@@ -79,13 +78,17 @@ class ActualNotificationsViewModel(
         @Assisted route: Route,
     ) : this(
         mutator = scope.actionSuspendingStateMutator(
-            state = State().toSnapshotMutable(),
+            state = State.Immutable(
+                notificationStateHolders = listOf(
+                    NotificationsScreenStateHolders.Aggregated(
+                        mutator = scope.singleNotificationsStateHolder(
+                            notificationsRepository = notificationsRepository,
+                        ),
+                    ),
+                ),
+            ).toSnapshotMutable(),
             started = SharingStarted.WhileSubscribed(FeatureWhileSubscribed),
             producer = { state, actions ->
-                launchLastRefreshedMutations(
-                    state = state,
-                    notificationsRepository = notificationsRepository,
-                )
                 launchLoadProfileMutations(
                     state = state,
                     authRepository = authRepository,
@@ -103,9 +106,11 @@ class ActualNotificationsViewModel(
                     keySelector = Action::key,
                 ) {
                     when (val action = type()) {
-                        is Action.Tile -> action.flow.launchNotificationsMutations(
+                        is Action.SetCurrentTab -> action.flow.launchSetCurrentTabMutations(
                             state = state,
-                            notificationsRepository = notificationsRepository,
+                        )
+                        is Action.RefreshCurrentTab -> action.flow.launchTabRefreshMutations(
+                            state = state,
                         )
                         is Action.SnackbarDismissed -> action.flow.launchSnackbarDismissalMutations(state)
                         is Action.MarkNotificationsRead -> action.flow.launchMarkNotificationsReadMutations(
@@ -152,7 +157,7 @@ private fun launchLoadPreferencesMutations(
 
 context(productionScope: CoroutineScope)
 private fun launchLastRefreshedMutations(
-    state: State.Mutable,
+    state: AggregatedNotificationItemState.Mutable,
     notificationsRepository: NotificationsRepository,
 ) = notificationsRepository.lastRefreshed.launchedCollect { refreshedAt ->
     state.lastRefreshed = refreshedAt
@@ -243,18 +248,44 @@ private fun Flow<Action.MarkNotificationsRead>.launchMarkNotificationsReadMutati
 }
 
 context(productionScope: CoroutineScope)
-private fun Flow<Action.Tile>.launchNotificationsMutations(
+private fun Flow<Action.SetCurrentTab>.launchSetCurrentTabMutations(
     state: State.Mutable,
+) = launchedCollect { action ->
+    state.currentTabKey = action.tabKey
+}
+
+private fun CoroutineScope.singleNotificationsStateHolder(
     notificationsRepository: NotificationsRepository,
-) = map { it.tilingAction }
-    .launchTilingMutations(
-        // This is determined by State.lastRefreshed
-        isRefreshedOnNewItems = false,
-        state = state,
-        updateQueryData = { copy(data = it) },
-        refreshQuery = { copy(data = data.reset()) },
-        cursorListLoader = notificationsRepository::notifications,
-        onNewItems = { notifications ->
-            notifications.distinctBy(Notification::cid)
-        },
-    )
+): AggregatedNotificationsStateHolder = actionSuspendingStateMutator(
+    state = AggregatedNotificationItemState.Immutable().toSnapshotMutable(),
+    started = SharingStarted.WhileSubscribed(FeatureWhileSubscribed),
+    producer = { state, actions ->
+        launchLastRefreshedMutations(
+            state = state,
+            notificationsRepository = notificationsRepository,
+        )
+        actions.launchTilingMutations(
+            // This is determined by SingleNotificationsState.lastRefreshed
+            isRefreshedOnNewItems = false,
+            state = state,
+            updateQueryData = { copy(data = it) },
+            refreshQuery = { copy(data = data.reset()) },
+            cursorListLoader = notificationsRepository::notifications,
+            onNewItems = { notifications ->
+                notifications.distinctBy(Notification::cid)
+            },
+        )
+    },
+)
+
+context(productionScope: CoroutineScope)
+private fun Flow<Action.RefreshCurrentTab>.launchTabRefreshMutations(
+    state: State.Mutable,
+) = launchedCollect {
+    val holders = state.notificationStateHolders
+    val current = holders.firstOrNull { it.key == state.currentTabKey } ?: holders.firstOrNull()
+    when (current) {
+        is NotificationsScreenStateHolders.Aggregated -> current.accept(TilingState.Action.Refresh)
+        null -> Unit
+    }
+}

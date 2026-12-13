@@ -30,6 +30,7 @@ import com.tunjid.heron.tiling.TilingState
 import com.tunjid.heron.tiling.tiledItems
 import com.tunjid.heron.ui.scaffold.navigation.NavigationAction
 import com.tunjid.heron.ui.text.Memo
+import com.tunjid.mutator.coroutines.ActionSuspendingStateMutator
 import com.tunjid.snapshottable.SnapshotSpec
 import com.tunjid.snapshottable.Snapshottable
 import com.tunjid.tiler.buildTiledList
@@ -40,27 +41,20 @@ import kotlinx.serialization.Transient
 
 @Stable
 @Snapshottable
-interface State : TilingState<NotificationsQuery, Notification> {
+interface State {
 
     @Serializable
     @SnapshotSpec
     data class Immutable(
-        val lastRefreshed: Instant? = null,
+        val currentTabKey: String? = null,
         @Transient
         val preferences: Preferences = Preferences.EmptyPreferences,
         @Transient
         val signedInProfile: Profile? = null,
         @Transient
         val canAnimateRequestPermissionsButton: Boolean = false,
-        override val tilingData: TilingState.Data<NotificationsQuery, Notification> = TilingState.Data(
-            currentQuery = NotificationsQuery(
-                data = CursorQuery.Data(
-                    page = 0,
-                    cursorAnchor = Clock.System.now(),
-                    limit = 18,
-                ),
-            ),
-        ),
+        @Transient
+        val notificationStateHolders: List<NotificationsScreenStateHolders> = emptyList(),
         @Transient
         val messages: List<Memo> = emptyList(),
     ) : State
@@ -70,7 +64,44 @@ interface State : TilingState<NotificationsQuery, Notification> {
     }
 }
 
-fun State.aggregateNotifications() = buildTiledList<NotificationsQuery, NotificationItem.Single> {
+@Stable
+@Snapshottable
+interface AggregatedNotificationItemState : TilingState<NotificationsQuery, Notification> {
+
+    @SnapshotSpec
+    data class Immutable(
+        val lastRefreshed: Instant? = null,
+        @Transient
+        override val tilingData: TilingState.Data<NotificationsQuery, Notification> = TilingState.Data(
+            currentQuery = NotificationsQuery(
+                data = CursorQuery.Data(
+                    page = 0,
+                    cursorAnchor = Clock.System.now(),
+                    limit = 18,
+                ),
+            ),
+        ),
+    ) : AggregatedNotificationItemState
+}
+
+internal typealias AggregatedNotificationsStateHolder =
+    ActionSuspendingStateMutator<TilingState.Action, AggregatedNotificationItemState>
+
+@Stable
+sealed interface NotificationsScreenStateHolders {
+    val key: String
+
+    @Stable
+    class Aggregated(
+        val mutator: AggregatedNotificationsStateHolder,
+    ) : NotificationsScreenStateHolders,
+        AggregatedNotificationsStateHolder by mutator {
+        override val key: String
+            get() = "aggregated"
+    }
+}
+
+fun AggregatedNotificationItemState.aggregateNotifications() = buildTiledList<NotificationsQuery, NotificationItem.Aggregated> {
     tiledItems.forEachIndexed { index, notification ->
         when {
             isNotEmpty() && last().canAggregate(notification) -> {
@@ -91,9 +122,11 @@ fun State.aggregateNotifications() = buildTiledList<NotificationsQuery, Notifica
 
 sealed class Action(val key: String) {
 
-    data class Tile(
-        val tilingAction: TilingState.Action,
-    ) : Action(key = "Tile")
+    data class SetCurrentTab(
+        val tabKey: String,
+    ) : Action(key = "SetCurrentTab")
+
+    data object RefreshCurrentTab : Action(key = "RefreshCurrentTab")
 
     data class BlockAccount(
         val signedInProfileId: ProfileId,
@@ -129,7 +162,7 @@ sealed class Action(val key: String) {
     }
 }
 
-private fun NotificationItem.Single.canAggregate(
+private fun NotificationItem.Aggregated.canAggregate(
     other: Notification,
 ): Boolean {
     val notification = notification
@@ -144,27 +177,27 @@ private fun NotificationItem.Single.canAggregate(
     }
 }
 
-private fun Notification.singleItem(): NotificationItem.Single = when (this) {
-    is Notification.PostAssociated -> NotificationItem.Single.OfPost(
+private fun Notification.singleItem(): NotificationItem.Aggregated = when (this) {
+    is Notification.PostAssociated -> NotificationItem.Aggregated.OfPost(
         notification = this,
         isRead = isRead,
         actors = listOf(author),
     )
-    else -> NotificationItem.Single.Other(
+    else -> NotificationItem.Aggregated.Other(
         notification = this,
         isRead = isRead,
         actors = listOf(author),
     )
 }
 
-private fun NotificationItem.Single.aggregate(
+private fun NotificationItem.Aggregated.aggregate(
     other: Notification,
-): NotificationItem.Single = when (this) {
-    is NotificationItem.Single.OfPost -> copy(
+): NotificationItem.Aggregated = when (this) {
+    is NotificationItem.Aggregated.OfPost -> copy(
         isRead = isRead && other.isRead,
         actors = actors + other.author,
     )
-    is NotificationItem.Single.Other -> copy(
+    is NotificationItem.Aggregated.Other -> copy(
         isRead = isRead && other.isRead,
         actors = actors + other.author,
     )
@@ -178,17 +211,11 @@ sealed interface NotificationItem {
     val actors: List<Profile>
     val count: Long
 
-    /**
-     * An item about a [Post].
-     */
     sealed interface OfPost : NotificationItem {
         val post: Post
     }
 
-    /**
-     * Consecutive [Notification]s from listNotifications, aggregated on the client.
-     */
-    sealed class Single : NotificationItem {
+    sealed class Aggregated : NotificationItem {
         abstract val notification: Notification
 
         override val id: String
@@ -204,13 +231,13 @@ sealed interface NotificationItem {
             override val notification: Notification,
             override val isRead: Boolean,
             override val actors: List<Profile>,
-        ) : Single()
+        ) : Aggregated()
 
         data class OfPost(
             override val notification: Notification.PostAssociated,
             override val isRead: Boolean,
             override val actors: List<Profile>,
-        ) : Single(),
+        ) : Aggregated(),
             NotificationItem.OfPost {
             override val post: Post
                 get() = notification.associatedPost
