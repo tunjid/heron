@@ -56,12 +56,12 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.tunjid.heron.data.core.models.Embed
 import com.tunjid.heron.data.core.models.LinkTarget
-import com.tunjid.heron.data.core.models.Notification
 import com.tunjid.heron.data.core.models.Post
 import com.tunjid.heron.data.core.models.Profile
 import com.tunjid.heron.data.core.models.Record
 import com.tunjid.heron.media.images.AsyncImage
 import com.tunjid.heron.media.images.ImageArgs
+import com.tunjid.heron.notifications.NotificationItem
 import com.tunjid.heron.ui.PaneTransitionScope
 import com.tunjid.heron.ui.UiTokens
 import com.tunjid.heron.ui.icons.HeronIcons
@@ -75,14 +75,13 @@ import org.jetbrains.compose.resources.stringResource
 fun NotificationAggregateScaffold(
     paneTransitionScope: PaneTransitionScope,
     modifier: Modifier = Modifier,
-    isRead: Boolean,
-    notification: Notification,
+    item: NotificationItem,
     profiles: List<Profile>,
-    onProfileClicked: (Notification, Profile) -> Unit,
-    onPostMediaClicked: (Notification.PostAssociated, Embed.Media, Int, Post?) -> Unit = { _, _, _, _ -> },
-    onLinkTargetClicked: (Notification.PostAssociated, LinkTarget) -> Unit = { _, _ -> },
-    onEmbeddedRecordClicked: (Notification.PostAssociated, Record, Post?) -> Unit = { _, _, _ -> },
-    onQuotedProfileClicked: (Notification.PostAssociated, Post, Profile) -> Unit = { _, _, _ -> },
+    onProfileClicked: (NotificationItem, Profile) -> Unit,
+    onPostMediaClicked: (NotificationItem.OfPost, Embed.Media, Int, Post?) -> Unit = { _, _, _, _ -> },
+    onLinkTargetClicked: (NotificationItem, LinkTarget) -> Unit = { _, _ -> },
+    onEmbeddedRecordClicked: (NotificationItem.OfPost, Record, Post?) -> Unit = { _, _, _ -> },
+    onQuotedProfileClicked: (NotificationItem.OfPost, Post, Profile) -> Unit = { _, _, _ -> },
     icon: @Composable () -> Unit,
     content: @Composable () -> Unit,
 ) {
@@ -100,7 +99,7 @@ fun NotificationAggregateScaffold(
                 icon()
             }
             Spacer(Modifier.height(8.dp))
-            if (!isRead) Badge(Modifier.size(4.dp))
+            if (!item.isRead) Badge(Modifier.size(4.dp))
         }
 
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -125,13 +124,13 @@ fun NotificationAggregateScaffold(
                 movableContentWithReceiverOf<
                     PaneTransitionScope,
                     Boolean,
-                    Notification,
+                    NotificationItem,
                     List<Profile>,
                     >
-                { isExpanded, notification, renderedProfiles ->
+                { isExpanded, item, renderedProfiles ->
                     ExpandableProfiles(
                         isExpanded = isExpanded,
-                        notification = notification,
+                        item = item,
                         renderedProfiles = renderedProfiles,
                         onProfileClicked = onProfileClicked,
                     )
@@ -153,7 +152,7 @@ fun NotificationAggregateScaffold(
                         verticalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
                         if (renderedProfiles.size > 1) expandButton(isExpanded)
-                        items(isExpanded, notification, renderedProfiles)
+                        items(isExpanded, item, renderedProfiles)
                     }
                     else Row(
                         modifier = Modifier
@@ -161,7 +160,7 @@ fun NotificationAggregateScaffold(
                             .clickable { isExpanded = !isExpanded },
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
-                        items(isExpanded, notification, renderedProfiles)
+                        items(isExpanded, item, renderedProfiles)
                         Spacer(Modifier.weight(1f))
                         if (renderedProfiles.size > 1) expandButton(isExpanded)
                     }
@@ -175,9 +174,9 @@ fun NotificationAggregateScaffold(
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 content()
-                if (notification is Notification.PostAssociated) {
+                if (item is NotificationItem.OfPost) {
                     NotificationEmbed(
-                        postNotification = notification,
+                        item = item,
                         paneTransitionScope = paneTransitionScope,
                         onLinkTargetClicked = onLinkTargetClicked,
                         onPostMediaClicked = onPostMediaClicked,
@@ -221,9 +220,9 @@ private fun PaneTransitionScope.ExpandButton(
 @Composable
 private fun PaneTransitionScope.ExpandableProfiles(
     isExpanded: Boolean,
-    notification: Notification,
+    item: NotificationItem,
     renderedProfiles: List<Profile>,
-    onProfileClicked: (Notification, Profile) -> Unit,
+    onProfileClicked: (NotificationItem, Profile) -> Unit,
 ) {
     renderedProfiles.forEach { profile ->
         Row(
@@ -239,10 +238,10 @@ private fun PaneTransitionScope.ExpandableProfiles(
                     .size(ExpandableAvatarSize)
                     .clip(CircleShape)
                     .shapedClickable(CircleShape) {
-                        onProfileClicked(notification, profile)
+                        onProfileClicked(item, profile)
                     },
                 sharedContentState = rememberSharedContentState(
-                    key = notification.avatarSharedElementKey(profile),
+                    key = item.avatarSharedElementKey(profile),
                 ),
             ) {
                 AsyncImage(
@@ -273,7 +272,7 @@ private fun PaneTransitionScope.ExpandableProfiles(
                             append(profileText)
                             addLink(
                                 clickable = LinkAnnotation.Clickable(profileText) {
-                                    onProfileClicked(notification, profile)
+                                    onProfileClicked(item, profile)
                                 },
                                 start = 0,
                                 end = profileText.length,
@@ -290,20 +289,21 @@ private fun PaneTransitionScope.ExpandableProfiles(
 
 @Composable
 internal fun notificationText(
-    notification: Notification,
-    aggregatedSize: Int,
+    item: NotificationItem,
     singularResource: StringResource,
     pluralResource: StringResource,
 ): String {
-    val author = notification.author
-    val profileText = author.displayName ?: "@${author.handle}"
-    return if (aggregatedSize <= 1) stringResource(singularResource, profileText)
-    else stringResource(pluralResource, profileText, aggregatedSize)
+    val actor = item.actors.firstOrNull()
+    val profileText = actor?.let { it.displayName ?: "@${it.handle}" } ?: ""
+    return if (item.count <= 1) stringResource(singularResource, profileText)
+    else stringResource(pluralResource, profileText, item.count)
 }
 
-internal fun Notification.avatarSharedElementKey(
+internal fun NotificationItem.avatarSharedElementKey(
     profile: Profile,
-): String = "notification-${cid.id}-${profile.did.id}"
+): String = "notification-$id-${profile.did.id}"
+
+internal fun NotificationItem.sharedElementPrefix(): String = "notification-$id"
 
 private val ExpandableAvatarSize = 32.dp
 private val ExpandableAvatarRowShape = RoundedCornerShape(8.dp)

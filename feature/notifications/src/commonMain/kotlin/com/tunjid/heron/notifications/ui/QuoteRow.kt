@@ -20,10 +20,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import com.tunjid.heron.data.core.models.Embed
 import com.tunjid.heron.data.core.models.LinkTarget
-import com.tunjid.heron.data.core.models.Notification
 import com.tunjid.heron.data.core.models.Post
 import com.tunjid.heron.data.core.models.Profile
 import com.tunjid.heron.data.core.models.Record
+import com.tunjid.heron.notifications.NotificationItem
 import com.tunjid.heron.timeline.ui.PostAction
 import com.tunjid.heron.ui.PaneTransitionScope
 import kotlin.time.Instant
@@ -33,24 +33,22 @@ fun QuoteRow(
     modifier: Modifier = Modifier,
     paneTransitionScope: PaneTransitionScope,
     now: Instant,
-    isRead: Boolean,
     showEngagementMetrics: Boolean,
-    notification: Notification.Quoted,
-    onLinkTargetClicked: (Notification.PostAssociated, LinkTarget) -> Unit,
-    onProfileClicked: (Notification.PostAssociated, Profile) -> Unit,
-    onPostClicked: (Notification.PostAssociated) -> Unit,
-    onPostMediaClicked: (Notification.PostAssociated, Embed.Media, Int, Post?) -> Unit,
-    onEmbeddedRecordClicked: (Notification.PostAssociated, Record, Post?) -> Unit,
-    onQuotedProfileClicked: (Notification.PostAssociated, Post, Profile) -> Unit,
-    onPostInteraction: (Notification.PostAssociated, PostAction.Options) -> Unit,
+    item: NotificationItem.OfPost,
+    onLinkTargetClicked: (NotificationItem, LinkTarget) -> Unit,
+    onProfileClicked: (NotificationItem.OfPost, Profile) -> Unit,
+    onPostClicked: (NotificationItem.OfPost) -> Unit,
+    onPostMediaClicked: (NotificationItem.OfPost, Embed.Media, Int, Post?) -> Unit,
+    onEmbeddedRecordClicked: (NotificationItem.OfPost, Record, Post?) -> Unit,
+    onQuotedProfileClicked: (NotificationItem.OfPost, Post, Profile) -> Unit,
+    onPostInteraction: (NotificationItem.OfPost, PostAction.Options) -> Unit,
 ) {
     NotificationPostScaffold(
         modifier = modifier,
         paneTransitionScope = paneTransitionScope,
         now = now,
-        isRead = isRead,
         showEngagementMetrics = showEngagementMetrics,
-        notification = notification,
+        item = item,
         onLinkTargetClicked = onLinkTargetClicked,
         onProfileClicked = onProfileClicked,
         onPostClicked = onPostClicked,

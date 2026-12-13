@@ -30,10 +30,10 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.tunjid.heron.data.core.models.Embed
 import com.tunjid.heron.data.core.models.LinkTarget
-import com.tunjid.heron.data.core.models.Notification
 import com.tunjid.heron.data.core.models.Post
 import com.tunjid.heron.data.core.models.Profile
 import com.tunjid.heron.data.core.models.Record
+import com.tunjid.heron.notifications.NotificationItem
 import com.tunjid.heron.timeline.ui.TimeDelta
 import com.tunjid.heron.ui.PaneTransitionScope
 import com.tunjid.heron.ui.UiTokens.BookmarkBlue
@@ -52,25 +52,22 @@ fun SubscribedRow(
     modifier: Modifier = Modifier,
     paneTransitionScope: PaneTransitionScope,
     now: Instant,
-    isRead: Boolean,
-    notification: Notification.SubscribedPost,
-    aggregatedProfiles: List<Profile>,
-    onProfileClicked: (Notification, Profile) -> Unit,
-    onPostClicked: (Notification.PostAssociated) -> Unit,
-    onPostMediaClicked: (Notification.PostAssociated, Embed.Media, Int, Post?) -> Unit,
-    onEmbeddedRecordClicked: (Notification.PostAssociated, Record, Post?) -> Unit,
-    onQuotedProfileClicked: (Notification.PostAssociated, Post, Profile) -> Unit,
-    onLinkTargetClicked: (Notification.PostAssociated, LinkTarget) -> Unit,
+    item: NotificationItem.OfPost,
+    onProfileClicked: (NotificationItem, Profile) -> Unit,
+    onPostClicked: (NotificationItem.OfPost) -> Unit,
+    onPostMediaClicked: (NotificationItem.OfPost, Embed.Media, Int, Post?) -> Unit,
+    onEmbeddedRecordClicked: (NotificationItem.OfPost, Record, Post?) -> Unit,
+    onQuotedProfileClicked: (NotificationItem.OfPost, Post, Profile) -> Unit,
+    onLinkTargetClicked: (NotificationItem, LinkTarget) -> Unit,
 ) {
     NotificationAggregateScaffold(
         paneTransitionScope = paneTransitionScope,
         modifier = modifier
             .rootShapedClickable {
-                onPostClicked(notification)
+                onPostClicked(item)
             },
-        isRead = isRead,
-        notification = notification,
-        profiles = aggregatedProfiles,
+        item = item,
+        profiles = item.actors,
         onProfileClicked = onProfileClicked,
         onPostMediaClicked = onPostMediaClicked,
         onEmbeddedRecordClicked = onEmbeddedRecordClicked,
@@ -89,8 +86,7 @@ fun SubscribedRow(
                     Text(
                         modifier = Modifier.alignByBaseline(),
                         text = notificationText(
-                            notification = notification,
-                            aggregatedSize = aggregatedProfiles.size,
+                            item = item,
                             singularResource = CommonStrings.notifications_post_subscription,
                             pluralResource = CommonStrings.notifications_multiple_post_subscription,
                         ),
@@ -98,11 +94,11 @@ fun SubscribedRow(
 
                     TimeDelta(
                         modifier = Modifier.alignByBaseline(),
-                        delta = now - notification.indexedAt,
+                        delta = now - item.indexedAt,
                     )
                 }
                 Text(
-                    text = notification.associatedPost.record?.text ?: "",
+                    text = item.post.record?.text ?: "",
                     overflow = TextOverflow.Ellipsis,
                     maxLines = 1,
                     style = LocalTextStyle.current.copy(color = MaterialTheme.colorScheme.outline),

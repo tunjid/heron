@@ -26,8 +26,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.unit.dp
-import com.tunjid.heron.data.core.models.Notification
 import com.tunjid.heron.data.core.models.Profile
+import com.tunjid.heron.notifications.NotificationItem
 import com.tunjid.heron.timeline.ui.TimeDelta
 import com.tunjid.heron.ui.PaneTransitionScope
 import com.tunjid.heron.ui.icons.HeronIcons
@@ -35,7 +35,6 @@ import com.tunjid.heron.ui.icons.regular.Person
 import com.tunjid.heron.ui.text.CommonStrings
 import heron.ui.core.generated.resources.notifications_account_unverified
 import heron.ui.core.generated.resources.notifications_account_verified
-import heron.ui.core.generated.resources.notifications_joined_from_your_started_pack_description
 import kotlin.time.Instant
 import org.jetbrains.compose.resources.stringResource
 
@@ -44,19 +43,17 @@ fun ProfileVerificationRow(
     modifier: Modifier = Modifier,
     paneTransitionScope: PaneTransitionScope,
     now: Instant,
-    isRead: Boolean,
     isVerified: Boolean,
-    notification: Notification,
-    onProfileClicked: (Notification, Profile) -> Unit,
+    item: NotificationItem,
+    onProfileClicked: (NotificationItem, Profile) -> Unit,
 ) {
     NotificationAggregateScaffold(
         paneTransitionScope = paneTransitionScope,
         modifier = modifier
             .clickable {
-                onProfileClicked(notification, notification.author)
+                item.actors.firstOrNull()?.let { actor -> onProfileClicked(item, actor) }
             },
-        isRead = isRead,
-        notification = notification,
+        item = item,
         profiles = emptyList(),
         onProfileClicked = onProfileClicked,
         icon = {
@@ -80,7 +77,7 @@ fun ProfileVerificationRow(
                 )
                 TimeDelta(
                     modifier = Modifier.alignByBaseline(),
-                    delta = now - notification.indexedAt,
+                    delta = now - item.indexedAt,
                 )
             }
         },

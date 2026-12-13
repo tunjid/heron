@@ -29,9 +29,10 @@ import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.tunjid.heron.data.core.models.Notification
 import com.tunjid.heron.data.core.models.Profile
+import com.tunjid.heron.data.core.models.StandardDocument
 import com.tunjid.heron.data.core.models.link
+import com.tunjid.heron.notifications.NotificationItem
 import com.tunjid.heron.timeline.ui.TimeDelta
 import com.tunjid.heron.ui.PaneTransitionScope
 import com.tunjid.heron.ui.UiTokens.BookmarkBlue
@@ -50,10 +51,9 @@ fun DocumentPublishedRow(
     modifier: Modifier = Modifier,
     paneTransitionScope: PaneTransitionScope,
     now: Instant,
-    isRead: Boolean,
-    notification: Notification.DocumentPublished,
-    aggregatedProfiles: List<Profile>,
-    onProfileClicked: (Notification, Profile) -> Unit,
+    item: NotificationItem,
+    document: StandardDocument,
+    onProfileClicked: (NotificationItem, Profile) -> Unit,
 ) {
     val uriHandler = LocalUriHandler.current
     NotificationAggregateScaffold(
@@ -61,14 +61,13 @@ fun DocumentPublishedRow(
         modifier = modifier
             .rootShapedClickable {
                 runCatching {
-                    notification.associatedDocument
+                    document
                         .link
                         ?.let(uriHandler::openUri)
                 }
             },
-        isRead = isRead,
-        notification = notification,
-        profiles = aggregatedProfiles,
+        item = item,
+        profiles = item.actors,
         onProfileClicked = onProfileClicked,
         icon = {
             Icon(
@@ -83,8 +82,7 @@ fun DocumentPublishedRow(
                     Text(
                         modifier = Modifier.alignByBaseline(),
                         text = notificationText(
-                            notification = notification,
-                            aggregatedSize = aggregatedProfiles.size,
+                            item = item,
                             singularResource = CommonStrings.notifications_document_published,
                             pluralResource = CommonStrings.notifications_multiple_document_published,
                         ),
@@ -92,11 +90,11 @@ fun DocumentPublishedRow(
 
                     TimeDelta(
                         modifier = Modifier.alignByBaseline(),
-                        delta = now - notification.indexedAt,
+                        delta = now - item.indexedAt,
                     )
                 }
                 Text(
-                    text = notification.associatedDocument.title,
+                    text = document.title,
                     overflow = TextOverflow.Ellipsis,
                     maxLines = 1,
                     style = LocalTextStyle.current.copy(color = MaterialTheme.colorScheme.outline),

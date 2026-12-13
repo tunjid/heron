@@ -19,6 +19,7 @@ package com.tunjid.heron.notifications
 import androidx.compose.runtime.Stable
 import com.tunjid.heron.data.core.models.CursorQuery
 import com.tunjid.heron.data.core.models.Notification
+import com.tunjid.heron.data.core.models.Post
 import com.tunjid.heron.data.core.models.Preferences
 import com.tunjid.heron.data.core.models.Profile
 import com.tunjid.heron.data.core.models.associatedPostUri
@@ -69,27 +70,20 @@ interface State : TilingState<NotificationsQuery, Notification> {
     }
 }
 
-fun State.aggregateNotifications() = buildTiledList<NotificationsQuery, AggregatedNotification> {
+fun State.aggregateNotifications() = buildTiledList<NotificationsQuery, NotificationItem.Single> {
     tiledItems.forEachIndexed { index, notification ->
         when {
             isNotEmpty() && last().canAggregate(notification) -> {
                 val last = remove(lastIndex)
                 add(
                     query = tiledItems.queryAt(index),
-                    item = last.copy(
-                        isRead = last.isRead && notification.isRead,
-                        aggregatedProfiles = last.aggregatedProfiles + notification.author,
-                    ),
+                    item = last.aggregate(notification),
                 )
             }
 
             else -> add(
                 query = tiledItems.queryAt(index),
-                item = AggregatedNotification(
-                    isRead = notification.isRead,
-                    notification = notification,
-                    aggregatedProfiles = listOf(notification.author),
-                ),
+                item = notification.singleItem(),
             )
         }
     }
@@ -135,22 +129,91 @@ sealed class Action(val key: String) {
     }
 }
 
-private fun AggregatedNotification.canAggregate(
+private fun NotificationItem.Single.canAggregate(
     other: Notification,
-): Boolean = when {
-    notification::class != other::class -> false
-    // Unknown notifications may have different reasons, show each one
-    notification is Notification.Unknown -> false
-    notification is Notification.LikedFeedGenerator && other is Notification.LikedFeedGenerator ->
-        notification.associatedFeedGenerator.uri == other.associatedFeedGenerator.uri
-    notification.associatedPostUri == null && other.associatedPostUri == null -> true
-    else -> notification.associatedPostUri == other.associatedPostUri
+): Boolean {
+    val notification = notification
+    return when {
+        notification::class != other::class -> false
+        // Unknown notifications may have different reasons, show each one
+        notification is Notification.Unknown -> false
+        notification is Notification.LikedFeedGenerator && other is Notification.LikedFeedGenerator ->
+            notification.associatedFeedGenerator.uri == other.associatedFeedGenerator.uri
+        notification.associatedPostUri == null && other.associatedPostUri == null -> true
+        else -> notification.associatedPostUri == other.associatedPostUri
+    }
 }
 
-val AggregatedNotification.id get() = notification.cid.id
+private fun Notification.singleItem(): NotificationItem.Single = when (this) {
+    is Notification.PostAssociated -> NotificationItem.Single.OfPost(
+        notification = this,
+        isRead = isRead,
+        actors = listOf(author),
+    )
+    else -> NotificationItem.Single.Other(
+        notification = this,
+        isRead = isRead,
+        actors = listOf(author),
+    )
+}
 
-data class AggregatedNotification(
-    val isRead: Boolean,
-    val notification: Notification,
-    val aggregatedProfiles: List<Profile>,
-)
+private fun NotificationItem.Single.aggregate(
+    other: Notification,
+): NotificationItem.Single = when (this) {
+    is NotificationItem.Single.OfPost -> copy(
+        isRead = isRead && other.isRead,
+        actors = actors + other.author,
+    )
+    is NotificationItem.Single.Other -> copy(
+        isRead = isRead && other.isRead,
+        actors = actors + other.author,
+    )
+}
+
+sealed interface NotificationItem {
+    val id: String
+    val isRead: Boolean
+    val indexedAt: Instant
+
+    val actors: List<Profile>
+    val count: Long
+
+    /**
+     * An item about a [Post].
+     */
+    sealed interface OfPost : NotificationItem {
+        val post: Post
+    }
+
+    /**
+     * Consecutive [Notification]s from listNotifications, aggregated on the client.
+     */
+    sealed class Single : NotificationItem {
+        abstract val notification: Notification
+
+        override val id: String
+            get() = notification.cid.id
+
+        override val indexedAt: Instant
+            get() = notification.indexedAt
+
+        override val count: Long
+            get() = actors.size.toLong()
+
+        data class Other(
+            override val notification: Notification,
+            override val isRead: Boolean,
+            override val actors: List<Profile>,
+        ) : Single()
+
+        data class OfPost(
+            override val notification: Notification.PostAssociated,
+            override val isRead: Boolean,
+            override val actors: List<Profile>,
+        ) : Single(),
+            NotificationItem.OfPost {
+            override val post: Post
+                get() = notification.associatedPost
+        }
+    }
+}

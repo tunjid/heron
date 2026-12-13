@@ -28,8 +28,8 @@ import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.tunjid.heron.data.core.models.FeedGenerator
-import com.tunjid.heron.data.core.models.Notification
 import com.tunjid.heron.data.core.models.Profile
+import com.tunjid.heron.notifications.NotificationItem
 import com.tunjid.heron.timeline.ui.TimeDelta
 import com.tunjid.heron.ui.PaneTransitionScope
 import com.tunjid.heron.ui.UiTokens.LikeRed
@@ -48,21 +48,19 @@ fun FeedGeneratorLikeRow(
     modifier: Modifier = Modifier,
     paneTransitionScope: PaneTransitionScope,
     now: Instant,
-    isRead: Boolean,
-    notification: Notification.LikedFeedGenerator,
-    aggregatedProfiles: List<Profile>,
-    onProfileClicked: (Notification, Profile) -> Unit,
+    item: NotificationItem,
+    feedGenerator: FeedGenerator,
+    onProfileClicked: (NotificationItem, Profile) -> Unit,
     onFeedGeneratorClicked: (FeedGenerator) -> Unit,
 ) {
     NotificationAggregateScaffold(
         paneTransitionScope = paneTransitionScope,
         modifier = modifier
             .rootShapedClickable {
-                onFeedGeneratorClicked(notification.associatedFeedGenerator)
+                onFeedGeneratorClicked(feedGenerator)
             },
-        isRead = isRead,
-        notification = notification,
-        profiles = aggregatedProfiles,
+        item = item,
+        profiles = item.actors,
         onProfileClicked = onProfileClicked,
         icon = {
             Icon(
@@ -77,8 +75,7 @@ fun FeedGeneratorLikeRow(
                     Text(
                         modifier = Modifier.alignByBaseline(),
                         text = notificationText(
-                            notification = notification,
-                            aggregatedSize = aggregatedProfiles.size,
+                            item = item,
                             singularResource = CommonStrings.notifications_liked_your_feed,
                             pluralResource = CommonStrings.notifications_multiple_liked_your_feed,
                         ),
@@ -86,11 +83,11 @@ fun FeedGeneratorLikeRow(
 
                     TimeDelta(
                         modifier = Modifier.alignByBaseline(),
-                        delta = now - notification.indexedAt,
+                        delta = now - item.indexedAt,
                     )
                 }
                 Text(
-                    text = notification.associatedFeedGenerator.displayName,
+                    text = feedGenerator.displayName,
                     overflow = TextOverflow.Ellipsis,
                     maxLines = 1,
                     style = LocalTextStyle.current.copy(color = MaterialTheme.colorScheme.outline),

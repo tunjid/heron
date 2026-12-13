@@ -25,8 +25,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.unit.dp
-import com.tunjid.heron.data.core.models.Notification
 import com.tunjid.heron.data.core.models.Profile
+import com.tunjid.heron.notifications.NotificationItem
 import com.tunjid.heron.timeline.ui.TimeDelta
 import com.tunjid.heron.ui.PaneTransitionScope
 import com.tunjid.heron.ui.icons.HeronIcons
@@ -44,20 +44,17 @@ fun JoinedStarterPackRow(
     modifier: Modifier = Modifier,
     paneTransitionScope: PaneTransitionScope,
     now: Instant,
-    isRead: Boolean,
-    notification: Notification.JoinedStarterPack,
-    aggregatedProfiles: List<Profile>,
-    onProfileClicked: (Notification, Profile) -> Unit,
+    item: NotificationItem,
+    onProfileClicked: (NotificationItem, Profile) -> Unit,
 ) {
     NotificationAggregateScaffold(
         paneTransitionScope = paneTransitionScope,
         modifier = modifier
             .rootShapedClickable {
-                onProfileClicked(notification, notification.author)
+                item.actors.firstOrNull()?.let { actor -> onProfileClicked(item, actor) }
             },
-        isRead = isRead,
-        notification = notification,
-        profiles = aggregatedProfiles,
+        item = item,
+        profiles = item.actors,
         onProfileClicked = onProfileClicked,
         icon = {
             Icon(
@@ -71,15 +68,14 @@ fun JoinedStarterPackRow(
                 Text(
                     modifier = Modifier.alignByBaseline(),
                     text = notificationText(
-                        notification = notification,
-                        aggregatedSize = aggregatedProfiles.size,
+                        item = item,
                         singularResource = CommonStrings.notifications_joined_from_your_starter_pack,
                         pluralResource = CommonStrings.notifications_multiple_joined_from_your_starter_pack,
                     ),
                 )
                 TimeDelta(
                     modifier = Modifier.alignByBaseline(),
-                    delta = now - notification.indexedAt,
+                    delta = now - item.indexedAt,
                 )
             }
         },
