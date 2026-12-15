@@ -36,6 +36,7 @@ import com.tunjid.heron.ui.icons.regular.Person
 import com.tunjid.heron.ui.modifiers.rootShapedClickable
 import com.tunjid.heron.ui.text.CommonStrings
 import heron.ui.core.generated.resources.notifications_followed_you
+import heron.ui.core.generated.resources.notifications_followed_you_back
 import heron.ui.core.generated.resources.notifications_followed_you_description
 import heron.ui.core.generated.resources.notifications_multiple_followed
 import kotlin.time.Instant
@@ -47,6 +48,7 @@ fun FollowRow(
     paneTransitionScope: PaneTransitionScope,
     now: Instant,
     item: NotificationItem,
+    followedBack: Boolean,
     signedInProfileId: ProfileId?,
     onProfileClicked: (NotificationItem, Profile) -> Unit,
     onViewerStateClicked: (ProfileWithViewerState) -> Unit,
@@ -79,7 +81,10 @@ fun FollowRow(
                     modifier = Modifier.alignByBaseline(),
                     text = notificationText(
                         item = item,
-                        singularResource = CommonStrings.notifications_followed_you,
+                        singularResource = when {
+                            followedBack -> CommonStrings.notifications_followed_you_back
+                            else -> CommonStrings.notifications_followed_you
+                        },
                         pluralResource = CommonStrings.notifications_multiple_followed,
                     ),
                 )

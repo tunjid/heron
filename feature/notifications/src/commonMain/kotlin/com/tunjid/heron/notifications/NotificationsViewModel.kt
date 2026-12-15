@@ -18,9 +18,12 @@ package com.tunjid.heron.notifications
 
 import androidx.compose.runtime.Stable
 import androidx.lifecycle.ViewModel
+import com.tunjid.heron.data.core.models.CursorQuery
 import com.tunjid.heron.data.core.models.Notification
+import com.tunjid.heron.data.core.models.NotificationGroup
 import com.tunjid.heron.data.core.models.Profile
 import com.tunjid.heron.data.repository.AuthRepository
+import com.tunjid.heron.data.repository.GroupedNotificationsQuery
 import com.tunjid.heron.data.repository.NotificationsRepository
 import com.tunjid.heron.data.repository.UserDataRepository
 import com.tunjid.heron.data.utilities.writequeue.Writable
@@ -28,6 +31,7 @@ import com.tunjid.heron.data.utilities.writequeue.WriteQueue
 import com.tunjid.heron.feature.FeatureWhileSubscribed
 import com.tunjid.heron.tiling.TilingState
 import com.tunjid.heron.tiling.launchTilingMutations
+import com.tunjid.heron.tiling.mapCursorList
 import com.tunjid.heron.tiling.reset
 import com.tunjid.heron.tiling.withRefreshedStatus
 import com.tunjid.heron.timeline.utilities.launchAndCollectEnqueueMutations
@@ -42,6 +46,7 @@ import com.tunjid.treenav.strings.Route
 import dev.zacsweers.metro.Assisted
 import dev.zacsweers.metro.AssistedFactory
 import dev.zacsweers.metro.AssistedInject
+import kotlin.time.Clock
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
@@ -79,13 +84,17 @@ class ActualNotificationsViewModel(
     ) : this(
         mutator = scope.actionSuspendingStateMutator(
             state = State.Immutable(
-                notificationStateHolders = listOf(
-                    NotificationsScreenStateHolders.Aggregated(
-                        mutator = scope.singleNotificationsStateHolder(
+                // Grouped tabs are the default while they're evaluated. The aggregated
+                // holder comes back behind the useGroupedNotifications toggle.
+                notificationStateHolders = NotificationGroup.Feed.entries.map { feed ->
+                    NotificationsScreenStateHolders.Grouped(
+                        feed = feed,
+                        mutator = scope.groupedNotificationsStateHolder(
+                            feed = feed,
                             notificationsRepository = notificationsRepository,
                         ),
-                    ),
-                ),
+                    )
+                },
             ).toSnapshotMutable(),
             started = SharingStarted.WhileSubscribed(FeatureWhileSubscribed),
             producer = { state, actions ->
@@ -286,7 +295,7 @@ private fun Flow<Action.SetCurrentTab>.launchSetCurrentTabMutations(
     state.currentTabKey = action.tabKey
 }
 
-private fun CoroutineScope.singleNotificationsStateHolder(
+private fun CoroutineScope.aggregateNotificationsStateHolder(
     notificationsRepository: NotificationsRepository,
 ): AggregatedNotificationsStateHolder = actionSuspendingStateMutator(
     state = AggregatedNotificationItemState.Immutable().toSnapshotMutable(),
@@ -310,6 +319,41 @@ private fun CoroutineScope.singleNotificationsStateHolder(
     },
 )
 
+private fun CoroutineScope.groupedNotificationsStateHolder(
+    feed: NotificationGroup.Feed,
+    notificationsRepository: NotificationsRepository,
+): GroupedNotificationsStateHolder = actionSuspendingStateMutator(
+    state = GroupedNotificationsState.Immutable(
+        tilingData = TilingState.Data(
+            currentQuery = GroupedNotificationsQuery(
+                feed = feed,
+                data = CursorQuery.Data(
+                    page = 0,
+                    cursorAnchor = Clock.System.now(),
+                    limit = 18,
+                ),
+            ),
+        ),
+    ).toSnapshotMutable(),
+    started = SharingStarted.WhileSubscribed(FeatureWhileSubscribed),
+    producer = { state, actions ->
+        actions.launchTilingMutations(
+            state = state,
+            updateQueryData = { copy(data = it) },
+            refreshQuery = { copy(data = data.reset()) },
+            cursorListLoader = notificationsRepository::groupedNotifications
+                .mapCursorList { group ->
+                    group.item(
+                        tabKey = feed.id,
+                    )
+                },
+            onNewItems = { items ->
+                items.distinctBy(NotificationItem.Grouped::id)
+            },
+        )
+    },
+)
+
 context(productionScope: CoroutineScope)
 private fun Flow<Action.RefreshCurrentTab>.launchTabRefreshMutations(
     state: State.Mutable,
@@ -318,6 +362,7 @@ private fun Flow<Action.RefreshCurrentTab>.launchTabRefreshMutations(
     val current = holders.firstOrNull { it.key == state.currentTabKey } ?: holders.firstOrNull()
     when (current) {
         is NotificationsScreenStateHolders.Aggregated -> current.accept(TilingState.Action.Refresh)
+        is NotificationsScreenStateHolders.Grouped -> current.accept(TilingState.Action.Refresh)
         null -> Unit
     }
 }

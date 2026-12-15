@@ -19,6 +19,7 @@ package com.tunjid.heron.notifications
 import androidx.compose.runtime.Stable
 import com.tunjid.heron.data.core.models.CursorQuery
 import com.tunjid.heron.data.core.models.Notification
+import com.tunjid.heron.data.core.models.NotificationGroup
 import com.tunjid.heron.data.core.models.Post
 import com.tunjid.heron.data.core.models.Preferences
 import com.tunjid.heron.data.core.models.Profile
@@ -27,6 +28,7 @@ import com.tunjid.heron.data.core.models.associatedPostUri
 import com.tunjid.heron.data.core.types.FollowUri
 import com.tunjid.heron.data.core.types.ProfileId
 import com.tunjid.heron.data.core.types.RecordUri
+import com.tunjid.heron.data.repository.GroupedNotificationsQuery
 import com.tunjid.heron.data.repository.NotificationsQuery
 import com.tunjid.heron.tiling.TilingState
 import com.tunjid.heron.tiling.tiledItems
@@ -90,6 +92,20 @@ internal typealias AggregatedNotificationsStateHolder =
     ActionSuspendingStateMutator<TilingState.Action, AggregatedNotificationItemState>
 
 @Stable
+@Snapshottable
+interface GroupedNotificationsState : TilingState<GroupedNotificationsQuery, NotificationItem.Grouped> {
+
+    @SnapshotSpec
+    data class Immutable(
+        @Transient
+        override val tilingData: TilingState.Data<GroupedNotificationsQuery, NotificationItem.Grouped>,
+    ) : GroupedNotificationsState
+}
+
+internal typealias GroupedNotificationsStateHolder =
+    ActionSuspendingStateMutator<TilingState.Action, GroupedNotificationsState>
+
+@Stable
 sealed interface NotificationsScreenStateHolders {
     val key: String
 
@@ -101,9 +117,21 @@ sealed interface NotificationsScreenStateHolders {
         override val key: String
             get() = "aggregated"
     }
+
+    @Stable
+    class Grouped(
+        val feed: NotificationGroup.Feed,
+        val mutator: GroupedNotificationsStateHolder,
+    ) : NotificationsScreenStateHolders,
+        GroupedNotificationsStateHolder by mutator {
+        override val key: String
+            get() = feed.id
+    }
 }
 
-fun AggregatedNotificationItemState.aggregateNotifications() = buildTiledList<NotificationsQuery, NotificationItem.Aggregated> {
+fun AggregatedNotificationItemState.aggregateNotifications(
+    tabKey: String,
+) = buildTiledList<NotificationsQuery, NotificationItem.Aggregated> {
     tiledItems.forEachIndexed { index, notification ->
         when {
             isNotEmpty() && last().canAggregate(notification) -> {
@@ -116,7 +144,9 @@ fun AggregatedNotificationItemState.aggregateNotifications() = buildTiledList<No
 
             else -> add(
                 query = tiledItems.queryAt(index),
-                item = notification.singleItem(),
+                item = notification.singleItem(
+                    tabKey = tabKey,
+                ),
             )
         }
     }
@@ -186,12 +216,16 @@ private fun NotificationItem.Aggregated.canAggregate(
     }
 }
 
-private fun Notification.singleItem(): NotificationItem.Aggregated = when (this) {
+private fun Notification.singleItem(
+    tabKey: String,
+): NotificationItem.Aggregated = when (this) {
     is Notification.PostAssociated -> NotificationItem.Aggregated.OfPost(
         notifications = listOf(this),
+        tabKey = tabKey,
     )
     else -> NotificationItem.Aggregated.Other(
         notifications = listOf(this),
+        tabKey = tabKey,
     )
 }
 
@@ -217,6 +251,7 @@ sealed interface NotificationItem {
 
     val actors: List<ProfileWithViewerState>
     val count: Long
+    val tabKey: String
 
     sealed interface OfPost : NotificationItem {
         val post: Post
@@ -250,10 +285,12 @@ sealed interface NotificationItem {
 
         data class Other(
             override val notifications: List<Notification>,
+            override val tabKey: String,
         ) : Aggregated()
 
         data class OfPost(
             override val notifications: List<Notification.PostAssociated>,
+            override val tabKey: String,
         ) : Aggregated(),
             NotificationItem.OfPost {
             override val notification: Notification.PostAssociated
@@ -263,4 +300,139 @@ sealed interface NotificationItem {
                 get() = notification.associatedPost
         }
     }
+
+    sealed class Grouped : NotificationItem {
+        abstract val group: NotificationGroup
+
+        override val id: String
+            get() = group.id.id
+
+        override val isRead: Boolean
+            get() = group.isRead
+
+        override val indexedAt: Instant
+            get() = group.indexedAt
+
+        override val count: Long
+            get() = group.count
+
+        data class Other(
+            override val group: NotificationGroup,
+            override val actors: List<ProfileWithViewerState>,
+            override val tabKey: String,
+        ) : Grouped()
+
+        data class OfPost(
+            override val group: NotificationGroup,
+            override val post: Post,
+            override val actors: List<ProfileWithViewerState>,
+            override val tabKey: String,
+        ) : Grouped(),
+            NotificationItem.OfPost
+    }
 }
+
+fun NotificationGroup.item(
+    tabKey: String,
+): NotificationItem.Grouped = when (this) {
+    is NotificationGroup.Liked -> NotificationItem.Grouped.OfPost(
+        group = this,
+        post = post,
+        actors = actors,
+        tabKey = tabKey,
+    )
+    is NotificationGroup.Reposted -> NotificationItem.Grouped.OfPost(
+        group = this,
+        post = post,
+        actors = actors,
+        tabKey = tabKey,
+    )
+    is NotificationGroup.RepliedTo -> NotificationItem.Grouped.OfPost(
+        group = this,
+        post = post,
+        actors = listOf(post.authorWithViewerState()),
+        tabKey = tabKey,
+    )
+    is NotificationGroup.Quoted -> NotificationItem.Grouped.OfPost(
+        group = this,
+        post = post,
+        actors = listOf(post.authorWithViewerState()),
+        tabKey = tabKey,
+    )
+    is NotificationGroup.Mentioned -> NotificationItem.Grouped.OfPost(
+        group = this,
+        post = post,
+        actors = listOf(post.authorWithViewerState()),
+        tabKey = tabKey,
+    )
+    is NotificationGroup.SubscribedPosts -> when (val newest = posts.firstOrNull()) {
+        null -> NotificationItem.Grouped.Other(
+            group = this,
+            actors = emptyList(),
+            tabKey = tabKey,
+        )
+        else -> NotificationItem.Grouped.OfPost(
+            group = this,
+            post = newest.post,
+            actors = posts
+                .map { it.post.authorWithViewerState() }
+                .distinctBy { it.profile.did },
+            tabKey = tabKey,
+        )
+    }
+    is NotificationGroup.LikedPosts -> NotificationItem.Grouped.Other(
+        group = this,
+        actors = listOf(actor),
+        tabKey = tabKey,
+    )
+    is NotificationGroup.RepostedPosts -> NotificationItem.Grouped.Other(
+        group = this,
+        actors = listOf(actor),
+        tabKey = tabKey,
+    )
+    is NotificationGroup.LikedFeedGenerator -> NotificationItem.Grouped.Other(
+        group = this,
+        actors = actors,
+        tabKey = tabKey,
+    )
+    is NotificationGroup.Followed -> NotificationItem.Grouped.Other(
+        group = this,
+        actors = followers,
+        tabKey = tabKey,
+    )
+    is NotificationGroup.FollowedBack -> NotificationItem.Grouped.Other(
+        group = this,
+        actors = listOf(actor),
+        tabKey = tabKey,
+    )
+    is NotificationGroup.JoinedStarterPack -> NotificationItem.Grouped.Other(
+        group = this,
+        actors = listOf(actor),
+        tabKey = tabKey,
+    )
+    is NotificationGroup.ContactMatch -> NotificationItem.Grouped.Other(
+        group = this,
+        actors = listOf(actor),
+        tabKey = tabKey,
+    )
+    is NotificationGroup.Verified -> NotificationItem.Grouped.Other(
+        group = this,
+        actors = listOf(actor),
+        tabKey = tabKey,
+    )
+    is NotificationGroup.Unverified -> NotificationItem.Grouped.Other(
+        group = this,
+        actors = listOf(actor),
+        tabKey = tabKey,
+    )
+    is NotificationGroup.Unknown -> NotificationItem.Grouped.Other(
+        group = this,
+        actors = emptyList(),
+        tabKey = tabKey,
+    )
+}
+
+private fun Post.authorWithViewerState() = ProfileWithViewerState(
+    profile = author,
+    viewerState = viewerState,
+)

@@ -17,6 +17,7 @@
 package com.tunjid.heron.notifications.ui
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.BoundsTransform
 import androidx.compose.animation.animateBounds
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.fadeOut
@@ -67,12 +68,14 @@ import com.tunjid.heron.media.images.AsyncImage
 import com.tunjid.heron.media.images.ImageArgs
 import com.tunjid.heron.notifications.NotificationItem
 import com.tunjid.heron.timeline.ui.profile.ProfileViewerState
+import com.tunjid.heron.ui.CountDown
 import com.tunjid.heron.ui.PaneTransitionScope
 import com.tunjid.heron.ui.UiTokens
 import com.tunjid.heron.ui.icons.HeronIcons
 import com.tunjid.heron.ui.icons.regular.KeyboardArrowDown
 import com.tunjid.heron.ui.modifiers.shapedClickable
 import com.tunjid.heron.ui.shapes.Circle
+import com.tunjid.heron.ui.skippableBoundsTransform
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -113,6 +116,18 @@ fun NotificationAggregateScaffold(
             // TODO: Consider moving this to the VM.
             var isExpanded by rememberSaveable { mutableStateOf(false) }
 
+            val expansionCountDown = remember { CountDown() }
+            val boundsTransform = remember {
+                skippableBoundsTransform(
+                    delegate = paneTransitionScope.childBoundsTransform,
+                    skip = expansionCountDown::lapsed,
+                )
+            }
+            val onExpansionToggled: (Boolean) -> Unit = { expanded ->
+                expansionCountDown.reset()
+                isExpanded = expanded
+            }
+
             val renderedProfiles = remember(profiles) {
                 when (profiles.size) {
                     in 0..6 -> profiles
@@ -123,7 +138,8 @@ fun NotificationAggregateScaffold(
                 movableContentWithReceiverOf<PaneTransitionScope, Boolean> { expanded ->
                     ExpandButton(
                         isExpanded = expanded,
-                        onExpansionToggled = { isExpanded = it },
+                        boundsTransform = boundsTransform,
+                        onExpansionToggled = onExpansionToggled,
                     )
                 }
             }
@@ -142,6 +158,7 @@ fun NotificationAggregateScaffold(
                         isExpanded = isExpanded,
                         item = item,
                         renderedProfiles = renderedProfiles,
+                        boundsTransform = boundsTransform,
                         signedInProfileId = currentSignedInProfileId,
                         onProfileClicked = onProfileClicked,
                         onViewerStateClicked = currentOnViewerStateClicked,
@@ -153,14 +170,14 @@ fun NotificationAggregateScaffold(
                     modifier = Modifier
                         .animateBounds(
                             lookaheadScope = this,
-                            boundsTransform = childBoundsTransform,
+                            boundsTransform = boundsTransform,
                         )
                         .clip(ExpandableAvatarRowShape),
                 ) {
                     if (isExpanded) Column(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clickable { isExpanded = !isExpanded },
+                            .clickable { onExpansionToggled(!isExpanded) },
                         verticalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
                         if (renderedProfiles.size > 1) expandButton(isExpanded)
@@ -169,7 +186,7 @@ fun NotificationAggregateScaffold(
                     else Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clickable { isExpanded = !isExpanded },
+                            .clickable { onExpansionToggled(!isExpanded) },
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
                         items(isExpanded, item, renderedProfiles)
@@ -181,7 +198,7 @@ fun NotificationAggregateScaffold(
             Column(
                 modifier = Modifier.animateBounds(
                     lookaheadScope = paneTransitionScope,
-                    boundsTransform = paneTransitionScope.childBoundsTransform,
+                    boundsTransform = boundsTransform,
                 ),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
@@ -204,6 +221,7 @@ fun NotificationAggregateScaffold(
 @Composable
 private fun PaneTransitionScope.ExpandButton(
     isExpanded: Boolean,
+    boundsTransform: BoundsTransform,
     onExpansionToggled: (Boolean) -> Unit,
 ) {
     val rotationState = animateFloatAsState(if (isExpanded) 180f else 0f)
@@ -211,7 +229,7 @@ private fun PaneTransitionScope.ExpandButton(
         modifier = Modifier
             .animateBounds(
                 lookaheadScope = this@ExpandButton,
-                boundsTransform = childBoundsTransform,
+                boundsTransform = boundsTransform,
             )
             .size(32.dp)
             .graphicsLayer {
@@ -234,6 +252,7 @@ private fun PaneTransitionScope.ExpandableProfiles(
     isExpanded: Boolean,
     item: NotificationItem,
     renderedProfiles: List<ProfileWithViewerState>,
+    boundsTransform: BoundsTransform,
     signedInProfileId: ProfileId?,
     onProfileClicked: (NotificationItem, Profile) -> Unit,
     onViewerStateClicked: (ProfileWithViewerState) -> Unit,
@@ -244,7 +263,7 @@ private fun PaneTransitionScope.ExpandableProfiles(
         Row(
             modifier = Modifier.animateBounds(
                 lookaheadScope = this@ExpandableProfiles,
-                boundsTransform = childBoundsTransform,
+                boundsTransform = boundsTransform,
             ),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -338,9 +357,9 @@ internal fun notificationText(
 
 internal fun NotificationItem.avatarSharedElementKey(
     profile: Profile,
-): String = "notification-$id-${profile.did.id}"
+): String = "${sharedElementPrefix()}-${profile.did.id}"
 
-internal fun NotificationItem.sharedElementPrefix(): String = "notification-$id"
+internal fun NotificationItem.sharedElementPrefix(): String = "notification-$tabKey-$id"
 
 private val ExpandableAvatarSize = 32.dp
 private val ExpandableAvatarRowShape = RoundedCornerShape(8.dp)

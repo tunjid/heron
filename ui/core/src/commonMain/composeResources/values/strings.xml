@@ -99,6 +99,7 @@
     <string name="notifications_followed_you_description">Followed you</string>
     <string name="notifications_followed_you">%1$s followed you</string>
     <string name="notifications_multiple_followed">%1$s and %2$d others followed you</string>
+    <string name="notifications_followed_you_back">%1$s followed you back</string>
     <string name="notifications_liked_your_post_description">Liked your post</string>
     <string name="notifications_liked_your_repost_description">Liked your repost</string>
     <string name="notifications_liked_your_post">%1$s liked your post</string>
@@ -111,6 +112,10 @@
     <string name="notifications_reposted_your_repost">%1$s reposted your repost</string>
     <string name="notifications_multiple_reposted_your_post">%1$s and %2$d others reposted your post</string>
     <string name="notifications_multiple_reposted_your_repost">%1$s and %2$d others reposted your repost</string>
+    <string name="notifications_liked_your_posts">%1$s liked %2$d of your posts</string>
+    <string name="notifications_liked_your_reposts">%1$s liked %2$d of your reposts</string>
+    <string name="notifications_reposted_your_posts">%1$s reposted %2$d of your posts</string>
+    <string name="notifications_reposted_your_reposts">%1$s reposted %2$d of your reposts</string>
     <string name="notifications_joined_from_your_started_pack_description">Joined from your starter pack</string>
     <string name="notifications_joined_from_your_starter_pack">%1$s joined from your starter pack</string>
     <string name="notifications_multiple_joined_from_your_starter_pack">%1$s and %2$d others joined from your starter pack</string>
