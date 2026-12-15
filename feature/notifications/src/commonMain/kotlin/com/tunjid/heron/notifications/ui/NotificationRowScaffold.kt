@@ -349,11 +349,17 @@ internal fun notificationText(
     singularResource: StringResource,
     pluralResource: StringResource,
 ): String {
-    val actor = item.actors.firstOrNull()?.profile
-    val profileText = actor?.let { it.displayName ?: "@${it.handle}" } ?: ""
+    val profileText = item.firstActorText()
     return if (item.count <= 1) stringResource(singularResource, profileText)
-    else stringResource(pluralResource, profileText, item.count)
+    // The plural names the first actor and the rest are counted as "others".
+    else stringResource(pluralResource, profileText, item.count - 1)
 }
+
+internal fun NotificationItem.firstActorText(): String =
+    actors.firstOrNull()
+        ?.profile
+        ?.let { it.displayName ?: "@${it.handle}" }
+        ?: ""
 
 internal fun NotificationItem.avatarSharedElementKey(
     profile: Profile,
