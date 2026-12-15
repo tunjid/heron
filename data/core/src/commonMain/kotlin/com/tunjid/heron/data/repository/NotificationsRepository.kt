@@ -764,7 +764,7 @@ internal class OfflineNotificationsRepository(
                     viewingProfileId = signedInProfileId,
                 ),
                 ::Pair,
-            ).distinctUntilChangedMap { [populatedProfileEntities, records] ->
+            ).distinctUntilChangedMap { (populatedProfileEntities, records) ->
                 val profiles = populatedProfileEntities.map {
                     it.asExternalModelWithViewerState()
                 }
