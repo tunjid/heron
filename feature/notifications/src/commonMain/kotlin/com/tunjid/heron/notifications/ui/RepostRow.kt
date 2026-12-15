@@ -42,6 +42,7 @@ import com.tunjid.heron.ui.UiTokens.RepostGreen
 import com.tunjid.heron.ui.icons.HeronIcons
 import com.tunjid.heron.ui.icons.regular.Repeat
 import com.tunjid.heron.ui.modifiers.rootShapedClickable
+import com.tunjid.heron.ui.text.CommonPlurals
 import com.tunjid.heron.ui.text.CommonStrings
 import heron.ui.core.generated.resources.notifications_multiple_reposted_your_post
 import heron.ui.core.generated.resources.notifications_multiple_reposted_your_repost
@@ -107,8 +108,8 @@ fun RepostRow(
                                 else -> CommonStrings.notifications_reposted_your_post
                             },
                             pluralResource = when {
-                                viaRepost -> CommonStrings.notifications_multiple_reposted_your_repost
-                                else -> CommonStrings.notifications_multiple_reposted_your_post
+                                viaRepost -> CommonPlurals.notifications_multiple_reposted_your_repost
+                                else -> CommonPlurals.notifications_multiple_reposted_your_post
                             },
                         ),
                     )

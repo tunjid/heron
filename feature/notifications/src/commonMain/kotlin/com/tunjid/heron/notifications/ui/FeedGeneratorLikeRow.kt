@@ -38,6 +38,7 @@ import com.tunjid.heron.ui.UiTokens.LikeRed
 import com.tunjid.heron.ui.icons.HeronIcons
 import com.tunjid.heron.ui.icons.regular.Favorite
 import com.tunjid.heron.ui.modifiers.rootShapedClickable
+import com.tunjid.heron.ui.text.CommonPlurals
 import com.tunjid.heron.ui.text.CommonStrings
 import heron.ui.core.generated.resources.notifications_liked_your_feed
 import heron.ui.core.generated.resources.notifications_liked_your_feed_description
@@ -83,7 +84,7 @@ fun FeedGeneratorLikeRow(
                         text = notificationText(
                             item = item,
                             singularResource = CommonStrings.notifications_liked_your_feed,
-                            pluralResource = CommonStrings.notifications_multiple_liked_your_feed,
+                            pluralResource = CommonPlurals.notifications_multiple_liked_your_feed,
                         ),
                     )
 

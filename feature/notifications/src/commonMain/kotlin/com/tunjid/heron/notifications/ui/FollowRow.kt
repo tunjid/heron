@@ -34,6 +34,7 @@ import com.tunjid.heron.ui.PaneTransitionScope
 import com.tunjid.heron.ui.icons.HeronIcons
 import com.tunjid.heron.ui.icons.regular.Person
 import com.tunjid.heron.ui.modifiers.rootShapedClickable
+import com.tunjid.heron.ui.text.CommonPlurals
 import com.tunjid.heron.ui.text.CommonStrings
 import heron.ui.core.generated.resources.notifications_followed_you
 import heron.ui.core.generated.resources.notifications_followed_you_back
@@ -85,7 +86,7 @@ fun FollowRow(
                             followedBack -> CommonStrings.notifications_followed_you_back
                             else -> CommonStrings.notifications_followed_you
                         },
-                        pluralResource = CommonStrings.notifications_multiple_followed,
+                        pluralResource = CommonPlurals.notifications_multiple_followed,
                     ),
                 )
                 TimeDelta(

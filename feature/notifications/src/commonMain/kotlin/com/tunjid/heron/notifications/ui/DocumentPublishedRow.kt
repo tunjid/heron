@@ -41,6 +41,7 @@ import com.tunjid.heron.ui.UiTokens.BookmarkBlue
 import com.tunjid.heron.ui.icons.HeronIcons
 import com.tunjid.heron.ui.icons.regular.Description
 import com.tunjid.heron.ui.modifiers.rootShapedClickable
+import com.tunjid.heron.ui.text.CommonPlurals
 import com.tunjid.heron.ui.text.CommonStrings
 import heron.ui.core.generated.resources.notifications_document_published
 import heron.ui.core.generated.resources.notifications_document_published_description
@@ -90,7 +91,7 @@ fun DocumentPublishedRow(
                         text = notificationText(
                             item = item,
                             singularResource = CommonStrings.notifications_document_published,
-                            pluralResource = CommonStrings.notifications_multiple_document_published,
+                            pluralResource = CommonPlurals.notifications_multiple_document_published,
                         ),
                     )
 

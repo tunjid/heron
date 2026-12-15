@@ -34,6 +34,7 @@ import com.tunjid.heron.ui.PaneTransitionScope
 import com.tunjid.heron.ui.icons.HeronIcons
 import com.tunjid.heron.ui.icons.regular.Person
 import com.tunjid.heron.ui.modifiers.rootShapedClickable
+import com.tunjid.heron.ui.text.CommonPlurals
 import com.tunjid.heron.ui.text.CommonStrings
 import heron.ui.core.generated.resources.notifications_joined_from_your_started_pack_description
 import heron.ui.core.generated.resources.notifications_joined_from_your_starter_pack
@@ -80,7 +81,7 @@ fun JoinedStarterPackRow(
                     text = notificationText(
                         item = item,
                         singularResource = CommonStrings.notifications_joined_from_your_starter_pack,
-                        pluralResource = CommonStrings.notifications_multiple_joined_from_your_starter_pack,
+                        pluralResource = CommonPlurals.notifications_multiple_joined_from_your_starter_pack,
                     ),
                 )
                 TimeDelta(

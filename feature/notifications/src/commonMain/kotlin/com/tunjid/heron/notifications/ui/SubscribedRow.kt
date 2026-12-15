@@ -42,6 +42,7 @@ import com.tunjid.heron.ui.UiTokens.BookmarkBlue
 import com.tunjid.heron.ui.icons.HeronIcons
 import com.tunjid.heron.ui.icons.regular.FiberNew
 import com.tunjid.heron.ui.modifiers.rootShapedClickable
+import com.tunjid.heron.ui.text.CommonPlurals
 import com.tunjid.heron.ui.text.CommonStrings
 import heron.ui.core.generated.resources.notifications_multiple_post_subscription
 import heron.ui.core.generated.resources.notifications_post_subscription
@@ -94,7 +95,7 @@ fun SubscribedRow(
                         text = notificationText(
                             item = item,
                             singularResource = CommonStrings.notifications_post_subscription,
-                            pluralResource = CommonStrings.notifications_multiple_post_subscription,
+                            pluralResource = CommonPlurals.notifications_multiple_post_subscription,
                         ),
                     )
 

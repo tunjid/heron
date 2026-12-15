@@ -76,7 +76,9 @@ import com.tunjid.heron.ui.icons.regular.KeyboardArrowDown
 import com.tunjid.heron.ui.modifiers.shapedClickable
 import com.tunjid.heron.ui.shapes.Circle
 import com.tunjid.heron.ui.skippableBoundsTransform
+import org.jetbrains.compose.resources.PluralStringResource
 import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -347,12 +349,18 @@ private fun PaneTransitionScope.ExpandableProfiles(
 internal fun notificationText(
     item: NotificationItem,
     singularResource: StringResource,
-    pluralResource: StringResource,
+    pluralResource: PluralStringResource,
 ): String {
     val profileText = item.firstActorText()
-    return if (item.count <= 1) stringResource(singularResource, profileText)
+    if (item.count <= 1) return stringResource(singularResource, profileText)
     // The plural names the first actor and the rest are counted as "others".
-    else stringResource(pluralResource, profileText, item.count - 1)
+    val otherCount = (item.count - 1).toInt()
+    return pluralStringResource(
+        pluralResource,
+        otherCount,
+        profileText,
+        otherCount,
+    )
 }
 
 internal fun NotificationItem.firstActorText(): String =

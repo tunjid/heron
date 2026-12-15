@@ -33,6 +33,7 @@ import com.tunjid.heron.ui.PaneTransitionScope
 import com.tunjid.heron.ui.icons.HeronIcons
 import com.tunjid.heron.ui.icons.regular.ConnectWithoutContact
 import com.tunjid.heron.ui.modifiers.rootShapedClickable
+import com.tunjid.heron.ui.text.CommonPlurals
 import com.tunjid.heron.ui.text.CommonStrings
 import heron.ui.core.generated.resources.notifications_contact_match
 import heron.ui.core.generated.resources.notifications_contact_match_description
@@ -79,7 +80,7 @@ fun ContactMatchRow(
                     text = notificationText(
                         item = item,
                         singularResource = CommonStrings.notifications_contact_match,
-                        pluralResource = CommonStrings.notifications_multiple_contact_match,
+                        pluralResource = CommonPlurals.notifications_multiple_contact_match,
                     ),
                 )
                 TimeDelta(
