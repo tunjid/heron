@@ -24,8 +24,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.unit.dp
-import com.tunjid.heron.data.core.models.Notification
 import com.tunjid.heron.data.core.models.Profile
+import com.tunjid.heron.data.core.models.ProfileWithViewerState
+import com.tunjid.heron.data.core.types.ProfileId
+import com.tunjid.heron.notifications.NotificationItem
 import com.tunjid.heron.timeline.ui.TimeDelta
 import com.tunjid.heron.ui.PaneTransitionScope
 import com.tunjid.heron.ui.icons.HeronIcons
@@ -36,29 +38,31 @@ import heron.ui.core.generated.resources.notifications_unknown_notification
 import kotlin.time.Instant
 import org.jetbrains.compose.resources.stringResource
 
-/**
- * A notification Heron does not know how to display. It is still shown so the
- * notifications list matches the unread count reported by the appview.
- */
 @Composable
 fun UnknownRow(
     modifier: Modifier = Modifier,
     paneTransitionScope: PaneTransitionScope,
     now: Instant,
-    isRead: Boolean,
-    notification: Notification.Unknown,
-    onProfileClicked: (Notification, Profile) -> Unit,
+    item: NotificationItem,
+    signedInProfileId: ProfileId?,
+    onProfileClicked: (NotificationItem, Profile) -> Unit,
+    onViewerStateClicked: (ProfileWithViewerState) -> Unit,
 ) {
     NotificationAggregateScaffold(
         paneTransitionScope = paneTransitionScope,
         modifier = modifier
             .rootShapedClickable {
-                onProfileClicked(notification, notification.author)
+                item.actors
+                    .firstOrNull()
+                    ?.let { actor ->
+                        onProfileClicked(item, actor.profile)
+                    }
             },
-        isRead = isRead,
-        notification = notification,
-        profiles = listOf(notification.author),
+        item = item,
+        profiles = item.actors,
+        signedInProfileId = signedInProfileId,
         onProfileClicked = onProfileClicked,
+        onViewerStateClicked = onViewerStateClicked,
         icon = {
             Icon(
                 painter = rememberVectorPainter(HeronIcons.Regular.Notifications),
@@ -74,7 +78,7 @@ fun UnknownRow(
                 )
                 TimeDelta(
                     modifier = Modifier.alignByBaseline(),
-                    delta = now - notification.indexedAt,
+                    delta = now - item.indexedAt,
                 )
             }
         },

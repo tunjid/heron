@@ -16,6 +16,8 @@
 
 package com.tunjid.heron.data.utilities.cursorQueryRefreshTracker
 
+import com.tunjid.heron.data.core.types.ProfileId
+import com.tunjid.heron.data.repository.GroupedNotificationsQuery
 import com.tunjid.heron.data.repository.ListMemberQuery
 import com.tunjid.heron.data.repository.ProfilesQuery
 
@@ -30,3 +32,7 @@ internal fun ListMemberQuery.listMembersIdentity(): String =
 
 internal fun ProfilesQuery.feedGeneratorsIdentity(): String =
     "bsky.feedGenerators:${profileId.id}"
+
+internal fun GroupedNotificationsQuery.groupedNotificationsIdentity(
+    ownerId: ProfileId,
+): String = "bsky.groupedNotifications:${ownerId.id}:${feed.id}"

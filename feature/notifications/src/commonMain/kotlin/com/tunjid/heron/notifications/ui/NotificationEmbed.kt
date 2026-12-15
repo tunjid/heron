@@ -26,13 +26,13 @@ import androidx.compose.ui.unit.dp
 import com.tunjid.heron.data.core.models.AppliedLabels
 import com.tunjid.heron.data.core.models.Embed
 import com.tunjid.heron.data.core.models.LinkTarget
-import com.tunjid.heron.data.core.models.Notification
 import com.tunjid.heron.data.core.models.Post
 import com.tunjid.heron.data.core.models.Profile
 import com.tunjid.heron.data.core.models.Record
 import com.tunjid.heron.data.core.models.Timeline
 import com.tunjid.heron.data.core.models.externalEmbeddedRecord
 import com.tunjid.heron.data.core.models.nativeEmbeddedRecord
+import com.tunjid.heron.notifications.NotificationItem
 import com.tunjid.heron.timeline.ui.post.PostEmbed
 import com.tunjid.heron.ui.PaneTransitionScope
 import com.tunjid.heron.ui.modifiers.ifTrue
@@ -41,14 +41,14 @@ import kotlin.time.Clock
 @Composable
 fun NotificationEmbed(
     modifier: Modifier = Modifier,
-    postNotification: Notification.PostAssociated,
+    item: NotificationItem.OfPost,
     paneTransitionScope: PaneTransitionScope,
-    onPostMediaClicked: (Notification.PostAssociated, Embed.Media, Int, Post?) -> Unit,
-    onLinkTargetClicked: (Notification.PostAssociated, LinkTarget) -> Unit,
-    onEmbeddedRecordClicked: (Notification.PostAssociated, Record, Post?) -> Unit,
-    onQuotedProfileClicked: (Notification.PostAssociated, Post, Profile) -> Unit,
+    onPostMediaClicked: (NotificationItem.OfPost, Embed.Media, Int, Post?) -> Unit,
+    onLinkTargetClicked: (NotificationItem, LinkTarget) -> Unit,
+    onEmbeddedRecordClicked: (NotificationItem.OfPost, Record, Post?) -> Unit,
+    onQuotedProfileClicked: (NotificationItem.OfPost, Post, Profile) -> Unit,
 ) {
-    val post = postNotification.associatedPost
+    val post = item.post
     if (post.nativeEmbeddedRecord == null && post.embed == null) return
     PostEmbed(
         modifier = modifier
@@ -65,19 +65,19 @@ fun NotificationEmbed(
         canUnblur = true,
         blurLabel = "",
         blurIcon = null,
-        sharedElementPrefix = postNotification.sharedElementPrefix(),
+        sharedElementPrefix = item.sharedElementPrefix(),
         appliedLabels = AppliedLabels.Empty,
         paneTransitionScope = paneTransitionScope,
         onUnblurClicked = { },
         onLinkTargetClicked = { _, linkTarget ->
             onLinkTargetClicked(
-                postNotification,
+                item,
                 linkTarget,
             )
         },
         onPostMediaClicked = { media, index, quote ->
             onPostMediaClicked(
-                postNotification,
+                item,
                 media,
                 index,
                 quote,
@@ -85,14 +85,14 @@ fun NotificationEmbed(
         },
         onEmbeddedRecordClicked = { record, quote ->
             onEmbeddedRecordClicked(
-                postNotification,
+                item,
                 record,
                 quote,
             )
         },
         onQuotedProfileClicked = { quotedPost, profile ->
             onQuotedProfileClicked(
-                postNotification,
+                item,
                 quotedPost,
                 profile,
             )

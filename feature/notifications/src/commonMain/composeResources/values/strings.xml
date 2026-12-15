@@ -17,4 +17,9 @@
 <resources>
   <string name="notification_permissions_request">Enable push notifications</string>
   <string name="title">Notifications</string>
+  <string name="all">All</string>
+  <string name="people_i_follow">People I follow</string>
+  <string name="conversations">Conversations</string>
+  <string name="follows">Follows</string>
+  <string name="activity">Activity</string>
 </resources>

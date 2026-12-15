@@ -29,15 +29,19 @@ import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.tunjid.heron.data.core.models.Notification
 import com.tunjid.heron.data.core.models.Profile
+import com.tunjid.heron.data.core.models.ProfileWithViewerState
+import com.tunjid.heron.data.core.models.StandardDocument
 import com.tunjid.heron.data.core.models.link
+import com.tunjid.heron.data.core.types.ProfileId
+import com.tunjid.heron.notifications.NotificationItem
 import com.tunjid.heron.timeline.ui.TimeDelta
 import com.tunjid.heron.ui.PaneTransitionScope
 import com.tunjid.heron.ui.UiTokens.BookmarkBlue
 import com.tunjid.heron.ui.icons.HeronIcons
 import com.tunjid.heron.ui.icons.regular.Description
 import com.tunjid.heron.ui.modifiers.rootShapedClickable
+import com.tunjid.heron.ui.text.CommonPlurals
 import com.tunjid.heron.ui.text.CommonStrings
 import heron.ui.core.generated.resources.notifications_document_published
 import heron.ui.core.generated.resources.notifications_document_published_description
@@ -50,10 +54,11 @@ fun DocumentPublishedRow(
     modifier: Modifier = Modifier,
     paneTransitionScope: PaneTransitionScope,
     now: Instant,
-    isRead: Boolean,
-    notification: Notification.DocumentPublished,
-    aggregatedProfiles: List<Profile>,
-    onProfileClicked: (Notification, Profile) -> Unit,
+    item: NotificationItem,
+    document: StandardDocument,
+    signedInProfileId: ProfileId?,
+    onProfileClicked: (NotificationItem, Profile) -> Unit,
+    onViewerStateClicked: (ProfileWithViewerState) -> Unit,
 ) {
     val uriHandler = LocalUriHandler.current
     NotificationAggregateScaffold(
@@ -61,15 +66,16 @@ fun DocumentPublishedRow(
         modifier = modifier
             .rootShapedClickable {
                 runCatching {
-                    notification.associatedDocument
+                    document
                         .link
                         ?.let(uriHandler::openUri)
                 }
             },
-        isRead = isRead,
-        notification = notification,
-        profiles = aggregatedProfiles,
+        item = item,
+        profiles = item.actors,
+        signedInProfileId = signedInProfileId,
         onProfileClicked = onProfileClicked,
+        onViewerStateClicked = onViewerStateClicked,
         icon = {
             Icon(
                 painter = rememberVectorPainter(HeronIcons.Regular.Description),
@@ -83,20 +89,19 @@ fun DocumentPublishedRow(
                     Text(
                         modifier = Modifier.alignByBaseline(),
                         text = notificationText(
-                            notification = notification,
-                            aggregatedSize = aggregatedProfiles.size,
+                            item = item,
                             singularResource = CommonStrings.notifications_document_published,
-                            pluralResource = CommonStrings.notifications_multiple_document_published,
+                            pluralResource = CommonPlurals.notifications_multiple_document_published,
                         ),
                     )
 
                     TimeDelta(
                         modifier = Modifier.alignByBaseline(),
-                        delta = now - notification.indexedAt,
+                        delta = now - item.indexedAt,
                     )
                 }
                 Text(
-                    text = notification.associatedDocument.title,
+                    text = document.title,
                     overflow = TextOverflow.Ellipsis,
                     maxLines = 1,
                     style = LocalTextStyle.current.copy(color = MaterialTheme.colorScheme.outline),

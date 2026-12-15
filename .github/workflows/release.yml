@@ -1,7 +1,7 @@
 name: Release
 
 on:
-  pull_request_target:
+  pull_request:
     types:
       - closed
     branches:
@@ -22,6 +22,8 @@ jobs:
         contains(github.head_ref, 'release/')
       )
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - name: Extract branch name
         shell: bash
@@ -30,6 +32,8 @@ jobs:
 
       - name: Checkout repo
         uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.pull_request.merge_commit_sha }}
 
       - name: Setup java
         uses: actions/setup-java@v5

@@ -84,7 +84,11 @@ fun recordUriOrNull(
     profileId: ProfileId,
     namespace: String,
     recordKey: RecordKey,
-): RecordUri? = "${Uri.Host.AtProto.prefix}${profileId.id}/$namespace/${recordKey.value}"
+    space: SpaceRef? = null,
+): RecordUri? = when (space) {
+    null -> "${Uri.Host.AtProto.prefix}${profileId.id}/$namespace/${recordKey.value}"
+    else -> "${space.uri}/${profileId.id}/$namespace/${recordKey.value}"
+}
     .asRecordUriOrNull()
 
 val RecordUri.recordKey: RecordKey
@@ -530,7 +534,7 @@ fun String.asEmbeddableRecordUriOrNull(): EmbeddableRecordUri? {
 }
 
 private fun String.withAtProtoPrefix(): String =
-    if (startsWith(Uri.Host.AtProto.prefix)) this
+    if (startsWith(Uri.Host.AtProto.prefix) || startsWith(SpaceRef.PREFIX)) this
     else "${Uri.Host.AtProto.prefix}$this"
 
 private val bskyPathSegmentToNamespace = mapOf(
@@ -574,18 +578,36 @@ private fun String.bskyHttpsUrlToAtUri(): String? {
     } else -1
     val seg3 = if (seg3End != -1) substring(seg2End + 1, seg3End) else null
 
-    val (handle, type, rkey) = when {
-        seg0 == "profile" && seg3 != null -> Triple(seg1, seg2, seg3)
+    return when (seg0) {
+        "profile" if seg3 != null -> bskyAtUriOrNull(
+            handle = seg1,
+            namespace = bskyPathSegmentToNamespace[seg2],
+            rkey = seg3,
+        )
         // Starter packs are shared both as /starter-pack/{handle}/{rkey} and as the
         // short /start/{handle}/{rkey} invite links.
-        seg0 == "starter-pack" || seg0 == "start" -> Triple(seg1, "starter-pack", seg2)
-        seg0 == "profile" -> Triple(seg1, seg2, "self") // labeler
-        else -> return null
+        "starter-pack", "start" -> bskyAtUriOrNull(
+            handle = seg1,
+            namespace = StarterPackUri.NAMESPACE,
+            rkey = seg2,
+        )
+        // labeler
+        "profile" -> bskyAtUriOrNull(
+            handle = seg1,
+            namespace = bskyPathSegmentToNamespace[seg2],
+            rkey = "self",
+        )
+        else -> null
     }
-
-    val namespace = bskyPathSegmentToNamespace[type] ?: return null
-    return "${Uri.Host.AtProto.prefix}$handle/$namespace/$rkey"
 }
+
+private fun bskyAtUriOrNull(
+    handle: String,
+    namespace: String?,
+    rkey: String,
+): String? =
+    if (namespace == null) null
+    else "${Uri.Host.AtProto.prefix}$handle/$namespace/$rkey"
 
 private inline fun String.indexOfFirst(startIndex: Int, predicate: (Char) -> Boolean): Int {
     for (i in startIndex until length) if (predicate(this[i])) return i
@@ -598,12 +620,48 @@ private inline fun String.indexOfFirst(startIndex: Int, predicate: (Char) -> Boo
  * Format expected: at://{authority}/{collection}/{rkey}
  * Example: at://did:plc:12345/app.bsky.feed.post/98765
  *
+ * Records in a space are also supported:
+ * at:space/{spaceDid}/{spaceType}/{skey}/{authorDid}/{collection}/{rkey}
+ * For these, the authority passed to [action] is the record's author, not the space authority,
+ * so a space record resolves to the same author, collection and rkey as a public one.
+ *
  * @param action A lambda to consume the parsed parts.
  * @return The result of [action] if parsing is successful, or `null` if the format is invalid.
  */
 private inline fun <T> String.atUriComponents(
     action: (authorityRange: StringRange, collectionRange: StringRange, rKeyRange: StringRange) -> T,
 ): T? {
+    // Records in a space are always prefixed, and carry the space coordinates before the
+    // author, collection and rkey.
+    if (startsWith(SpaceRef.PREFIX)) {
+        val spaceDidStart = SpaceRef.PREFIX.length
+        if (hasQueryOrFragment(start = spaceDidStart)) return null
+        if (!startsWith(DidPrefix, startIndex = spaceDidStart)) return null
+        val spaceDidEnd = segmentEndOrNegative(start = spaceDidStart)
+        if (spaceDidEnd < 0) return null
+        val spaceTypeEnd = segmentEndOrNegative(start = spaceDidEnd + 1)
+        if (spaceTypeEnd < 0) return null
+        val skeyEnd = segmentEndOrNegative(start = spaceTypeEnd + 1)
+        if (skeyEnd < 0) return null
+
+        val authorStart = skeyEnd + 1
+        if (!startsWith(DidPrefix, startIndex = authorStart)) return null
+        val authorEnd = segmentEndOrNegative(start = authorStart)
+        if (authorEnd < 0) return null
+        val collectionEnd = segmentEndOrNegative(start = authorEnd + 1)
+        if (collectionEnd < 0) return null
+
+        // The rKey is the last segment: non-empty with nothing after it.
+        val rKeyStart = collectionEnd + 1
+        if (rKeyStart >= length || indexOf('/', startIndex = rKeyStart) != -1) return null
+
+        return action(
+            StringRange(authorStart, authorEnd),
+            StringRange(authorEnd + 1, collectionEnd),
+            StringRange(rKeyStart, length),
+        )
+    }
+
     // 1. Prefix "at://" is optional; start parsing after it if present.
     val authorityStart =
         if (this.startsWith(Uri.Host.AtProto.prefix)) Uri.Host.AtProto.prefix.length
@@ -636,34 +694,4 @@ private inline fun <T> String.atUriComponents(
         StringRange(firstSlashIndex + 1, secondSlashIndex),
         StringRange(secondSlashIndex + 1, length),
     )
-}
-
-@JvmInline
-private value class StringRange(
-    val packed: Long,
-)
-
-private fun StringRange(
-    start: Int,
-    endExclusive: Int,
-) = StringRange(
-    packed = packInts(start, endExclusive),
-)
-
-private val StringRange.start
-    get() = unpackInt1(packed)
-
-private val StringRange.endExclusive
-    get() = unpackInt2(packed)
-
-private fun packInts(val1: Int, val2: Int): Long {
-    return (val1.toLong() shl 32) or (val2.toLong() and 0xFFFFFFFF)
-}
-
-private fun unpackInt1(value: Long): Int {
-    return (value shr 32).toInt()
-}
-
-private fun unpackInt2(value: Long): Int {
-    return (value and 0xFFFFFFFF).toInt()
 }

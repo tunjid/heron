@@ -72,6 +72,7 @@ internal object DatabaseCleanupCallback : RoomDatabase.Callback() {
         }
 
         execSQL(DeleteOldNotificationsSql)
+        execSQL(DeleteOldNotificationGroupsSql)
     }
 
     /**
@@ -187,7 +188,7 @@ private class StaleTimeline(
  *
  * A post is protected (never deleted) if it is the unknown-post sentinel, or referenced by a
  * timeline item (as post/root/parent), a bookmark, pinned/bookmarked viewer statistics, a
- * notification, a message, or embedded in another post. Deliberately *not* protected: posts
+ * notification, a notification group, a message, or embedded in another post. Deliberately *not* protected: posts
  * reachable only through `postThreads` — thread context is allowed to be culled because it
  * re-fetches on open, and protecting it here would pin those posts permanently (the `postThreads`
  * edges only cascade-delete when their posts do, so protecting both endpoints never releases them).
@@ -201,6 +202,8 @@ private val DeletablePostRowIdsSql = """
     LEFT JOIN postViewerStatistics pvs ON p.uri = pvs.postUri
         AND (pvs.pinned = 1 OR pvs.bookmarked = 1)
     LEFT JOIN notifications n ON p.uri = n.associatedPostUri
+    LEFT JOIN notificationGroupRecords ngr ON p.uri = ngr.recordUri
+    LEFT JOIN notificationGroupRecords ngrp ON p.uri = ngrp.parentUri
     LEFT JOIN messagePosts mp ON p.uri = mp.postUri
     LEFT JOIN postPosts pp ON p.uri = pp.embeddedPostUri
     WHERE p.rowid > ?
@@ -211,6 +214,8 @@ private val DeletablePostRowIdsSql = """
       AND b.bookmarkedUri IS NULL
       AND pvs.postUri IS NULL
       AND n.associatedPostUri IS NULL
+      AND ngr.recordUri IS NULL
+      AND ngrp.parentUri IS NULL
       AND mp.postUri IS NULL
       AND pp.embeddedPostUri IS NULL
     ORDER BY p.rowid ASC
@@ -254,6 +259,8 @@ private val DeleteOrphanedProfilesSql = """
         UNION SELECT senderId FROM messages
         UNION SELECT authorId FROM notifications
         UNION SELECT ownerId FROM notifications
+        UNION SELECT ownerId FROM notificationGroups
+        UNION SELECT recordUri FROM notificationGroupRecords WHERE recordUri LIKE 'did:%'
         UNION SELECT creatorId FROM feedGenerators
         UNION SELECT creatorId FROM lists
         UNION SELECT creatorId FROM starterPacks
@@ -275,10 +282,23 @@ private val DeleteOldNotificationsSql = """
     ) >= $MaxNotificationsPerOwner
 """.trimIndent()
 
+// Keeps the newest groups per owner and feed. Their records are deleted by cascade.
+private val DeleteOldNotificationGroupsSql = """
+    DELETE FROM notificationGroups
+    WHERE (
+        SELECT COUNT(*)
+        FROM notificationGroups g2
+        WHERE g2.ownerId = notificationGroups.ownerId
+          AND g2.feed = notificationGroups.feed
+          AND g2.indexedAt > notificationGroups.indexedAt
+    ) >= $MaxNotificationGroupsPerFeed
+""".trimIndent()
+
 private const val MaxPosts = 10_000L
 private const val TargetPosts = 7_500L
 private const val PostDeleteBatchSize = 500L
 private const val MaxNotificationsPerOwner = 500
+private const val MaxNotificationGroupsPerFeed = 300
 
 private val CleanupBudget = 250.milliseconds
 private val StaleTimelineAge = 14.days

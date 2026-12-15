@@ -112,8 +112,9 @@ internal fun PostExternalEmbed(
                     externalRecord,
                 )
                 // There's no document destination in app, open the browser
-                is StandardDocument -> onUriClicked(feature.uri)
-                null -> Unit
+                is StandardDocument,
+                null,
+                -> onUriClicked(feature.uri)
             }
         },
     ) {

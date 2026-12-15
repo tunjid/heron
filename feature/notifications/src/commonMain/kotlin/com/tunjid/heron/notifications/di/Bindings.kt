@@ -26,7 +26,6 @@ import com.tunjid.heron.notifications.NotificationsScreen
 import com.tunjid.heron.notifications.NotificationsStateHolder
 import com.tunjid.heron.notifications.NotificationsViewModelInitializer
 import com.tunjid.heron.notifications.ui.PaneActions
-import com.tunjid.heron.tiling.TilingState
 import com.tunjid.heron.ui.icons.HeronIcons
 import com.tunjid.heron.ui.icons.regular.Edit
 import com.tunjid.heron.ui.scaffold.di.NavigationScope
@@ -204,7 +203,7 @@ internal fun Route(
                         bottomNavOffset()
                     },
                 onNavItemReselected = {
-                    stateHolder.accept(Action.Tile(TilingState.Action.Refresh))
+                    stateHolder.accept(Action.RefreshCurrentTab)
                     true
                 },
             )
@@ -212,7 +211,7 @@ internal fun Route(
         navigationRail = {
             PaneNavigationRail(
                 onNavItemReselected = {
-                    stateHolder.accept(Action.Tile(TilingState.Action.Refresh))
+                    stateHolder.accept(Action.RefreshCurrentTab)
                     true
                 },
                 actions = {
