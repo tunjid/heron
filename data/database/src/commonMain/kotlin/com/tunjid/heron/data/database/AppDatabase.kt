@@ -54,6 +54,8 @@ import com.tunjid.heron.data.database.entities.MessageEntity
 import com.tunjid.heron.data.database.entities.MessageLocalIdEntity
 import com.tunjid.heron.data.database.entities.MessageReactionEntity
 import com.tunjid.heron.data.database.entities.NotificationEntity
+import com.tunjid.heron.data.database.entities.NotificationGroupEntity
+import com.tunjid.heron.data.database.entities.NotificationGroupRecordEntity
 import com.tunjid.heron.data.database.entities.PostAuthorsEntity
 import com.tunjid.heron.data.database.entities.PostDraftEntity
 import com.tunjid.heron.data.database.entities.PostEntity
@@ -121,7 +123,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 
 @Database(
-    version = 58,
+    version = 59,
     entities = [
         BookmarkEntity::class,
         PostDraftEntity::class,
@@ -154,6 +156,8 @@ import kotlinx.coroutines.IO
         ListMemberEntity::class,
         FeedGeneratorEntity::class,
         NotificationEntity::class,
+        NotificationGroupEntity::class,
+        NotificationGroupRecordEntity::class,
         TimelineItemEntity::class,
         TimelinePreferencesEntity::class,
         StarterPackEntity::class,
@@ -303,6 +307,8 @@ import kotlinx.coroutines.IO
             to = 58,
             spec = Migration57To58RsvpAuthorAutoMigration::class,
         ),
+        // Add notificationGroups and notificationGroupRecords for grouped notifications
+        AutoMigration(from = 58, to = 59),
     ],
     exportSchema = true,
 )

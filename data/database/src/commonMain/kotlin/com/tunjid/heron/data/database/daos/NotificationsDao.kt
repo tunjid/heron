@@ -17,11 +17,16 @@
 package com.tunjid.heron.data.database.daos
 
 import androidx.room.Dao
+import androidx.room.Insert
+import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Transaction
 import androidx.room.Upsert
 import com.tunjid.heron.data.database.entities.NotificationEntity
+import com.tunjid.heron.data.database.entities.NotificationGroupEntity
+import com.tunjid.heron.data.database.entities.NotificationGroupRecordEntity
 import com.tunjid.heron.data.database.entities.PopulatedNotificationEntity
+import com.tunjid.heron.data.database.entities.PopulatedNotificationGroupEntity
 import kotlin.time.Instant
 import kotlinx.coroutines.flow.Flow
 
@@ -79,4 +84,60 @@ interface NotificationsDao {
     """,
     )
     suspend fun deleteAllNotifications()
+
+    @Query(
+        """
+            SELECT * FROM notificationGroups
+            WHERE ownerId = :ownerId
+            AND feed = :feed
+            ORDER BY indexedAt DESC, id
+            LIMIT :limit
+            OFFSET :offset
+        """,
+    )
+    @Transaction
+    fun notificationGroups(
+        ownerId: String,
+        feed: String,
+        limit: Long,
+        offset: Long,
+    ): Flow<List<PopulatedNotificationGroupEntity>>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun replaceNotificationGroups(
+        entities: List<NotificationGroupEntity>,
+    )
+
+    @Upsert
+    suspend fun upsertNotificationGroupRecords(
+        entities: List<NotificationGroupRecordEntity>,
+    )
+
+    @Query(
+        """
+            DELETE FROM notificationGroups
+            WHERE ownerId = :ownerId
+            AND feed = :feed
+        """,
+    )
+    suspend fun deleteNotificationGroups(
+        ownerId: String,
+        feed: String,
+    )
+
+    @Query(
+        """
+            DELETE FROM notificationGroups
+            WHERE ownerId = :ownerId
+            AND feed = :feed
+            AND indexedAt >= :onOrAfter
+            AND indexedAt < :before
+        """,
+    )
+    suspend fun deleteNotificationGroupsBetween(
+        ownerId: String,
+        feed: String,
+        onOrAfter: Instant,
+        before: Instant,
+    )
 }

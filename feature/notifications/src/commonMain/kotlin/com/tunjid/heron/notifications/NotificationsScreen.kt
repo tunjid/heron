@@ -17,7 +17,10 @@
 package com.tunjid.heron.notifications
 
 import androidx.compose.animation.animateBounds
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -26,6 +29,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.PagerState
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
@@ -35,21 +41,29 @@ import androidx.compose.material3.surfaceColorAtElevation
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import com.tunjid.heron.data.core.models.CursorQuery
 import com.tunjid.heron.data.core.models.Embed
 import com.tunjid.heron.data.core.models.FeedGenerator
 import com.tunjid.heron.data.core.models.LinkTarget
 import com.tunjid.heron.data.core.models.Notification
+import com.tunjid.heron.data.core.models.NotificationGroup
 import com.tunjid.heron.data.core.models.Post
 import com.tunjid.heron.data.core.models.Profile
+import com.tunjid.heron.data.core.models.ProfileWithViewerState
 import com.tunjid.heron.data.core.models.Record
 import com.tunjid.heron.data.core.models.path
+import com.tunjid.heron.data.core.types.ProfileId
 import com.tunjid.heron.data.utilities.asGenericUri
 import com.tunjid.heron.notifications.ui.ContactMatchRow
 import com.tunjid.heron.notifications.ui.DocumentPublishedRow
@@ -58,6 +72,7 @@ import com.tunjid.heron.notifications.ui.FollowRow
 import com.tunjid.heron.notifications.ui.JoinedStarterPackRow
 import com.tunjid.heron.notifications.ui.LikeRow
 import com.tunjid.heron.notifications.ui.MentionRow
+import com.tunjid.heron.notifications.ui.MultiplePostsRow
 import com.tunjid.heron.notifications.ui.ProfileVerificationRow
 import com.tunjid.heron.notifications.ui.QuoteRow
 import com.tunjid.heron.notifications.ui.ReplyRow
@@ -73,11 +88,22 @@ import com.tunjid.heron.sheets.rememberPostInteractionsSheetState
 import com.tunjid.heron.sheets.rememberPostOptionsSheetState
 import com.tunjid.heron.tiling.TilingState
 import com.tunjid.heron.tiling.isRefreshing
+import com.tunjid.heron.tiling.tiledItems
 import com.tunjid.heron.timeline.ui.PostAction
+import com.tunjid.heron.timeline.ui.profile.ProfileWithViewerState
 import com.tunjid.heron.timeline.ui.withEmbeddingPostUriPrefix
 import com.tunjid.heron.timeline.utilities.avatarSharedElementKey
+import com.tunjid.heron.ui.PagerTopGapCloseEffect
+import com.tunjid.heron.ui.PaneTransitionScope
+import com.tunjid.heron.ui.QuickReturnTabbedHeaderState
+import com.tunjid.heron.ui.QuickReturnTabbedLayout
+import com.tunjid.heron.ui.Tab
+import com.tunjid.heron.ui.Tabs
+import com.tunjid.heron.ui.TabsCollapseHintEffect
+import com.tunjid.heron.ui.TabsState.Companion.rememberTabsState
 import com.tunjid.heron.ui.UiTokens
 import com.tunjid.heron.ui.UiTokens.bottomNavAndInsetPaddingValues
+import com.tunjid.heron.ui.modifiers.chipBackground
 import com.tunjid.heron.ui.scaffold.navigation.NavigationAction
 import com.tunjid.heron.ui.scaffold.navigation.composePostDestination
 import com.tunjid.heron.ui.scaffold.navigation.conversationDestination
@@ -90,10 +116,24 @@ import com.tunjid.heron.ui.scaffold.scaffold.PaneScaffoldState
 import com.tunjid.heron.ui.scaffold.scaffold.headerBlur
 import com.tunjid.heron.ui.scaffold.scaffold.paneClip
 import com.tunjid.heron.ui.scaffold.scaffold.rememberTopAppBarHeaderState
+import com.tunjid.heron.ui.scaffold.scaffold.renderHeaderInTransitionOverlay
 import com.tunjid.heron.ui.statusAndToolbarHeight
+import com.tunjid.heron.ui.tabBackground
+import com.tunjid.heron.ui.tabIndex
+import com.tunjid.mutator.compose.produceStateWithLifecycle
+import com.tunjid.tiler.TiledList
 import com.tunjid.tiler.compose.PivotedTilingEffect
+import heron.feature.notifications.generated.resources.Res
+import heron.feature.notifications.generated.resources.activity
+import heron.feature.notifications.generated.resources.all
+import heron.feature.notifications.generated.resources.conversations
+import heron.feature.notifications.generated.resources.follows
+import heron.feature.notifications.generated.resources.people_i_follow
 import kotlin.time.Clock
+import kotlin.time.Instant
 import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.stringResource
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -103,7 +143,6 @@ internal fun NotificationsScreen(
     state: State,
     actions: (Action) -> Unit,
 ) {
-    val listState = rememberLazyListState()
     val postInteractionSheetState = paneScaffoldState.rememberPostInteractionsSheetState(
         sharedElementPrefix = null,
     )
@@ -161,22 +200,34 @@ internal fun NotificationsScreen(
         },
     )
 
-    val items by rememberUpdatedState(state.aggregateNotifications())
     val now = remember { Clock.System.now() }
-    val onAggregatedProfileClicked: (Notification, Profile) -> Unit = remember {
-        { notification, profile ->
+    val onAggregatedProfileClicked: (NotificationItem, Profile) -> Unit = remember {
+        { item, profile ->
             actions(
                 Action.Navigate.To(
                     profileDestination(
                         referringRouteOption = NavigationAction.ReferringRouteOption.ParentOrCurrent,
                         profile = profile,
-                        avatarSharedElementKey = notification.avatarSharedElementKey(profile),
+                        avatarSharedElementKey = item.avatarSharedElementKey(profile),
                     ),
                 ),
             )
         }
     }
-    val onLinkTargetClicked: (Notification.PostAssociated, LinkTarget) -> Unit = remember {
+    val signedInProfileId = state.signedInProfile?.did
+    val onViewerStateClicked: (ProfileWithViewerState) -> Unit = remember(signedInProfileId) {
+        { profileWithViewerState ->
+            if (signedInProfileId != null) actions(
+                Action.ToggleViewerState(
+                    signedInProfileId = signedInProfileId,
+                    viewedProfileId = profileWithViewerState.profile.did,
+                    following = profileWithViewerState.viewerState?.following,
+                    followedBy = profileWithViewerState.viewerState?.followedBy,
+                ),
+            )
+        }
+    }
+    val onLinkTargetClicked: (NotificationItem, LinkTarget) -> Unit = remember {
         { _, linkTarget ->
             if (linkTarget is LinkTarget.Navigable) actions(
                 Action.Navigate.To(
@@ -188,29 +239,29 @@ internal fun NotificationsScreen(
             )
         }
     }
-    val onProfileClicked: (Notification.PostAssociated, Profile) -> Unit = remember {
-        { notification, profile ->
+    val onProfileClicked: (NotificationItem.OfPost, Profile) -> Unit = remember {
+        { item, profile ->
             actions(
                 Action.Navigate.To(
                     profileDestination(
                         referringRouteOption = NavigationAction.ReferringRouteOption.ParentOrCurrent,
                         profile = profile,
-                        avatarSharedElementKey = notification.associatedPost.avatarSharedElementKey(
-                            notification.sharedElementPrefix(),
+                        avatarSharedElementKey = item.post.avatarSharedElementKey(
+                            item.sharedElementPrefix(),
                         ),
                     ),
                 ),
             )
         }
     }
-    val onPostClicked = remember {
-        { notification: Notification.PostAssociated ->
+    val onPostClicked: (NotificationItem.OfPost) -> Unit = remember {
+        { item ->
             actions(
                 Action.Navigate.To(
                     recordDestination(
                         referringRouteOption = NavigationAction.ReferringRouteOption.ParentOrCurrent,
-                        sharedElementPrefix = notification.sharedElementPrefix(),
-                        record = notification.associatedPost,
+                        sharedElementPrefix = item.sharedElementPrefix(),
+                        record = item.post,
                     ),
                 ),
             )
@@ -229,35 +280,35 @@ internal fun NotificationsScreen(
             )
         }
     }
-    val onPostMediaClicked: (Notification.PostAssociated, Embed.Media, Int, Post?) -> Unit = remember {
-        { notification, media, index, quote ->
+    val onPostMediaClicked: (NotificationItem.OfPost, Embed.Media, Int, Post?) -> Unit = remember {
+        { item, media, index, quote ->
             actions(
                 Action.Navigate.To(
                     galleryDestination(
-                        post = quote ?: notification.associatedPost,
+                        post = quote ?: item.post,
                         media = media,
                         startIndex = index,
-                        sharedElementPrefix = notification.sharedElementPrefix().withEmbeddingPostUriPrefix(
-                            embeddingPostUri = notification.associatedPost.uri.takeIf { quote != null },
+                        sharedElementPrefix = item.sharedElementPrefix().withEmbeddingPostUriPrefix(
+                            embeddingPostUri = item.post.uri.takeIf { quote != null },
                         ),
                     ),
                 ),
             )
         }
     }
-    val onEmbeddedRecordClicked: (Notification.PostAssociated, Record, Post?) -> Unit = remember {
-        { notification, record, quote ->
+    val onEmbeddedRecordClicked: (NotificationItem.OfPost, Record, Post?) -> Unit = remember {
+        { item, record, quote ->
             actions(
                 Action.Navigate.To(
                     recordDestination(
                         referringRouteOption = NavigationAction.ReferringRouteOption.ParentOrCurrent,
                         // Records in quotes are scoped by the quoting post, then the quoted post.
-                        sharedElementPrefix = notification.sharedElementPrefix()
+                        sharedElementPrefix = item.sharedElementPrefix()
                             .withEmbeddingPostUriPrefix(
-                                embeddingPostUri = notification.associatedPost.uri.takeIf { quote != null },
+                                embeddingPostUri = item.post.uri.takeIf { quote != null },
                             )
                             .withEmbeddingPostUriPrefix(
-                                embeddingPostUri = quote?.uri ?: notification.associatedPost.uri,
+                                embeddingPostUri = quote?.uri ?: item.post.uri,
                             ),
                         record = record,
                     ),
@@ -265,16 +316,16 @@ internal fun NotificationsScreen(
             )
         }
     }
-    val onQuotedProfileClicked: (Notification.PostAssociated, Post, Profile) -> Unit = remember {
-        { notification, quotedPost, profile ->
+    val onQuotedProfileClicked: (NotificationItem.OfPost, Post, Profile) -> Unit = remember {
+        { item, quotedPost, profile ->
             actions(
                 Action.Navigate.To(
                     profileDestination(
                         referringRouteOption = NavigationAction.ReferringRouteOption.ParentOrCurrent,
                         profile = profile,
                         avatarSharedElementKey = quotedPost.avatarSharedElementKey(
-                            prefix = notification.sharedElementPrefix().withEmbeddingPostUriPrefix(
-                                embeddingPostUri = notification.associatedPost.uri,
+                            prefix = item.sharedElementPrefix().withEmbeddingPostUriPrefix(
+                                embeddingPostUri = item.post.uri,
                             ),
                         ),
                     ),
@@ -282,8 +333,8 @@ internal fun NotificationsScreen(
             )
         }
     }
-    val onPostInteraction = remember {
-        { notification: Notification.PostAssociated, options: PostAction.Options ->
+    val onPostInteraction: (NotificationItem.OfPost, PostAction.Options) -> Unit = remember {
+        { item, options ->
             when (options) {
                 is PostAction.OfInteraction -> postInteractionSheetState.onInteraction(options)
                 is PostAction.OfMetadata -> Unit
@@ -293,9 +344,9 @@ internal fun NotificationsScreen(
                         if (paneScaffoldState.isSignedOut) signInDestination()
                         else composePostDestination(
                             type = Post.Create.Reply(
-                                parent = notification.associatedPost,
+                                parent = item.post,
                             ),
-                            sharedElementPrefix = notification.sharedElementPrefix(),
+                            sharedElementPrefix = item.sharedElementPrefix(),
                         ),
                     ),
                 )
@@ -303,18 +354,211 @@ internal fun NotificationsScreen(
         }
     }
 
-    val pullToRefreshState = rememberPullToRefreshState()
     val showEngagementMetrics = state.preferences.local.showPostEngagementMetrics
+    val pagerState = rememberPagerState(
+        initialPage = state.notificationStateHolders
+            .indexOfFirst { it.key == state.currentTabKey }
+            .coerceAtLeast(0),
+        pageCount = state.notificationStateHolders::size,
+    )
 
-    PullToRefreshBox(
+    val onMarkRead: (Instant) -> Unit = remember(actions) {
+        { at -> actions(Action.MarkNotificationsRead(at)) }
+    }
+    val notificationRow: @Composable (Modifier, NotificationItem) -> Unit = { itemModifier, item ->
+        NotificationItemRow(
+            modifier = itemModifier,
+            paneTransitionScope = paneScaffoldState,
+            now = now,
+            showEngagementMetrics = showEngagementMetrics,
+            item = item,
+            signedInProfileId = signedInProfileId,
+            onAggregatedProfileClicked = onAggregatedProfileClicked,
+            onViewerStateClicked = onViewerStateClicked,
+            onLinkTargetClicked = onLinkTargetClicked,
+            onProfileClicked = onProfileClicked,
+            onPostClicked = onPostClicked,
+            onFeedGeneratorClicked = onFeedGeneratorClicked,
+            onPostMediaClicked = onPostMediaClicked,
+            onEmbeddedRecordClicked = onEmbeddedRecordClicked,
+            onQuotedProfileClicked = onQuotedProfileClicked,
+            onPostInteraction = onPostInteraction,
+        )
+    }
+
+    val followsRow: @Composable (Modifier, NotificationItem) -> Unit = { itemModifier, item ->
+        val follower = when (item) {
+            is NotificationItem.Grouped -> when (item.group) {
+                is NotificationGroup.Followed,
+                is NotificationGroup.FollowedBack,
+                -> item.actors.firstOrNull()
+                else -> null
+            }
+            is NotificationItem.Aggregated -> null
+        }
+        if (follower != null) ProfileWithViewerState(
+            modifier = itemModifier
+                .fillMaxWidth(),
+            paneTransitionScope = paneScaffoldState,
+            signedInProfileId = signedInProfileId,
+            profile = follower.profile,
+            viewerState = follower.viewerState,
+            profileSharedElementKey = item::avatarSharedElementKey,
+            onProfileClicked = { profile ->
+                onAggregatedProfileClicked(item, profile)
+            },
+            onViewerStateClicked = {
+                onViewerStateClicked(follower)
+            },
+        )
+        else notificationRow(itemModifier, item)
+    }
+
+    var tabsCollapsed by rememberSaveable {
+        mutableStateOf(false)
+    }
+    val scope = rememberCoroutineScope()
+
+    QuickReturnTabbedLayout(
         modifier = modifier
             .fillMaxSize(),
-        state = pullToRefreshState,
-        isRefreshing = state.isRefreshing,
-        onRefresh = {
-            actions(
-                Action.Tile(TilingState.Action.Refresh),
+        header = {
+            val tabsBackgroundColor = MaterialTheme.colorScheme.surface
+            val tabsBackgroundProgress = animateFloatAsState(if (tabsCollapsed) 0f else 1f)
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .renderHeaderInTransitionOverlay(
+                        paneScaffoldState = paneScaffoldState,
+                        zIndexInOverlay = UiTokens.lowerThanAppBarSharedElementZIndex(),
+                    )
+                    .padding(horizontal = 8.dp)
+                    .tabBackground(
+                        color = tabsBackgroundColor,
+                        progress = tabsBackgroundProgress::value,
+                    ),
+            ) {
+                Tabs(
+                    modifier = Modifier
+                        .chipBackground {
+                            tabsBackgroundColor
+                        }
+                        .animateContentSize(),
+                    tabsState = rememberTabsState(
+                        tabs = notificationTabs(
+                            stateHolders = state.notificationStateHolders,
+                        ),
+                        isCollapsed = tabsCollapsed,
+                        selectedTabIndex = pagerState::tabIndex,
+                        onTabSelected = {
+                            scope.launch {
+                                pagerState.animateScrollToPage(it)
+                            }
+                        },
+                        onTabReselected = { index ->
+                            when (val stateHolder = state.notificationStateHolders.getOrNull(index)) {
+                                is NotificationsScreenStateHolders.Aggregated ->
+                                    stateHolder.accept(TilingState.Action.Refresh)
+                                is NotificationsScreenStateHolders.Grouped ->
+                                    stateHolder.accept(TilingState.Action.Refresh)
+                                null -> Unit
+                            }
+                        },
+                    ),
+                )
+            }
+        },
+        body = {
+            HorizontalPager(
+                modifier = Modifier
+                    .headerBlur(
+                        state = paneScaffoldState.rememberTopAppBarHeaderState(
+                            topAppBarHeight = topClearance + UiTokens.tabsHeight,
+                            isOffsetByScroll = true,
+                        ),
+                    )
+                    .paneClip(),
+                state = pagerState,
+                key = { page -> state.notificationStateHolders[page].key },
+                pageContent = { page ->
+                    val isActivePage = { pagerState.currentPage == page }
+                    when (val stateHolder = state.notificationStateHolders[page]) {
+                        is NotificationsScreenStateHolders.Aggregated -> {
+                            val tabState = stateHolder.produceStateWithLifecycle()
+                            NotificationItems(
+                                paneScaffoldState = paneScaffoldState,
+                                pagerState = pagerState,
+                                isActivePage = isActivePage,
+                                items = tabState.aggregateNotifications(
+                                    tabKey = stateHolder.key,
+                                ),
+                                isRefreshing = tabState.isRefreshing,
+                                currentQuery = tabState.tilingData.currentQuery,
+                                onTilingAction = stateHolder.accept,
+                                onMarkRead = onMarkRead,
+                                itemContent = notificationRow,
+                            )
+                        }
+                        is NotificationsScreenStateHolders.Grouped -> {
+                            val tabState = stateHolder.produceStateWithLifecycle()
+                            NotificationItems(
+                                paneScaffoldState = paneScaffoldState,
+                                pagerState = pagerState,
+                                isActivePage = isActivePage,
+                                items = tabState.tiledItems,
+                                isRefreshing = tabState.isRefreshing,
+                                currentQuery = tabState.tilingData.currentQuery,
+                                onTilingAction = stateHolder.accept,
+                                onMarkRead = onMarkRead,
+                                itemContent = when (stateHolder.feed) {
+                                    NotificationGroup.Feed.Followers -> followsRow
+                                    else -> notificationRow
+                                },
+                            )
+                        }
+                    }
+                },
             )
+
+            TabsCollapseHintEffect { shouldCollapse ->
+                tabsCollapsed = shouldCollapse
+            }
+        },
+    )
+
+    LaunchedEffect(pagerState) {
+        snapshotFlow { pagerState.currentPage }
+            .collect { page ->
+                val holder = state.notificationStateHolders.getOrNull(page) ?: return@collect
+                actions(Action.SetCurrentTab(tabKey = holder.key))
+            }
+    }
+}
+
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+private fun <Query : CursorQuery> QuickReturnTabbedHeaderState.NotificationItems(
+    paneScaffoldState: PaneScaffoldState,
+    pagerState: PagerState,
+    isActivePage: () -> Boolean,
+    items: TiledList<Query, NotificationItem>,
+    isRefreshing: Boolean,
+    currentQuery: Query,
+    onTilingAction: (TilingState.Action) -> Unit,
+    onMarkRead: (Instant) -> Unit,
+    itemContent: @Composable (Modifier, NotificationItem) -> Unit,
+) {
+    val items by rememberUpdatedState(items)
+    val listState = rememberLazyListState()
+    val pullToRefreshState = rememberPullToRefreshState()
+
+    PullToRefreshBox(
+        modifier = Modifier
+            .fillMaxSize(),
+        state = pullToRefreshState,
+        isRefreshing = isRefreshing,
+        onRefresh = {
+            onTilingAction(TilingState.Action.Refresh)
         },
         indicator = {
             PullToRefreshDefaults.LoadingIndicator(
@@ -324,30 +568,23 @@ internal fun NotificationsScreen(
                         IntOffset(x = 0, y = listState.layoutInfo.beforeContentPadding)
                     },
                 state = pullToRefreshState,
-                isRefreshing = state.isRefreshing,
+                isRefreshing = isRefreshing,
             )
         },
     ) {
         LazyColumn(
             modifier = Modifier
-                .headerBlur(
-                    state = paneScaffoldState.rememberTopAppBarHeaderState(
-                        topAppBarHeight = UiTokens.statusAndToolbarHeight,
-                        isOffsetByScroll = true,
-                    ),
-                )
-                .fillMaxSize()
-                .paneClip(),
+                .fillMaxSize(),
             state = listState,
             contentPadding = bottomNavAndInsetPaddingValues(
-                top = UiTokens.statusAndToolbarHeight,
+                top = UiTokens.statusAndToolbarHeight + UiTokens.tabsHeight,
                 isCompact = paneScaffoldState.prefersCompactBottomNav,
             ),
             userScrollEnabled = !paneScaffoldState.isTransitionActive,
         ) {
             items(
                 items = items,
-                key = AggregatedNotification::id,
+                key = NotificationItem::id,
                 itemContent = { item ->
                     Box(
                         modifier = Modifier
@@ -363,183 +600,9 @@ internal fun NotificationsScreen(
                                 horizontal = 8.dp,
                                 vertical = 8.dp,
                             )
-                            .animateBounds(
-                                lookaheadScope = paneScaffoldState,
-                                boundsTransform = paneScaffoldState.childBoundsTransform,
-                            )
                             .animateItem()
 
-                        when (val notification = item.notification) {
-                            is Notification.Followed -> FollowRow(
-                                modifier = itemModifier,
-                                paneTransitionScope = paneScaffoldState,
-                                now = now,
-                                isRead = item.isRead,
-                                notification = notification,
-                                aggregatedProfiles = item.aggregatedProfiles,
-                                onProfileClicked = onAggregatedProfileClicked,
-                            )
-
-                            is Notification.JoinedStarterPack -> JoinedStarterPackRow(
-                                modifier = itemModifier,
-                                paneTransitionScope = paneScaffoldState,
-                                now = now,
-                                isRead = item.isRead,
-                                notification = notification,
-                                aggregatedProfiles = item.aggregatedProfiles,
-                                onProfileClicked = onAggregatedProfileClicked,
-                            )
-
-                            is Notification.Liked -> LikeRow(
-                                modifier = itemModifier,
-                                paneTransitionScope = paneScaffoldState,
-                                now = now,
-                                isRead = item.isRead,
-                                notification = notification,
-                                aggregatedProfiles = item.aggregatedProfiles,
-                                onProfileClicked = onAggregatedProfileClicked,
-                                onPostClicked = onPostClicked,
-                                onPostMediaClicked = onPostMediaClicked,
-                                onEmbeddedRecordClicked = onEmbeddedRecordClicked,
-                                onQuotedProfileClicked = onQuotedProfileClicked,
-                                onLinkTargetClicked = onLinkTargetClicked,
-                            )
-
-                            is Notification.Mentioned -> MentionRow(
-                                modifier = itemModifier,
-                                paneTransitionScope = paneScaffoldState,
-                                now = now,
-                                isRead = item.isRead,
-                                showEngagementMetrics = showEngagementMetrics,
-                                notification = notification,
-                                onLinkTargetClicked = onLinkTargetClicked,
-                                onProfileClicked = onProfileClicked,
-                                onPostClicked = onPostClicked,
-                                onPostMediaClicked = onPostMediaClicked,
-                                onEmbeddedRecordClicked = onEmbeddedRecordClicked,
-                                onQuotedProfileClicked = onQuotedProfileClicked,
-                                onPostInteraction = onPostInteraction,
-                            )
-
-                            is Notification.Quoted -> QuoteRow(
-                                modifier = itemModifier,
-                                paneTransitionScope = paneScaffoldState,
-                                now = now,
-                                isRead = item.isRead,
-                                showEngagementMetrics = showEngagementMetrics,
-                                notification = notification,
-                                onLinkTargetClicked = onLinkTargetClicked,
-                                onProfileClicked = onProfileClicked,
-                                onPostClicked = onPostClicked,
-                                onPostMediaClicked = onPostMediaClicked,
-                                onEmbeddedRecordClicked = onEmbeddedRecordClicked,
-                                onQuotedProfileClicked = onQuotedProfileClicked,
-                                onPostInteraction = onPostInteraction,
-                            )
-
-                            is Notification.RepliedTo -> ReplyRow(
-                                modifier = itemModifier,
-                                paneTransitionScope = paneScaffoldState,
-                                now = now,
-                                isRead = item.isRead,
-                                showEngagementMetrics = showEngagementMetrics,
-                                notification = notification,
-                                onLinkTargetClicked = onLinkTargetClicked,
-                                onProfileClicked = onProfileClicked,
-                                onPostClicked = onPostClicked,
-                                onPostMediaClicked = onPostMediaClicked,
-                                onEmbeddedRecordClicked = onEmbeddedRecordClicked,
-                                onQuotedProfileClicked = onQuotedProfileClicked,
-                                onPostInteraction = onPostInteraction,
-                            )
-
-                            is Notification.Reposted -> RepostRow(
-                                modifier = itemModifier,
-                                paneTransitionScope = paneScaffoldState,
-                                now = now,
-                                isRead = item.isRead,
-                                notification = notification,
-                                aggregatedProfiles = item.aggregatedProfiles,
-                                onProfileClicked = onAggregatedProfileClicked,
-                                onPostClicked = onPostClicked,
-                                onPostMediaClicked = onPostMediaClicked,
-                                onEmbeddedRecordClicked = onEmbeddedRecordClicked,
-                                onQuotedProfileClicked = onQuotedProfileClicked,
-                                onLinkTargetClicked = onLinkTargetClicked,
-                            )
-
-                            is Notification.LikedFeedGenerator -> FeedGeneratorLikeRow(
-                                modifier = itemModifier,
-                                paneTransitionScope = paneScaffoldState,
-                                now = now,
-                                isRead = item.isRead,
-                                notification = notification,
-                                aggregatedProfiles = item.aggregatedProfiles,
-                                onProfileClicked = onAggregatedProfileClicked,
-                                onFeedGeneratorClicked = onFeedGeneratorClicked,
-                            )
-
-                            is Notification.ContactMatch -> ContactMatchRow(
-                                modifier = itemModifier,
-                                paneTransitionScope = paneScaffoldState,
-                                now = now,
-                                isRead = item.isRead,
-                                notification = notification,
-                                aggregatedProfiles = item.aggregatedProfiles,
-                                onProfileClicked = onAggregatedProfileClicked,
-                            )
-
-                            is Notification.Unknown -> UnknownRow(
-                                modifier = itemModifier,
-                                paneTransitionScope = paneScaffoldState,
-                                now = now,
-                                isRead = item.isRead,
-                                notification = notification,
-                                onProfileClicked = onAggregatedProfileClicked,
-                            )
-                            is Notification.Unverified -> ProfileVerificationRow(
-                                modifier = itemModifier,
-                                paneTransitionScope = paneScaffoldState,
-                                now = now,
-                                isRead = item.isRead,
-                                isVerified = false,
-                                notification = notification,
-                                onProfileClicked = onAggregatedProfileClicked,
-                            )
-
-                            is Notification.Verified -> ProfileVerificationRow(
-                                modifier = itemModifier,
-                                paneTransitionScope = paneScaffoldState,
-                                now = now,
-                                isRead = item.isRead,
-                                isVerified = true,
-                                notification = notification,
-                                onProfileClicked = onAggregatedProfileClicked,
-                            )
-                            is Notification.SubscribedPost -> SubscribedRow(
-                                modifier = itemModifier,
-                                paneTransitionScope = paneScaffoldState,
-                                now = now,
-                                isRead = item.isRead,
-                                notification = notification,
-                                aggregatedProfiles = item.aggregatedProfiles,
-                                onProfileClicked = onAggregatedProfileClicked,
-                                onPostClicked = onPostClicked,
-                                onPostMediaClicked = onPostMediaClicked,
-                                onEmbeddedRecordClicked = onEmbeddedRecordClicked,
-                                onQuotedProfileClicked = onQuotedProfileClicked,
-                                onLinkTargetClicked = onLinkTargetClicked,
-                            )
-                            is Notification.DocumentPublished -> DocumentPublishedRow(
-                                modifier = itemModifier,
-                                paneTransitionScope = paneScaffoldState,
-                                now = now,
-                                isRead = item.isRead,
-                                notification = notification,
-                                aggregatedProfiles = item.aggregatedProfiles,
-                                onProfileClicked = onAggregatedProfileClicked,
-                            )
-                        }
+                        itemContent(itemModifier, item)
                     }
                 },
             )
@@ -549,29 +612,503 @@ internal fun NotificationsScreen(
     listState.PivotedTilingEffect(
         items = items,
         onQueryChanged = { query ->
-            actions(
-                Action.Tile(
-                    tilingAction = TilingState.Action.LoadAround(
-                        query ?: state.tilingData.currentQuery,
-                    ),
+            onTilingAction(
+                TilingState.Action.LoadAround(
+                    query ?: currentQuery,
                 ),
             )
         },
     )
 
+    PagerTopGapCloseEffect(
+        pagerState = pagerState,
+        firstVisibleItemIndex = listState::firstVisibleItemIndex,
+        firstVisibleItemScrollOffset = listState::firstVisibleItemScrollOffset,
+        scrollBy = listState::animateScrollBy,
+    )
     LaunchedEffect(listState) {
         snapshotFlow {
+            if (!isActivePage()) return@snapshotFlow null
             if (listState.lastScrolledForward) return@snapshotFlow null
 
             val firstVisibleNotification = items.getOrNull(
                 listState.firstVisibleItemIndex,
             ) ?: return@snapshotFlow null
-            firstVisibleNotification.notification.indexedAt
+            firstVisibleNotification.indexedAt
         }
             .filterNotNull()
             .collect {
-                actions(Action.MarkNotificationsRead(it))
+                onMarkRead(it)
             }
+    }
+}
+
+@Composable
+private fun NotificationItemRow(
+    modifier: Modifier,
+    paneTransitionScope: PaneTransitionScope,
+    now: Instant,
+    showEngagementMetrics: Boolean,
+    item: NotificationItem,
+    signedInProfileId: ProfileId?,
+    onAggregatedProfileClicked: (NotificationItem, Profile) -> Unit,
+    onViewerStateClicked: (ProfileWithViewerState) -> Unit,
+    onLinkTargetClicked: (NotificationItem, LinkTarget) -> Unit,
+    onProfileClicked: (NotificationItem.OfPost, Profile) -> Unit,
+    onPostClicked: (NotificationItem.OfPost) -> Unit,
+    onFeedGeneratorClicked: (FeedGenerator) -> Unit,
+    onPostMediaClicked: (NotificationItem.OfPost, Embed.Media, Int, Post?) -> Unit,
+    onEmbeddedRecordClicked: (NotificationItem.OfPost, Record, Post?) -> Unit,
+    onQuotedProfileClicked: (NotificationItem.OfPost, Post, Profile) -> Unit,
+    onPostInteraction: (NotificationItem.OfPost, PostAction.Options) -> Unit,
+) {
+    when (item) {
+        is NotificationItem.Aggregated.OfPost -> when (val notification = item.notification) {
+            is Notification.Liked -> LikeRow(
+                modifier = modifier,
+                paneTransitionScope = paneTransitionScope,
+                now = now,
+                item = item,
+                viaRepost = notification is Notification.Liked.Repost,
+                signedInProfileId = signedInProfileId,
+                onProfileClicked = onAggregatedProfileClicked,
+                onViewerStateClicked = onViewerStateClicked,
+                onPostClicked = onPostClicked,
+                onPostMediaClicked = onPostMediaClicked,
+                onEmbeddedRecordClicked = onEmbeddedRecordClicked,
+                onQuotedProfileClicked = onQuotedProfileClicked,
+                onLinkTargetClicked = onLinkTargetClicked,
+            )
+
+            is Notification.Mentioned -> MentionRow(
+                modifier = modifier,
+                paneTransitionScope = paneTransitionScope,
+                now = now,
+                showEngagementMetrics = showEngagementMetrics,
+                item = item,
+                onLinkTargetClicked = onLinkTargetClicked,
+                onProfileClicked = onProfileClicked,
+                onPostClicked = onPostClicked,
+                onPostMediaClicked = onPostMediaClicked,
+                onEmbeddedRecordClicked = onEmbeddedRecordClicked,
+                onQuotedProfileClicked = onQuotedProfileClicked,
+                onPostInteraction = onPostInteraction,
+            )
+
+            is Notification.Quoted -> QuoteRow(
+                modifier = modifier,
+                paneTransitionScope = paneTransitionScope,
+                now = now,
+                showEngagementMetrics = showEngagementMetrics,
+                item = item,
+                onLinkTargetClicked = onLinkTargetClicked,
+                onProfileClicked = onProfileClicked,
+                onPostClicked = onPostClicked,
+                onPostMediaClicked = onPostMediaClicked,
+                onEmbeddedRecordClicked = onEmbeddedRecordClicked,
+                onQuotedProfileClicked = onQuotedProfileClicked,
+                onPostInteraction = onPostInteraction,
+            )
+
+            is Notification.RepliedTo -> ReplyRow(
+                modifier = modifier,
+                paneTransitionScope = paneTransitionScope,
+                now = now,
+                showEngagementMetrics = showEngagementMetrics,
+                item = item,
+                onLinkTargetClicked = onLinkTargetClicked,
+                onProfileClicked = onProfileClicked,
+                onPostClicked = onPostClicked,
+                onPostMediaClicked = onPostMediaClicked,
+                onEmbeddedRecordClicked = onEmbeddedRecordClicked,
+                onQuotedProfileClicked = onQuotedProfileClicked,
+                onPostInteraction = onPostInteraction,
+            )
+
+            is Notification.Reposted -> RepostRow(
+                modifier = modifier,
+                paneTransitionScope = paneTransitionScope,
+                now = now,
+                item = item,
+                viaRepost = notification is Notification.Reposted.Repost,
+                signedInProfileId = signedInProfileId,
+                onProfileClicked = onAggregatedProfileClicked,
+                onViewerStateClicked = onViewerStateClicked,
+                onPostClicked = onPostClicked,
+                onPostMediaClicked = onPostMediaClicked,
+                onEmbeddedRecordClicked = onEmbeddedRecordClicked,
+                onQuotedProfileClicked = onQuotedProfileClicked,
+                onLinkTargetClicked = onLinkTargetClicked,
+            )
+
+            is Notification.SubscribedPost -> SubscribedRow(
+                modifier = modifier,
+                paneTransitionScope = paneTransitionScope,
+                now = now,
+                item = item,
+                signedInProfileId = signedInProfileId,
+                onProfileClicked = onAggregatedProfileClicked,
+                onViewerStateClicked = onViewerStateClicked,
+                onPostClicked = onPostClicked,
+                onPostMediaClicked = onPostMediaClicked,
+                onEmbeddedRecordClicked = onEmbeddedRecordClicked,
+                onQuotedProfileClicked = onQuotedProfileClicked,
+                onLinkTargetClicked = onLinkTargetClicked,
+            )
+        }
+        is NotificationItem.Aggregated.Other -> when (val notification = item.notification) {
+            is Notification.Followed -> FollowRow(
+                modifier = modifier,
+                paneTransitionScope = paneTransitionScope,
+                now = now,
+                item = item,
+                followedBack = false,
+                signedInProfileId = signedInProfileId,
+                onProfileClicked = onAggregatedProfileClicked,
+                onViewerStateClicked = onViewerStateClicked,
+            )
+
+            is Notification.JoinedStarterPack -> JoinedStarterPackRow(
+                modifier = modifier,
+                paneTransitionScope = paneTransitionScope,
+                now = now,
+                item = item,
+                signedInProfileId = signedInProfileId,
+                onProfileClicked = onAggregatedProfileClicked,
+                onViewerStateClicked = onViewerStateClicked,
+            )
+
+            is Notification.LikedFeedGenerator -> FeedGeneratorLikeRow(
+                modifier = modifier,
+                paneTransitionScope = paneTransitionScope,
+                now = now,
+                item = item,
+                feedGenerator = notification.associatedFeedGenerator,
+                signedInProfileId = signedInProfileId,
+                onProfileClicked = onAggregatedProfileClicked,
+                onViewerStateClicked = onViewerStateClicked,
+                onFeedGeneratorClicked = onFeedGeneratorClicked,
+            )
+
+            is Notification.ContactMatch -> ContactMatchRow(
+                modifier = modifier,
+                paneTransitionScope = paneTransitionScope,
+                now = now,
+                item = item,
+                signedInProfileId = signedInProfileId,
+                onProfileClicked = onAggregatedProfileClicked,
+                onViewerStateClicked = onViewerStateClicked,
+            )
+
+            is Notification.Unknown -> UnknownRow(
+                modifier = modifier,
+                paneTransitionScope = paneTransitionScope,
+                now = now,
+                item = item,
+                signedInProfileId = signedInProfileId,
+                onProfileClicked = onAggregatedProfileClicked,
+                onViewerStateClicked = onViewerStateClicked,
+            )
+            is Notification.Unverified -> ProfileVerificationRow(
+                modifier = modifier,
+                paneTransitionScope = paneTransitionScope,
+                now = now,
+                isVerified = false,
+                item = item,
+                signedInProfileId = signedInProfileId,
+                onProfileClicked = onAggregatedProfileClicked,
+                onViewerStateClicked = onViewerStateClicked,
+            )
+
+            is Notification.Verified -> ProfileVerificationRow(
+                modifier = modifier,
+                paneTransitionScope = paneTransitionScope,
+                now = now,
+                isVerified = true,
+                item = item,
+                signedInProfileId = signedInProfileId,
+                onProfileClicked = onAggregatedProfileClicked,
+                onViewerStateClicked = onViewerStateClicked,
+            )
+            is Notification.DocumentPublished -> DocumentPublishedRow(
+                modifier = modifier,
+                paneTransitionScope = paneTransitionScope,
+                now = now,
+                item = item,
+                document = notification.associatedDocument,
+                signedInProfileId = signedInProfileId,
+                onProfileClicked = onAggregatedProfileClicked,
+                onViewerStateClicked = onViewerStateClicked,
+            )
+            // Post associated notifications are held by NotificationItem.Aggregated.OfPost.
+            is Notification.PostAssociated -> Unit
+        }
+        is NotificationItem.Grouped.OfPost -> when (val group = item.group) {
+            is NotificationGroup.Liked -> LikeRow(
+                modifier = modifier,
+                paneTransitionScope = paneTransitionScope,
+                now = now,
+                item = item,
+                viaRepost = group.viaRepost,
+                signedInProfileId = signedInProfileId,
+                onProfileClicked = onAggregatedProfileClicked,
+                onViewerStateClicked = onViewerStateClicked,
+                onPostClicked = onPostClicked,
+                onPostMediaClicked = onPostMediaClicked,
+                onEmbeddedRecordClicked = onEmbeddedRecordClicked,
+                onQuotedProfileClicked = onQuotedProfileClicked,
+                onLinkTargetClicked = onLinkTargetClicked,
+            )
+
+            is NotificationGroup.Reposted -> RepostRow(
+                modifier = modifier,
+                paneTransitionScope = paneTransitionScope,
+                now = now,
+                item = item,
+                viaRepost = group.viaRepost,
+                signedInProfileId = signedInProfileId,
+                onProfileClicked = onAggregatedProfileClicked,
+                onViewerStateClicked = onViewerStateClicked,
+                onPostClicked = onPostClicked,
+                onPostMediaClicked = onPostMediaClicked,
+                onEmbeddedRecordClicked = onEmbeddedRecordClicked,
+                onQuotedProfileClicked = onQuotedProfileClicked,
+                onLinkTargetClicked = onLinkTargetClicked,
+            )
+
+            is NotificationGroup.Mentioned -> MentionRow(
+                modifier = modifier,
+                paneTransitionScope = paneTransitionScope,
+                now = now,
+                showEngagementMetrics = showEngagementMetrics,
+                item = item,
+                onLinkTargetClicked = onLinkTargetClicked,
+                onProfileClicked = onProfileClicked,
+                onPostClicked = onPostClicked,
+                onPostMediaClicked = onPostMediaClicked,
+                onEmbeddedRecordClicked = onEmbeddedRecordClicked,
+                onQuotedProfileClicked = onQuotedProfileClicked,
+                onPostInteraction = onPostInteraction,
+            )
+
+            is NotificationGroup.Quoted -> QuoteRow(
+                modifier = modifier,
+                paneTransitionScope = paneTransitionScope,
+                now = now,
+                showEngagementMetrics = showEngagementMetrics,
+                item = item,
+                onLinkTargetClicked = onLinkTargetClicked,
+                onProfileClicked = onProfileClicked,
+                onPostClicked = onPostClicked,
+                onPostMediaClicked = onPostMediaClicked,
+                onEmbeddedRecordClicked = onEmbeddedRecordClicked,
+                onQuotedProfileClicked = onQuotedProfileClicked,
+                onPostInteraction = onPostInteraction,
+            )
+
+            is NotificationGroup.RepliedTo -> ReplyRow(
+                modifier = modifier,
+                paneTransitionScope = paneTransitionScope,
+                now = now,
+                showEngagementMetrics = showEngagementMetrics,
+                item = item,
+                onLinkTargetClicked = onLinkTargetClicked,
+                onProfileClicked = onProfileClicked,
+                onPostClicked = onPostClicked,
+                onPostMediaClicked = onPostMediaClicked,
+                onEmbeddedRecordClicked = onEmbeddedRecordClicked,
+                onQuotedProfileClicked = onQuotedProfileClicked,
+                onPostInteraction = onPostInteraction,
+            )
+
+            is NotificationGroup.SubscribedPosts -> SubscribedRow(
+                modifier = modifier,
+                paneTransitionScope = paneTransitionScope,
+                now = now,
+                item = item,
+                signedInProfileId = signedInProfileId,
+                onProfileClicked = onAggregatedProfileClicked,
+                onViewerStateClicked = onViewerStateClicked,
+                onPostClicked = onPostClicked,
+                onPostMediaClicked = onPostMediaClicked,
+                onEmbeddedRecordClicked = onEmbeddedRecordClicked,
+                onQuotedProfileClicked = onQuotedProfileClicked,
+                onLinkTargetClicked = onLinkTargetClicked,
+            )
+
+            // Groups without a single post are held by NotificationItem.Grouped.Other.
+            is NotificationGroup.LikedPosts,
+            is NotificationGroup.RepostedPosts,
+            is NotificationGroup.LikedFeedGenerator,
+            is NotificationGroup.Followed,
+            is NotificationGroup.FollowedBack,
+            is NotificationGroup.JoinedStarterPack,
+            is NotificationGroup.ContactMatch,
+            is NotificationGroup.Verified,
+            is NotificationGroup.Unverified,
+            is NotificationGroup.Unknown,
+            -> Unit
+        }
+        is NotificationItem.Grouped.Other -> when (val group = item.group) {
+            is NotificationGroup.LikedPosts -> MultiplePostsRow(
+                modifier = modifier,
+                paneTransitionScope = paneTransitionScope,
+                now = now,
+                item = item,
+                posts = group.posts,
+                isRepost = false,
+                viaRepost = group.viaRepost,
+                signedInProfileId = signedInProfileId,
+                onProfileClicked = onAggregatedProfileClicked,
+                onViewerStateClicked = onViewerStateClicked,
+            )
+
+            is NotificationGroup.RepostedPosts -> MultiplePostsRow(
+                modifier = modifier,
+                paneTransitionScope = paneTransitionScope,
+                now = now,
+                item = item,
+                posts = group.posts,
+                isRepost = true,
+                viaRepost = group.viaRepost,
+                signedInProfileId = signedInProfileId,
+                onProfileClicked = onAggregatedProfileClicked,
+                onViewerStateClicked = onViewerStateClicked,
+            )
+
+            is NotificationGroup.LikedFeedGenerator -> FeedGeneratorLikeRow(
+                modifier = modifier,
+                paneTransitionScope = paneTransitionScope,
+                now = now,
+                item = item,
+                feedGenerator = group.feedGenerator,
+                signedInProfileId = signedInProfileId,
+                onProfileClicked = onAggregatedProfileClicked,
+                onViewerStateClicked = onViewerStateClicked,
+                onFeedGeneratorClicked = onFeedGeneratorClicked,
+            )
+
+            is NotificationGroup.Followed -> FollowRow(
+                modifier = modifier,
+                paneTransitionScope = paneTransitionScope,
+                now = now,
+                item = item,
+                followedBack = false,
+                signedInProfileId = signedInProfileId,
+                onProfileClicked = onAggregatedProfileClicked,
+                onViewerStateClicked = onViewerStateClicked,
+            )
+
+            is NotificationGroup.FollowedBack -> FollowRow(
+                modifier = modifier,
+                paneTransitionScope = paneTransitionScope,
+                now = now,
+                item = item,
+                followedBack = true,
+                signedInProfileId = signedInProfileId,
+                onProfileClicked = onAggregatedProfileClicked,
+                onViewerStateClicked = onViewerStateClicked,
+            )
+
+            is NotificationGroup.JoinedStarterPack -> JoinedStarterPackRow(
+                modifier = modifier,
+                paneTransitionScope = paneTransitionScope,
+                now = now,
+                item = item,
+                signedInProfileId = signedInProfileId,
+                onProfileClicked = onAggregatedProfileClicked,
+                onViewerStateClicked = onViewerStateClicked,
+            )
+
+            is NotificationGroup.ContactMatch -> ContactMatchRow(
+                modifier = modifier,
+                paneTransitionScope = paneTransitionScope,
+                now = now,
+                item = item,
+                signedInProfileId = signedInProfileId,
+                onProfileClicked = onAggregatedProfileClicked,
+                onViewerStateClicked = onViewerStateClicked,
+            )
+
+            is NotificationGroup.Verified -> ProfileVerificationRow(
+                modifier = modifier,
+                paneTransitionScope = paneTransitionScope,
+                now = now,
+                isVerified = true,
+                item = item,
+                signedInProfileId = signedInProfileId,
+                onProfileClicked = onAggregatedProfileClicked,
+                onViewerStateClicked = onViewerStateClicked,
+            )
+
+            is NotificationGroup.Unverified -> ProfileVerificationRow(
+                modifier = modifier,
+                paneTransitionScope = paneTransitionScope,
+                now = now,
+                isVerified = false,
+                item = item,
+                signedInProfileId = signedInProfileId,
+                onProfileClicked = onAggregatedProfileClicked,
+                onViewerStateClicked = onViewerStateClicked,
+            )
+
+            // Includes subscribed post groups whose posts didn't resolve.
+            is NotificationGroup.Unknown,
+            is NotificationGroup.SubscribedPosts,
+            -> UnknownRow(
+                modifier = modifier,
+                paneTransitionScope = paneTransitionScope,
+                now = now,
+                item = item,
+                signedInProfileId = signedInProfileId,
+                onProfileClicked = onAggregatedProfileClicked,
+                onViewerStateClicked = onViewerStateClicked,
+            )
+
+            // Groups about a single post are held by NotificationItem.Grouped.OfPost.
+            is NotificationGroup.Liked,
+            is NotificationGroup.Reposted,
+            is NotificationGroup.Mentioned,
+            is NotificationGroup.Quoted,
+            is NotificationGroup.RepliedTo,
+            -> Unit
+        }
+    }
+}
+
+@Composable
+private fun notificationTabs(
+    stateHolders: List<NotificationsScreenStateHolders>,
+): List<Tab> {
+    val all = stringResource(Res.string.all)
+    val peopleIFollow = stringResource(Res.string.people_i_follow)
+    val conversations = stringResource(Res.string.conversations)
+    val follows = stringResource(Res.string.follows)
+    val activity = stringResource(Res.string.activity)
+    return remember(
+        stateHolders,
+        all,
+        peopleIFollow,
+        conversations,
+        follows,
+        activity,
+    ) {
+        stateHolders.map { stateHolder ->
+            Tab(
+                title = when (stateHolder) {
+                    is NotificationsScreenStateHolders.Aggregated -> all
+                    is NotificationsScreenStateHolders.Grouped -> when (stateHolder.feed) {
+                        NotificationGroup.Feed.All -> all
+                        NotificationGroup.Feed.PeopleIFollow -> peopleIFollow
+                        NotificationGroup.Feed.Conversations -> conversations
+                        NotificationGroup.Feed.Followers -> follows
+                        NotificationGroup.Feed.Activity -> activity
+                    }
+                },
+                id = stateHolder.key,
+                hasUpdate = false,
+            )
+        }
     }
 }
 

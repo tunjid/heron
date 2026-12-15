@@ -36,13 +36,13 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
 import com.tunjid.heron.data.core.models.Embed
 import com.tunjid.heron.data.core.models.LinkTarget
-import com.tunjid.heron.data.core.models.Notification
 import com.tunjid.heron.data.core.models.Post
 import com.tunjid.heron.data.core.models.Profile
 import com.tunjid.heron.data.core.models.Record
 import com.tunjid.heron.data.core.models.Timeline
 import com.tunjid.heron.media.images.AsyncImage
 import com.tunjid.heron.media.images.ImageArgs
+import com.tunjid.heron.notifications.NotificationItem
 import com.tunjid.heron.timeline.ui.PostAction
 import com.tunjid.heron.timeline.ui.post.PostHeadline
 import com.tunjid.heron.timeline.ui.post.PostInteractions
@@ -61,21 +61,21 @@ internal fun NotificationPostScaffold(
     modifier: Modifier = Modifier,
     paneTransitionScope: PaneTransitionScope,
     now: Instant,
-    isRead: Boolean,
     showEngagementMetrics: Boolean,
-    notification: Notification.PostAssociated,
-    onProfileClicked: (Notification.PostAssociated, Profile) -> Unit,
-    onPostClicked: (Notification.PostAssociated) -> Unit,
-    onPostMediaClicked: (Notification.PostAssociated, Embed.Media, Int, Post?) -> Unit,
-    onLinkTargetClicked: (Notification.PostAssociated, LinkTarget) -> Unit,
-    onEmbeddedRecordClicked: (Notification.PostAssociated, Record, Post?) -> Unit,
-    onQuotedProfileClicked: (Notification.PostAssociated, Post, Profile) -> Unit,
-    onPostInteraction: (Notification.PostAssociated, PostAction.Options) -> Unit,
+    item: NotificationItem.OfPost,
+    onProfileClicked: (NotificationItem.OfPost, Profile) -> Unit,
+    onPostClicked: (NotificationItem.OfPost) -> Unit,
+    onPostMediaClicked: (NotificationItem.OfPost, Embed.Media, Int, Post?) -> Unit,
+    onLinkTargetClicked: (NotificationItem, LinkTarget) -> Unit,
+    onEmbeddedRecordClicked: (NotificationItem.OfPost, Record, Post?) -> Unit,
+    onQuotedProfileClicked: (NotificationItem.OfPost, Post, Profile) -> Unit,
+    onPostInteraction: (NotificationItem.OfPost, PostAction.Options) -> Unit,
 ) {
+    val post = item.post
     Column(
         modifier = modifier
             .rootShapedClickable {
-                onPostClicked(notification)
+                onPostClicked(item)
             },
     ) {
         PostAttribution(
@@ -83,10 +83,10 @@ internal fun NotificationPostScaffold(
             avatarShape = PolygonShape.Circle,
             onPostClicked = onPostClicked,
             onProfileClicked = onProfileClicked,
-            notification = notification,
-            sharedElementPrefix = notification.sharedElementPrefix(),
+            item = item,
+            sharedElementPrefix = item.sharedElementPrefix(),
             now = now,
-            createdAt = notification.indexedAt,
+            createdAt = item.indexedAt,
         )
         Spacer(Modifier.height(4.dp))
         Row(
@@ -96,7 +96,7 @@ internal fun NotificationPostScaffold(
                 modifier = Modifier
                     .width(UiTokens.avatarSize),
             ) {
-                if (!isRead) Badge(
+                if (!item.isRead) Badge(
                     modifier = Modifier
                         .align(Alignment.Center)
                         .padding(vertical = 8.dp)
@@ -110,18 +110,18 @@ internal fun NotificationPostScaffold(
                 verticalArrangement = spacedBy(8.dp),
             ) {
                 PostText(
-                    post = notification.associatedPost,
-                    sharedElementPrefix = notification.sharedElementPrefix(),
+                    post = post,
+                    sharedElementPrefix = item.sharedElementPrefix(),
                     paneTransitionScope = paneTransitionScope,
                     modifier = Modifier
                         .fillMaxWidth(),
-                    onClick = { onPostClicked(notification) },
+                    onClick = { onPostClicked(item) },
                     onLinkTargetClicked = { _, linkTarget ->
-                        onLinkTargetClicked(notification, linkTarget)
+                        onLinkTargetClicked(item, linkTarget)
                     },
                 )
                 NotificationEmbed(
-                    postNotification = notification,
+                    item = item,
                     paneTransitionScope = paneTransitionScope,
                     onLinkTargetClicked = onLinkTargetClicked,
                     onPostMediaClicked = onPostMediaClicked,
@@ -130,13 +130,13 @@ internal fun NotificationPostScaffold(
                 )
 
                 PostInteractions(
-                    post = notification.associatedPost,
-                    sharedElementPrefix = notification.sharedElementPrefix(),
+                    post = post,
+                    sharedElementPrefix = item.sharedElementPrefix(),
                     presentation = Timeline.Presentation.Text.WithEmbed,
                     showEngagementMetrics = showEngagementMetrics,
                     paneTransitionScope = paneTransitionScope,
                     onInteraction = { action ->
-                        onPostInteraction(notification, action)
+                        onPostInteraction(item, action)
                     },
                 )
             }
@@ -148,21 +148,21 @@ internal fun NotificationPostScaffold(
 private fun PostAttribution(
     paneTransitionScope: PaneTransitionScope,
     avatarShape: PolygonShape,
-    onPostClicked: (Notification.PostAssociated) -> Unit,
-    onProfileClicked: (Notification.PostAssociated, Profile) -> Unit,
-    notification: Notification.PostAssociated,
+    onPostClicked: (NotificationItem.OfPost) -> Unit,
+    onProfileClicked: (NotificationItem.OfPost, Profile) -> Unit,
+    item: NotificationItem.OfPost,
     sharedElementPrefix: String,
     now: Instant,
     createdAt: Instant,
 ) = with(paneTransitionScope) {
-    val post = notification.associatedPost
+    val post = item.post
     AttributionLayout(
         avatar = {
             PaneStickySharedElement(
                 boundsTransform = sharedElementBoundsTransform,
                 modifier = Modifier
                     .size(UiTokens.avatarSize)
-                    .shapedClickable(avatarShape) { onProfileClicked(notification, post.author) },
+                    .shapedClickable(avatarShape) { onProfileClicked(item, post.author) },
                 sharedContentState = with(paneTransitionScope) {
                     rememberSharedContentState(
                         key = post.avatarSharedElementKey(sharedElementPrefix),
@@ -193,10 +193,10 @@ private fun PostAttribution(
                 sharedElementPrefix = sharedElementPrefix,
                 paneTransitionScope = paneTransitionScope,
                 onPostClicked = {
-                    onPostClicked(notification)
+                    onPostClicked(item)
                 },
                 onAuthorClicked = {
-                    onProfileClicked(notification, post.author)
+                    onProfileClicked(item, post.author)
                 },
             )
         },
@@ -205,5 +205,3 @@ private fun PostAttribution(
 //                    PostReplyLine(item.parentPost.author, onProfileClicked)
 //                }
 }
-
-fun Notification.PostAssociated.sharedElementPrefix(): String = "notification-${cid.id}"

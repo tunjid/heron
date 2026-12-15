@@ -25,15 +25,19 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.unit.dp
-import com.tunjid.heron.data.core.models.Notification
 import com.tunjid.heron.data.core.models.Profile
+import com.tunjid.heron.data.core.models.ProfileWithViewerState
+import com.tunjid.heron.data.core.types.ProfileId
+import com.tunjid.heron.notifications.NotificationItem
 import com.tunjid.heron.timeline.ui.TimeDelta
 import com.tunjid.heron.ui.PaneTransitionScope
 import com.tunjid.heron.ui.icons.HeronIcons
 import com.tunjid.heron.ui.icons.regular.Person
 import com.tunjid.heron.ui.modifiers.rootShapedClickable
+import com.tunjid.heron.ui.text.CommonPlurals
 import com.tunjid.heron.ui.text.CommonStrings
 import heron.ui.core.generated.resources.notifications_followed_you
+import heron.ui.core.generated.resources.notifications_followed_you_back
 import heron.ui.core.generated.resources.notifications_followed_you_description
 import heron.ui.core.generated.resources.notifications_multiple_followed
 import kotlin.time.Instant
@@ -44,21 +48,27 @@ fun FollowRow(
     modifier: Modifier = Modifier,
     paneTransitionScope: PaneTransitionScope,
     now: Instant,
-    isRead: Boolean,
-    notification: Notification.Followed,
-    aggregatedProfiles: List<Profile>,
-    onProfileClicked: (Notification, Profile) -> Unit,
+    item: NotificationItem,
+    followedBack: Boolean,
+    signedInProfileId: ProfileId?,
+    onProfileClicked: (NotificationItem, Profile) -> Unit,
+    onViewerStateClicked: (ProfileWithViewerState) -> Unit,
 ) {
     NotificationAggregateScaffold(
         paneTransitionScope = paneTransitionScope,
         modifier = modifier
             .rootShapedClickable {
-                onProfileClicked(notification, notification.author)
+                item.actors
+                    .firstOrNull()
+                    ?.let { actor ->
+                        onProfileClicked(item, actor.profile)
+                    }
             },
-        isRead = isRead,
-        notification = notification,
-        profiles = aggregatedProfiles,
+        item = item,
+        profiles = item.actors,
+        signedInProfileId = signedInProfileId,
         onProfileClicked = onProfileClicked,
+        onViewerStateClicked = onViewerStateClicked,
         icon = {
             Icon(
                 painter = rememberVectorPainter(HeronIcons.Regular.Person),
@@ -71,15 +81,17 @@ fun FollowRow(
                 Text(
                     modifier = Modifier.alignByBaseline(),
                     text = notificationText(
-                        notification = notification,
-                        aggregatedSize = aggregatedProfiles.size,
-                        singularResource = CommonStrings.notifications_followed_you,
-                        pluralResource = CommonStrings.notifications_multiple_followed,
+                        item = item,
+                        singularResource = when {
+                            followedBack -> CommonStrings.notifications_followed_you_back
+                            else -> CommonStrings.notifications_followed_you
+                        },
+                        pluralResource = CommonPlurals.notifications_multiple_followed,
                     ),
                 )
                 TimeDelta(
                     modifier = Modifier.alignByBaseline(),
-                    delta = now - notification.indexedAt,
+                    delta = now - item.indexedAt,
                 )
             }
         },

@@ -45,6 +45,8 @@ import heron.ui.core.generated.resources.Res
 
 typealias CommonStrings = Res.string
 
+typealias CommonPlurals = Res.plurals
+
 @Composable
 fun rememberFormattedTextPost(
     text: String,
