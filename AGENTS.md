@@ -99,6 +99,7 @@ so honour them — don't reformat against a different convention.
 | Format check only | `./gradlew spotlessCheck` |
 | Data-layer tests | `./gradlew testDataLayer` — aggregates `allTests` for every `:data:*` module |
 | Single module's tests | `./gradlew :feature:feed:allTests` (or `:data:core:testDebugUnitTest`) |
+| Fast per-module check | `./gradlew :feature:feed:compileKotlinDesktop` compiles `commonMain`; the Android task is `:feature:feed:compileAndroidMain` (there's no `compileDebugKotlinAndroid`) |
 | Android debug build | `./gradlew :androidApp:assembleDebug` (or `:androidApp:installDebug`) |
 | Desktop run | `./gradlew :desktopApp:run` |
 | Desktop package (macOS) | `./gradlew packageReleaseDmg` |
@@ -126,6 +127,38 @@ run. See [README · Building](README.md#building).
   positional brevity.
 - **Keep shared code in `commonMain`;** only put platform-specific code in `androidMain`/`iosMain`/
   `desktopMain`.
+- **System bar insets come from `UiTokens`** (`platformStatusBars`, `platformNavigationBars`,
+  `platformSystemBars` in `ui/core/.../Tokens.kt`). Don't use raw `WindowInsets.statusBars`/
+  `navigationBars`/`systemBars` or `navigationBarsPadding()`. On Android they're backed by the
+  `*IgnoringVisibility` insets, so entering immersion doesn't reflow every screen.
+- **Immersion belongs to the entry points.** `MainActivity` and the iOS `MainViewController` read
+  `AppState.isImmersive` and apply it themselves. It isn't an expect/actual in `ui:scaffold`, and
+  desktop deliberately does nothing.
+- **Scaffold state is scene-scoped.** `AppScaffoldState` and `PaneScaffoldState` are recreated on
+  every navigation by design. Key any effect that touches `paneScaffoldState` on it, and keep
+  long-lived state in `staticStates`. Don't "fix" the churn.
+- **App-private file I/O goes through `:data:files` `FileManager`,** speaking `File.System`, not
+  raw okio `Path`s. Its `fileMutations` flow lets observers react to changes without polling.
+- **Long-running background work goes through `:data:tasks` `BackgroundTaskScheduler`** (durable,
+  OS-scheduled), not a self-managed coroutine scope.
+- **Unit tests are welcome in `feature/*`.** Most features have no `commonTest` yet because early
+  work skipped them, not as a rule. Test pure logic (mappers, parsers, reducers) with a `commonTest`
+  source set; the desktop task is `:feature:<name>:desktopTest`.
+- **Don't bundle third-party brand logos** (payment or support providers, etc.). Their marks aren't
+  MIT-licensed; use the service's favicon instead.
+- **Prose** in PR descriptions, docs and plans: no em-dashes, use contractions, keep it crisp.
+
+## Git
+
+- **Stage files by path.** Never `git add -A` or `git add .`: the repo root collects large untracked
+  `.hprof` heap dumps and scratch files that aren't gitignored.
+- **No AI attribution** in commits or PRs (no `Co-Authored-By` trailers, no "Generated with"
+  lines). [CONTRIBUTING.md](CONTRIBUTING.md) covers authorship.
+- **Local sessions:** don't commit or push. Make the edits, summarize the diff, and leave
+  committing to TJ.
+- **Remote sessions** (`CLAUDE_CODE_REMOTE=true`): commit to a `claude/*` branch and open a draft
+  PR. Never push to `main`. The cloud VM is Linux, so iOS / Kotlin-Native tasks can't run there;
+  say so in the PR instead of skipping them silently.
 
 ## Rules
 
