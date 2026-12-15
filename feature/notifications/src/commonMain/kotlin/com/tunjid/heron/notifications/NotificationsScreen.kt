@@ -403,6 +403,7 @@ internal fun NotificationsScreen(
             signedInProfileId = signedInProfileId,
             profile = follower.profile,
             viewerState = follower.viewerState,
+            showFollowsYou = false,
             profileSharedElementKey = item::avatarSharedElementKey,
             onProfileClicked = { profile ->
                 onAggregatedProfileClicked(item, profile)
