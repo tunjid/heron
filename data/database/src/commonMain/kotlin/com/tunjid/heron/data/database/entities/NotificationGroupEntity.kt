@@ -138,7 +138,6 @@ private fun NotificationGroupEntity.asExternalModel(
     // Parents keyed by the URI of the post that replied to them.
     parents: Map<PostUri, Post>,
 ): NotificationGroup? {
-    val actors = profiles.map(ProfileWithViewerState::profile)
     val posts = records.filterIsInstance<Post>()
     val feedGenerators = records.filterIsInstance<FeedGenerator>()
     val starterPacks = records.filterIsInstance<StarterPack>()
@@ -148,7 +147,7 @@ private fun NotificationGroupEntity.asExternalModel(
         Kind.LikeViaRepost,
         -> {
             val post = posts.firstOrNull()
-            if (post == null || actors.isEmpty()) null
+            if (post == null || profiles.isEmpty()) null
             else NotificationGroup.Liked(
                 id = id,
                 isRead = isRead,
@@ -156,7 +155,7 @@ private fun NotificationGroupEntity.asExternalModel(
                 count = count,
                 viaRepost = kind == Kind.LikeViaRepost,
                 post = post,
-                actors = actors,
+                actors = profiles,
             )
         }
 
@@ -164,7 +163,7 @@ private fun NotificationGroupEntity.asExternalModel(
         Kind.RepostViaRepost,
         -> {
             val post = posts.firstOrNull()
-            if (post == null || actors.isEmpty()) null
+            if (post == null || profiles.isEmpty()) null
             else NotificationGroup.Reposted(
                 id = id,
                 isRead = isRead,
@@ -172,14 +171,14 @@ private fun NotificationGroupEntity.asExternalModel(
                 count = count,
                 viaRepost = kind == Kind.RepostViaRepost,
                 post = post,
-                actors = actors,
+                actors = profiles,
             )
         }
 
         Kind.MultiPostLike,
         Kind.MultiPostLikeViaRepost,
         -> {
-            val actor = actors.firstOrNull()
+            val actor = profiles.firstOrNull()
             if (actor == null || posts.isEmpty()) null
             else NotificationGroup.LikedPosts(
                 id = id,
@@ -195,7 +194,7 @@ private fun NotificationGroupEntity.asExternalModel(
         Kind.MultiPostRepost,
         Kind.MultiPostRepostViaRepost,
         -> {
-            val actor = actors.firstOrNull()
+            val actor = profiles.firstOrNull()
             if (actor == null || posts.isEmpty()) null
             else NotificationGroup.RepostedPosts(
                 id = id,
@@ -210,14 +209,14 @@ private fun NotificationGroupEntity.asExternalModel(
 
         Kind.GeneratorLike -> {
             val feedGenerator = feedGenerators.firstOrNull()
-            if (feedGenerator == null || actors.isEmpty()) null
+            if (feedGenerator == null || profiles.isEmpty()) null
             else NotificationGroup.LikedFeedGenerator(
                 id = id,
                 isRead = isRead,
                 indexedAt = indexedAt,
                 count = count,
                 feedGenerator = feedGenerator,
-                actors = actors,
+                actors = profiles,
             )
         }
 
@@ -307,7 +306,7 @@ private fun NotificationGroupEntity.asExternalModel(
             )
         }
 
-        Kind.Verified -> actors.firstOrNull()?.let { actor ->
+        Kind.Verified -> profiles.firstOrNull()?.let { actor ->
             NotificationGroup.Verified(
                 id = id,
                 isRead = isRead,
@@ -317,7 +316,7 @@ private fun NotificationGroupEntity.asExternalModel(
             )
         }
 
-        Kind.Unverified -> actors.firstOrNull()?.let { actor ->
+        Kind.Unverified -> profiles.firstOrNull()?.let { actor ->
             NotificationGroup.Unverified(
                 id = id,
                 isRead = isRead,

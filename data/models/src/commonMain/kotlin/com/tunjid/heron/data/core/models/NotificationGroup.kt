@@ -35,7 +35,7 @@ sealed class NotificationGroup {
         override val count: Long,
         val viaRepost: Boolean,
         val post: Post,
-        val actors: List<Profile>,
+        val actors: List<ProfileWithViewerState>,
     ) : NotificationGroup()
 
     data class Reposted(
@@ -45,7 +45,7 @@ sealed class NotificationGroup {
         override val count: Long,
         val viaRepost: Boolean,
         val post: Post,
-        val actors: List<Profile>,
+        val actors: List<ProfileWithViewerState>,
     ) : NotificationGroup()
 
     data class LikedPosts(
@@ -54,7 +54,7 @@ sealed class NotificationGroup {
         override val indexedAt: Instant,
         override val count: Long,
         val viaRepost: Boolean,
-        val actor: Profile,
+        val actor: ProfileWithViewerState,
         val posts: List<Post>,
     ) : NotificationGroup()
 
@@ -64,7 +64,7 @@ sealed class NotificationGroup {
         override val indexedAt: Instant,
         override val count: Long,
         val viaRepost: Boolean,
-        val actor: Profile,
+        val actor: ProfileWithViewerState,
         val posts: List<Post>,
     ) : NotificationGroup()
 
@@ -74,7 +74,7 @@ sealed class NotificationGroup {
         override val indexedAt: Instant,
         override val count: Long,
         val feedGenerator: FeedGenerator,
-        val actors: List<Profile>,
+        val actors: List<ProfileWithViewerState>,
     ) : NotificationGroup()
 
     data class Followed(
@@ -149,7 +149,7 @@ sealed class NotificationGroup {
         override val isRead: Boolean,
         override val indexedAt: Instant,
         override val count: Long,
-        val actor: Profile,
+        val actor: ProfileWithViewerState,
     ) : NotificationGroup()
 
     data class Unverified(
@@ -157,7 +157,7 @@ sealed class NotificationGroup {
         override val isRead: Boolean,
         override val indexedAt: Instant,
         override val count: Long,
-        val actor: Profile,
+        val actor: ProfileWithViewerState,
     ) : NotificationGroup()
 
     data class ContactMatch(
