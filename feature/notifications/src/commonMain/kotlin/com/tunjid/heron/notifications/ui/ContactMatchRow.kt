@@ -25,6 +25,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.unit.dp
 import com.tunjid.heron.data.core.models.Profile
+import com.tunjid.heron.data.core.models.ProfileWithViewerState
+import com.tunjid.heron.data.core.types.ProfileId
 import com.tunjid.heron.notifications.NotificationItem
 import com.tunjid.heron.timeline.ui.TimeDelta
 import com.tunjid.heron.ui.PaneTransitionScope
@@ -44,17 +46,25 @@ fun ContactMatchRow(
     paneTransitionScope: PaneTransitionScope,
     now: Instant,
     item: NotificationItem,
+    signedInProfileId: ProfileId?,
     onProfileClicked: (NotificationItem, Profile) -> Unit,
+    onViewerStateClicked: (ProfileWithViewerState) -> Unit,
 ) {
     NotificationAggregateScaffold(
         paneTransitionScope = paneTransitionScope,
         modifier = modifier
             .rootShapedClickable {
-                item.actors.firstOrNull()?.let { actor -> onProfileClicked(item, actor) }
+                item.actors
+                    .firstOrNull()
+                    ?.let { actor ->
+                        onProfileClicked(item, actor.profile)
+                    }
             },
         item = item,
         profiles = item.actors,
+        signedInProfileId = signedInProfileId,
         onProfileClicked = onProfileClicked,
+        onViewerStateClicked = onViewerStateClicked,
         icon = {
             Icon(
                 painter = rememberVectorPainter(HeronIcons.Regular.ConnectWithoutContact),

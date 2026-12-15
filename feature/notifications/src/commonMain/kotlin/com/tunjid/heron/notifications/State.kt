@@ -22,7 +22,9 @@ import com.tunjid.heron.data.core.models.Notification
 import com.tunjid.heron.data.core.models.Post
 import com.tunjid.heron.data.core.models.Preferences
 import com.tunjid.heron.data.core.models.Profile
+import com.tunjid.heron.data.core.models.ProfileWithViewerState
 import com.tunjid.heron.data.core.models.associatedPostUri
+import com.tunjid.heron.data.core.types.FollowUri
 import com.tunjid.heron.data.core.types.ProfileId
 import com.tunjid.heron.data.core.types.RecordUri
 import com.tunjid.heron.data.repository.NotificationsQuery
@@ -142,6 +144,13 @@ sealed class Action(val key: String) {
         val recordUri: RecordUri,
     ) : Action(key = "DeleteRecord")
 
+    data class ToggleViewerState(
+        val signedInProfileId: ProfileId,
+        val viewedProfileId: ProfileId,
+        val following: FollowUri?,
+        val followedBy: FollowUri?,
+    ) : Action(key = "ToggleViewerState")
+
     data class SnackbarDismissed(
         val message: Memo,
     ) : Action(key = "SnackbarDismissed")
@@ -179,27 +188,25 @@ private fun NotificationItem.Aggregated.canAggregate(
 
 private fun Notification.singleItem(): NotificationItem.Aggregated = when (this) {
     is Notification.PostAssociated -> NotificationItem.Aggregated.OfPost(
-        notification = this,
-        isRead = isRead,
-        actors = listOf(author),
+        notifications = listOf(this),
     )
     else -> NotificationItem.Aggregated.Other(
-        notification = this,
-        isRead = isRead,
-        actors = listOf(author),
+        notifications = listOf(this),
     )
 }
 
 private fun NotificationItem.Aggregated.aggregate(
     other: Notification,
 ): NotificationItem.Aggregated = when (this) {
-    is NotificationItem.Aggregated.OfPost -> copy(
-        isRead = isRead && other.isRead,
-        actors = actors + other.author,
-    )
+    is NotificationItem.Aggregated.OfPost -> when (other) {
+        // canAggregate only matches notifications of the same class
+        is Notification.PostAssociated -> copy(
+            notifications = notifications + other,
+        )
+        else -> this
+    }
     is NotificationItem.Aggregated.Other -> copy(
-        isRead = isRead && other.isRead,
-        actors = actors + other.author,
+        notifications = notifications + other,
     )
 }
 
@@ -208,7 +215,7 @@ sealed interface NotificationItem {
     val isRead: Boolean
     val indexedAt: Instant
 
-    val actors: List<Profile>
+    val actors: List<ProfileWithViewerState>
     val count: Long
 
     sealed interface OfPost : NotificationItem {
@@ -216,29 +223,42 @@ sealed interface NotificationItem {
     }
 
     sealed class Aggregated : NotificationItem {
-        abstract val notification: Notification
+        abstract val notifications: List<Notification>
+
+        open val notification: Notification
+            get() = notifications.first()
 
         override val id: String
             get() = notification.cid.id
 
+        override val isRead: Boolean
+            get() = notifications.all(Notification::isRead)
+
         override val indexedAt: Instant
             get() = notification.indexedAt
 
+        override val actors: List<ProfileWithViewerState>
+            get() = notifications.map { notification ->
+                ProfileWithViewerState(
+                    profile = notification.author,
+                    viewerState = notification.viewerState,
+                )
+            }
+
         override val count: Long
-            get() = actors.size.toLong()
+            get() = notifications.size.toLong()
 
         data class Other(
-            override val notification: Notification,
-            override val isRead: Boolean,
-            override val actors: List<Profile>,
+            override val notifications: List<Notification>,
         ) : Aggregated()
 
         data class OfPost(
-            override val notification: Notification.PostAssociated,
-            override val isRead: Boolean,
-            override val actors: List<Profile>,
+            override val notifications: List<Notification.PostAssociated>,
         ) : Aggregated(),
             NotificationItem.OfPost {
+            override val notification: Notification.PostAssociated
+                get() = notifications.first()
+
             override val post: Post
                 get() = notification.associatedPost
         }

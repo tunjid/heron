@@ -119,6 +119,10 @@ class ActualNotificationsViewModel(
                         is Action.Navigate -> action.flow.collect {
                             navActions(it.navigationMutation)
                         }
+                        is Action.ToggleViewerState -> action.flow.launchToggleViewerStateMutations(
+                            state = state,
+                            writeQueue = writeQueue,
+                        )
                         is Action.BlockAccount -> action.flow.launchBlockAccountMutations(
                             state = state,
                             writeQueue = writeQueue,
@@ -178,6 +182,34 @@ private fun launchCanShowRequestPermissionsButtonMutations(
     .launchedCollect { hasPreviouslyRequestedNotificationPermissions ->
         state.canAnimateRequestPermissionsButton = !hasPreviouslyRequestedNotificationPermissions
     }
+
+context(productionScope: CoroutineScope)
+private fun Flow<Action.ToggleViewerState>.launchToggleViewerStateMutations(
+    state: State.Mutable,
+    writeQueue: WriteQueue,
+) = launchAndCollectEnqueueMutations(
+    writeQueue = writeQueue,
+    toWritable = { action ->
+        Writable.Connection(
+            when (val following = action.following) {
+                null -> Profile.Connection.Follow(
+                    signedInProfileId = action.signedInProfileId,
+                    profileId = action.viewedProfileId,
+                    followedBy = action.followedBy,
+                )
+                else -> Profile.Connection.Unfollow(
+                    signedInProfileId = action.signedInProfileId,
+                    profileId = action.viewedProfileId,
+                    followUri = following,
+                    followedBy = action.followedBy,
+                )
+            },
+        )
+    },
+    postEnqueue = { _, memo ->
+        if (memo != null) state.messages += memo
+    },
+)
 
 context(productionScope: CoroutineScope)
 private fun Flow<Action.BlockAccount>.launchBlockAccountMutations(

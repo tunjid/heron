@@ -29,6 +29,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.tunjid.heron.data.core.models.FeedGenerator
 import com.tunjid.heron.data.core.models.Profile
+import com.tunjid.heron.data.core.models.ProfileWithViewerState
+import com.tunjid.heron.data.core.types.ProfileId
 import com.tunjid.heron.notifications.NotificationItem
 import com.tunjid.heron.timeline.ui.TimeDelta
 import com.tunjid.heron.ui.PaneTransitionScope
@@ -50,7 +52,9 @@ fun FeedGeneratorLikeRow(
     now: Instant,
     item: NotificationItem,
     feedGenerator: FeedGenerator,
+    signedInProfileId: ProfileId?,
     onProfileClicked: (NotificationItem, Profile) -> Unit,
+    onViewerStateClicked: (ProfileWithViewerState) -> Unit,
     onFeedGeneratorClicked: (FeedGenerator) -> Unit,
 ) {
     NotificationAggregateScaffold(
@@ -61,7 +65,9 @@ fun FeedGeneratorLikeRow(
             },
         item = item,
         profiles = item.actors,
+        signedInProfileId = signedInProfileId,
         onProfileClicked = onProfileClicked,
+        onViewerStateClicked = onViewerStateClicked,
         icon = {
             Icon(
                 painter = rememberVectorPainter(HeronIcons.Regular.Favorite),

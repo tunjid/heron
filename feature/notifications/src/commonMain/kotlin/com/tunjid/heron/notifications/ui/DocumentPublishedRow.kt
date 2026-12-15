@@ -30,8 +30,10 @@ import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.tunjid.heron.data.core.models.Profile
+import com.tunjid.heron.data.core.models.ProfileWithViewerState
 import com.tunjid.heron.data.core.models.StandardDocument
 import com.tunjid.heron.data.core.models.link
+import com.tunjid.heron.data.core.types.ProfileId
 import com.tunjid.heron.notifications.NotificationItem
 import com.tunjid.heron.timeline.ui.TimeDelta
 import com.tunjid.heron.ui.PaneTransitionScope
@@ -53,7 +55,9 @@ fun DocumentPublishedRow(
     now: Instant,
     item: NotificationItem,
     document: StandardDocument,
+    signedInProfileId: ProfileId?,
     onProfileClicked: (NotificationItem, Profile) -> Unit,
+    onViewerStateClicked: (ProfileWithViewerState) -> Unit,
 ) {
     val uriHandler = LocalUriHandler.current
     NotificationAggregateScaffold(
@@ -68,7 +72,9 @@ fun DocumentPublishedRow(
             },
         item = item,
         profiles = item.actors,
+        signedInProfileId = signedInProfileId,
         onProfileClicked = onProfileClicked,
+        onViewerStateClicked = onViewerStateClicked,
         icon = {
             Icon(
                 painter = rememberVectorPainter(HeronIcons.Regular.Description),

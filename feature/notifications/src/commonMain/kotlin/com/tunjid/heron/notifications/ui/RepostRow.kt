@@ -32,7 +32,9 @@ import com.tunjid.heron.data.core.models.Embed
 import com.tunjid.heron.data.core.models.LinkTarget
 import com.tunjid.heron.data.core.models.Post
 import com.tunjid.heron.data.core.models.Profile
+import com.tunjid.heron.data.core.models.ProfileWithViewerState
 import com.tunjid.heron.data.core.models.Record
+import com.tunjid.heron.data.core.types.ProfileId
 import com.tunjid.heron.notifications.NotificationItem
 import com.tunjid.heron.timeline.ui.TimeDelta
 import com.tunjid.heron.ui.PaneTransitionScope
@@ -57,7 +59,9 @@ fun RepostRow(
     now: Instant,
     item: NotificationItem.OfPost,
     viaRepost: Boolean,
+    signedInProfileId: ProfileId?,
     onProfileClicked: (NotificationItem, Profile) -> Unit,
+    onViewerStateClicked: (ProfileWithViewerState) -> Unit,
     onPostClicked: (NotificationItem.OfPost) -> Unit,
     onPostMediaClicked: (NotificationItem.OfPost, Embed.Media, Int, Post?) -> Unit,
     onEmbeddedRecordClicked: (NotificationItem.OfPost, Record, Post?) -> Unit,
@@ -72,7 +76,9 @@ fun RepostRow(
             },
         item = item,
         profiles = item.actors,
+        signedInProfileId = signedInProfileId,
         onProfileClicked = onProfileClicked,
+        onViewerStateClicked = onViewerStateClicked,
         onPostMediaClicked = onPostMediaClicked,
         onEmbeddedRecordClicked = onEmbeddedRecordClicked,
         onQuotedProfileClicked = onQuotedProfileClicked,

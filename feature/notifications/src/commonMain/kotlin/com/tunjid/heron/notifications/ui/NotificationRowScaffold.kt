@@ -43,6 +43,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.movableContentWithReceiverOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -58,10 +59,14 @@ import com.tunjid.heron.data.core.models.Embed
 import com.tunjid.heron.data.core.models.LinkTarget
 import com.tunjid.heron.data.core.models.Post
 import com.tunjid.heron.data.core.models.Profile
+import com.tunjid.heron.data.core.models.ProfileWithViewerState
 import com.tunjid.heron.data.core.models.Record
+import com.tunjid.heron.data.core.models.isRestricted
+import com.tunjid.heron.data.core.types.ProfileId
 import com.tunjid.heron.media.images.AsyncImage
 import com.tunjid.heron.media.images.ImageArgs
 import com.tunjid.heron.notifications.NotificationItem
+import com.tunjid.heron.timeline.ui.profile.ProfileViewerState
 import com.tunjid.heron.ui.PaneTransitionScope
 import com.tunjid.heron.ui.UiTokens
 import com.tunjid.heron.ui.icons.HeronIcons
@@ -76,8 +81,10 @@ fun NotificationAggregateScaffold(
     paneTransitionScope: PaneTransitionScope,
     modifier: Modifier = Modifier,
     item: NotificationItem,
-    profiles: List<Profile>,
+    profiles: List<ProfileWithViewerState>,
+    signedInProfileId: ProfileId?,
     onProfileClicked: (NotificationItem, Profile) -> Unit,
+    onViewerStateClicked: (ProfileWithViewerState) -> Unit,
     onPostMediaClicked: (NotificationItem.OfPost, Embed.Media, Int, Post?) -> Unit = { _, _, _, _ -> },
     onLinkTargetClicked: (NotificationItem, LinkTarget) -> Unit = { _, _ -> },
     onEmbeddedRecordClicked: (NotificationItem.OfPost, Record, Post?) -> Unit = { _, _, _ -> },
@@ -120,19 +127,24 @@ fun NotificationAggregateScaffold(
                     )
                 }
             }
+            // The movable content below is remembered once, so read these through state.
+            val currentSignedInProfileId by rememberUpdatedState(signedInProfileId)
+            val currentOnViewerStateClicked by rememberUpdatedState(onViewerStateClicked)
             val items = remember {
                 movableContentWithReceiverOf<
                     PaneTransitionScope,
                     Boolean,
                     NotificationItem,
-                    List<Profile>,
+                    List<ProfileWithViewerState>,
                     >
                 { isExpanded, item, renderedProfiles ->
                     ExpandableProfiles(
                         isExpanded = isExpanded,
                         item = item,
                         renderedProfiles = renderedProfiles,
+                        signedInProfileId = currentSignedInProfileId,
                         onProfileClicked = onProfileClicked,
+                        onViewerStateClicked = currentOnViewerStateClicked,
                     )
                 }
             }
@@ -221,10 +233,14 @@ private fun PaneTransitionScope.ExpandButton(
 private fun PaneTransitionScope.ExpandableProfiles(
     isExpanded: Boolean,
     item: NotificationItem,
-    renderedProfiles: List<Profile>,
+    renderedProfiles: List<ProfileWithViewerState>,
+    signedInProfileId: ProfileId?,
     onProfileClicked: (NotificationItem, Profile) -> Unit,
+    onViewerStateClicked: (ProfileWithViewerState) -> Unit,
 ) {
-    renderedProfiles.forEach { profile ->
+    renderedProfiles.forEach { profileWithViewerState ->
+        val profile = profileWithViewerState.profile
+        val viewerState = profileWithViewerState.viewerState
         Row(
             modifier = Modifier.animateBounds(
                 lookaheadScope = this@ExpandableProfiles,
@@ -256,6 +272,12 @@ private fun PaneTransitionScope.ExpandableProfiles(
                 )
             }
             AnimatedVisibility(
+                modifier = Modifier
+                    // Not filled, so the collapsed row of avatars keeps its width.
+                    .weight(
+                        weight = 1f,
+                        fill = false,
+                    ),
                 visible = isExpanded,
                 exit = fadeOut(),
             ) {
@@ -283,6 +305,21 @@ private fun PaneTransitionScope.ExpandableProfiles(
                     maxLines = 1,
                 )
             }
+            AnimatedVisibility(
+                visible = isExpanded &&
+                    viewerState != null &&
+                    profile.did != signedInProfileId &&
+                    !viewerState.isRestricted,
+                exit = fadeOut(),
+            ) {
+                ProfileViewerState(
+                    viewerState = viewerState,
+                    isSignedInProfile = false,
+                    onClick = {
+                        onViewerStateClicked(profileWithViewerState)
+                    },
+                )
+            }
         }
     }
 }
@@ -293,7 +330,7 @@ internal fun notificationText(
     singularResource: StringResource,
     pluralResource: StringResource,
 ): String {
-    val actor = item.actors.firstOrNull()
+    val actor = item.actors.firstOrNull()?.profile
     val profileText = actor?.let { it.displayName ?: "@${it.handle}" } ?: ""
     return if (item.count <= 1) stringResource(singularResource, profileText)
     else stringResource(pluralResource, profileText, item.count)

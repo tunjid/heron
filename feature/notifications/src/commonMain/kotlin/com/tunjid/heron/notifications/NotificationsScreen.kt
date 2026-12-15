@@ -57,6 +57,7 @@ import com.tunjid.heron.data.core.models.LinkTarget
 import com.tunjid.heron.data.core.models.Notification
 import com.tunjid.heron.data.core.models.Post
 import com.tunjid.heron.data.core.models.Profile
+import com.tunjid.heron.data.core.models.ProfileWithViewerState
 import com.tunjid.heron.data.core.models.Record
 import com.tunjid.heron.data.core.models.path
 import com.tunjid.heron.data.utilities.asGenericUri
@@ -194,6 +195,19 @@ internal fun NotificationsScreen(
                         profile = profile,
                         avatarSharedElementKey = item.avatarSharedElementKey(profile),
                     ),
+                ),
+            )
+        }
+    }
+    val signedInProfileId = state.signedInProfile?.did
+    val onViewerStateClicked: (ProfileWithViewerState) -> Unit = remember(signedInProfileId) {
+        { profileWithViewerState ->
+            if (signedInProfileId != null) actions(
+                Action.ToggleViewerState(
+                    signedInProfileId = signedInProfileId,
+                    viewedProfileId = profileWithViewerState.profile.did,
+                    following = profileWithViewerState.viewerState?.following,
+                    followedBy = profileWithViewerState.viewerState?.followedBy,
                 ),
             )
         }
@@ -468,7 +482,9 @@ internal fun NotificationsScreen(
                                                             now = now,
                                                             item = item,
                                                             viaRepost = notification is Notification.Liked.Repost,
+                                                            signedInProfileId = signedInProfileId,
                                                             onProfileClicked = onAggregatedProfileClicked,
+                                                            onViewerStateClicked = onViewerStateClicked,
                                                             onPostClicked = onPostClicked,
                                                             onPostMediaClicked = onPostMediaClicked,
                                                             onEmbeddedRecordClicked = onEmbeddedRecordClicked,
@@ -527,7 +543,9 @@ internal fun NotificationsScreen(
                                                             now = now,
                                                             item = item,
                                                             viaRepost = notification is Notification.Reposted.Repost,
+                                                            signedInProfileId = signedInProfileId,
                                                             onProfileClicked = onAggregatedProfileClicked,
+                                                            onViewerStateClicked = onViewerStateClicked,
                                                             onPostClicked = onPostClicked,
                                                             onPostMediaClicked = onPostMediaClicked,
                                                             onEmbeddedRecordClicked = onEmbeddedRecordClicked,
@@ -540,7 +558,9 @@ internal fun NotificationsScreen(
                                                             paneTransitionScope = paneScaffoldState,
                                                             now = now,
                                                             item = item,
+                                                            signedInProfileId = signedInProfileId,
                                                             onProfileClicked = onAggregatedProfileClicked,
+                                                            onViewerStateClicked = onViewerStateClicked,
                                                             onPostClicked = onPostClicked,
                                                             onPostMediaClicked = onPostMediaClicked,
                                                             onEmbeddedRecordClicked = onEmbeddedRecordClicked,
@@ -554,7 +574,9 @@ internal fun NotificationsScreen(
                                                             paneTransitionScope = paneScaffoldState,
                                                             now = now,
                                                             item = item,
+                                                            signedInProfileId = signedInProfileId,
                                                             onProfileClicked = onAggregatedProfileClicked,
+                                                            onViewerStateClicked = onViewerStateClicked,
                                                         )
 
                                                         is Notification.JoinedStarterPack -> JoinedStarterPackRow(
@@ -562,7 +584,9 @@ internal fun NotificationsScreen(
                                                             paneTransitionScope = paneScaffoldState,
                                                             now = now,
                                                             item = item,
+                                                            signedInProfileId = signedInProfileId,
                                                             onProfileClicked = onAggregatedProfileClicked,
+                                                            onViewerStateClicked = onViewerStateClicked,
                                                         )
 
                                                         is Notification.LikedFeedGenerator -> FeedGeneratorLikeRow(
@@ -571,7 +595,9 @@ internal fun NotificationsScreen(
                                                             now = now,
                                                             item = item,
                                                             feedGenerator = notification.associatedFeedGenerator,
+                                                            signedInProfileId = signedInProfileId,
                                                             onProfileClicked = onAggregatedProfileClicked,
+                                                            onViewerStateClicked = onViewerStateClicked,
                                                             onFeedGeneratorClicked = onFeedGeneratorClicked,
                                                         )
 
@@ -580,7 +606,9 @@ internal fun NotificationsScreen(
                                                             paneTransitionScope = paneScaffoldState,
                                                             now = now,
                                                             item = item,
+                                                            signedInProfileId = signedInProfileId,
                                                             onProfileClicked = onAggregatedProfileClicked,
+                                                            onViewerStateClicked = onViewerStateClicked,
                                                         )
 
                                                         is Notification.Unknown -> UnknownRow(
@@ -588,7 +616,9 @@ internal fun NotificationsScreen(
                                                             paneTransitionScope = paneScaffoldState,
                                                             now = now,
                                                             item = item,
+                                                            signedInProfileId = signedInProfileId,
                                                             onProfileClicked = onAggregatedProfileClicked,
+                                                            onViewerStateClicked = onViewerStateClicked,
                                                         )
                                                         is Notification.Unverified -> ProfileVerificationRow(
                                                             modifier = itemModifier,
@@ -596,7 +626,9 @@ internal fun NotificationsScreen(
                                                             now = now,
                                                             isVerified = false,
                                                             item = item,
+                                                            signedInProfileId = signedInProfileId,
                                                             onProfileClicked = onAggregatedProfileClicked,
+                                                            onViewerStateClicked = onViewerStateClicked,
                                                         )
 
                                                         is Notification.Verified -> ProfileVerificationRow(
@@ -605,7 +637,9 @@ internal fun NotificationsScreen(
                                                             now = now,
                                                             isVerified = true,
                                                             item = item,
+                                                            signedInProfileId = signedInProfileId,
                                                             onProfileClicked = onAggregatedProfileClicked,
+                                                            onViewerStateClicked = onViewerStateClicked,
                                                         )
                                                         is Notification.DocumentPublished -> DocumentPublishedRow(
                                                             modifier = itemModifier,
@@ -613,7 +647,9 @@ internal fun NotificationsScreen(
                                                             now = now,
                                                             item = item,
                                                             document = notification.associatedDocument,
+                                                            signedInProfileId = signedInProfileId,
                                                             onProfileClicked = onAggregatedProfileClicked,
+                                                            onViewerStateClicked = onViewerStateClicked,
                                                         )
                                                         // Post associated notifications are held by NotificationItem.Single.OfPost.
                                                         is Notification.PostAssociated -> Unit
