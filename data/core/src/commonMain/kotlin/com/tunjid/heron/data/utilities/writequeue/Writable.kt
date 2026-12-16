@@ -121,7 +121,7 @@ sealed interface Writable {
                 request.metadata.event?.thumbnail != null
 
         override suspend fun WriteQueue.write(): Outcome =
-            postRepository.createPost(
+            postRepository.putPost(
                 request = request,
                 sourceDraftId = sourceDraftId,
             )
