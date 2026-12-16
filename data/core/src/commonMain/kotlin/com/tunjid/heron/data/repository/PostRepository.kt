@@ -194,9 +194,9 @@ interface PostRepository {
     /**
      * Creates a post from [request]. When [sourceDraftId] is non-null, the originating draft is
      * best-effort deleted from the stash once the post has been created, so publishing a draft is
-     * just a [createPost] with its [sourceDraftId] set.
+     * just a [putPost] with its [sourceDraftId] set.
      */
-    suspend fun createPost(
+    suspend fun putPost(
         request: Post.Create.Request,
         sourceDraftId: DraftId? = null,
     ): Outcome
@@ -504,7 +504,7 @@ internal class OfflinePostRepository(
         id: DraftId,
     ): Outcome = postDraftDataSource.deleteDraft(id)
 
-    override suspend fun createPost(
+    override suspend fun putPost(
         request: Post.Create.Request,
         sourceDraftId: DraftId?,
     ): Outcome = savedStateDataSource.inCurrentProfileSession currentSession@{ signedInProfileId ->
