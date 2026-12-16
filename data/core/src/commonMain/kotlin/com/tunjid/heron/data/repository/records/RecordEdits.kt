@@ -16,6 +16,7 @@
 
 package com.tunjid.heron.data.repository.records
 
+import app.bsky.richtext.Facet
 import com.atproto.repo.GetRecordQueryParams
 import com.atproto.repo.PutRecordRequest
 import com.tunjid.heron.data.core.models.Event
@@ -31,6 +32,7 @@ import com.tunjid.heron.data.network.BlueskyJson
 import com.tunjid.heron.data.network.NetworkService
 import com.tunjid.heron.data.utilities.edit
 import com.tunjid.heron.data.utilities.mapCatchingUnlessCancelled
+import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
@@ -46,8 +48,13 @@ import sh.christian.ozone.api.Nsid
 import sh.christian.ozone.api.RKey
 import sh.christian.ozone.api.model.Blob
 
+/**
+ * Rewrites the record at [uri] with [transform]. The write fails if the record no longer has
+ * the [swapRecord] cid, which defaults to that of the record [transform] was applied to.
+ */
 internal suspend fun NetworkService.editRecord(
     uri: RecordUri,
+    swapRecord: Cid? = null,
     transform: JsonObject.() -> JsonObject,
 ): Result<Cid> {
     val repo = Did(uri.profileId().id)
@@ -70,7 +77,7 @@ internal suspend fun NetworkService.editRecord(
                         repo = repo,
                         collection = collection,
                         rkey = rkey,
-                        swapRecord = current.cid,
+                        swapRecord = swapRecord ?: current.cid,
                         record = record,
                     ),
                 )
@@ -166,6 +173,78 @@ internal fun JsonObject.withEventDetails(
     return JsonObject(updated)
 }
 
+/**
+ * Writes the editable parts of a post over its current record. Everything else, its embed
+ * included, is kept as it was since the AppView rejects edits that change it.
+ */
+internal fun JsonObject.withPostEdits(
+    text: String,
+    facets: List<Facet>,
+    langs: List<String>,
+    altTexts: List<String>,
+): JsonObject {
+    val updated = toMutableMap()
+
+    updated["text"] = JsonPrimitive(text)
+    updated.putOrRemove(
+        "facets",
+        facets.takeIf(List<Facet>::isNotEmpty)?.let {
+            BlueskyJson.encodeToJsonElement(ListSerializer(Facet.serializer()), it)
+        },
+    )
+    // The lexicon caps a post at three languages.
+    updated.putOrRemove(
+        "langs",
+        langs.take(3)
+            .takeIf(List<String>::isNotEmpty)
+            ?.let { JsonArray(it.map(::JsonPrimitive)) },
+    )
+    (this["embed"] as? JsonObject)?.let { embed ->
+        updated["embed"] = embed.withMediaAltTexts(altTexts)
+    }
+
+    return JsonObject(updated)
+}
+
+private fun JsonObject.withMediaAltTexts(
+    altTexts: List<String>,
+): JsonObject = when (lexiconType) {
+    RecordWithMediaEmbedType -> (this["media"] as? JsonObject)
+        ?.let { media -> JsonObject(this + Pair("media", media.withMediaAltTexts(altTexts))) }
+        ?: this
+    ImagesEmbedType -> withItemAltTexts(
+        key = "images",
+        altTexts = altTexts,
+    )
+    GalleryEmbedType -> withItemAltTexts(
+        key = "items",
+        altTexts = altTexts,
+    )
+    VideoEmbedType -> altTexts.firstOrNull()
+        ?.let { alt -> JsonObject(this + Pair("alt", JsonPrimitive(alt))) }
+        ?: this
+    else -> this
+}
+
+private fun JsonObject.withItemAltTexts(
+    key: String,
+    altTexts: List<String>,
+): JsonObject {
+    val items = this[key] as? JsonArray ?: return this
+    return JsonObject(
+        this + Pair(
+            key,
+            JsonArray(
+                items.mapIndexed { index, item ->
+                    val alt = altTexts.getOrNull(index)
+                    if (alt == null || item !is JsonObject) item
+                    else JsonObject(item + Pair("alt", JsonPrimitive(alt)))
+                },
+            ),
+        ),
+    )
+}
+
 private fun MutableMap<String, JsonElement>.putOrRemove(
     key: String,
     value: JsonElement?,
@@ -179,3 +258,7 @@ private val JsonElement.lexiconType: String?
 private const val BskyPostRefKey = "bskyPostRef"
 private const val ThumbnailRole = "thumbnail"
 private const val OnlineLocationType = "community.lexicon.calendar.event#uri"
+private const val ImagesEmbedType = "app.bsky.embed.images"
+private const val VideoEmbedType = "app.bsky.embed.video"
+private const val GalleryEmbedType = "app.bsky.embed.gallery"
+private const val RecordWithMediaEmbedType = "app.bsky.embed.recordWithMedia"

@@ -27,6 +27,10 @@ class EmbeddableCreateSerializationTest(
             ),
         ),
         Post.Create.Timeline,
+        Post.Create.Edit(
+            post = samplePost(),
+            altTexts = listOf("A heron", ""),
+        ),
     ),
 ) {
     @Test

@@ -93,6 +93,7 @@ interface State {
                                 is Post.Create.Mention -> "@${model.profile.handle.id} "
                                 is Post.Create.Reply,
                                 is Post.Create.Quote,
+                                is Post.Create.Edit,
                                 Post.Create.Timeline,
                                 -> ""
                             },
@@ -136,7 +137,9 @@ val State.hasLongPost
         is Post.Create.Mention -> type.profile.handle.id.length
         is Post.Create.Reply -> type.parent.record?.text?.length ?: 0
         is Post.Create.Quote -> 180
-        Post.Create.Timeline -> 0
+        is Post.Create.Edit,
+        Post.Create.Timeline,
+        -> 0
         null -> 0
     } + postText.text.length > 180
 
