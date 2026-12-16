@@ -120,7 +120,99 @@ class RecordEditsTest {
 
         assertEquals(AtmoRsvpEvent.keys - "bskyPostRef", edited.keys)
     }
+
+    @Test
+    fun postEdits_keepEverythingTheAppViewWontLetChange() {
+        val edited = BskyPostRecord.withPostEdits(
+            text = "Edited",
+            facets = emptyList(),
+            langs = listOf("fr"),
+            altTexts = listOf("A new alt"),
+        )
+
+        listOf(
+            "${'$'}type",
+            "createdAt",
+            "reply",
+            "labels",
+            "via",
+        ).forEach { key ->
+            assertEquals(BskyPostRecord[key], edited[key], key)
+        }
+        assertEquals(
+            BskyPostRecord.embedImages().map { it.jsonObject - "alt" },
+            edited.embedImages().map { it.jsonObject - "alt" },
+        )
+    }
+
+    @Test
+    fun postEdits_overwriteTheEditableFields() {
+        val edited = BskyPostRecord.withPostEdits(
+            text = "Edited",
+            facets = emptyList(),
+            langs = listOf("fr", "de", "es", "it"),
+            altTexts = emptyList(),
+        )
+
+        assertEquals("Edited", edited.string("text"))
+        // Cleared fields are removed rather than written as empty.
+        assertFalse("facets" in edited)
+        assertEquals(
+            listOf("fr", "de", "es"),
+            edited.getValue("langs").jsonArray.map { it.jsonPrimitive.content },
+        )
+    }
+
+    @Test
+    fun postEdits_replaceAltTextsInOrder_keepingTheRest() {
+        val edited = BskyPostRecord.withPostEdits(
+            text = "Edited",
+            facets = emptyList(),
+            langs = emptyList(),
+            altTexts = listOf("A new alt"),
+        )
+
+        assertEquals(
+            listOf("A new alt", "The second image"),
+            edited.embedImages().map { it.jsonObject.string("alt") },
+        )
+        assertFalse("langs" in edited)
+    }
+
+    @Test
+    fun postEdits_setAVideosAltText() {
+        val video = BlueskyJson.parseToJsonElement(
+            """
+            {
+                "${'$'}type": "app.bsky.feed.post",
+                "text": "Watch",
+                "createdAt": "2026-12-15T00:00:00Z",
+                "embed": {
+                    "${'$'}type": "app.bsky.embed.video",
+                    "video": { "${'$'}type": "blob", "ref": { "${'$'}link": "bafkreivideo" }, "mimeType": "video/mp4", "size": 100 }
+                }
+            }
+            """,
+        ).jsonObject
+
+        val embed = video.withPostEdits(
+            text = "Watch",
+            facets = emptyList(),
+            langs = emptyList(),
+            altTexts = listOf("A heron fishing"),
+        ).getValue("embed").jsonObject
+
+        assertEquals("A heron fishing", embed.string("alt"))
+        assertEquals(video.getValue("embed").jsonObject.getValue("video"), embed.getValue("video"))
+    }
 }
+
+private fun JsonObject.embedImages() = getValue("embed")
+    .jsonObject
+    .getValue("media")
+    .jsonObject
+    .getValue("images")
+    .jsonArray
 
 private fun JsonObject.withDetails() = withEventDetails(
     details = Details,
@@ -171,6 +263,55 @@ private val AtmoRsvpEvent = BlueskyJson.parseToJsonElement(
             "uri": "at://did:plc:author/app.bsky.feed.post/3old",
             "cid": "bafyold",
             "showComments": false
+        }
+    }
+    """,
+).jsonObject
+
+// A quote with images in a reply, as the official app writes it.
+private val BskyPostRecord = BlueskyJson.parseToJsonElement(
+    """
+    {
+        "${'$'}type": "app.bsky.feed.post",
+        "text": "Original",
+        "createdAt": "2026-12-15T00:00:00Z",
+        "via": "Heron",
+        "langs": ["en"],
+        "facets": [
+            {
+                "index": { "byteStart": 0, "byteEnd": 8 },
+                "features": [{ "${'$'}type": "app.bsky.richtext.facet#tag", "tag": "Original" }]
+            }
+        ],
+        "labels": {
+            "${'$'}type": "com.atproto.label.defs#selfLabels",
+            "values": [{ "val": "nudity" }]
+        },
+        "reply": {
+            "root": { "uri": "at://did:plc:author/app.bsky.feed.post/3root", "cid": "bafyroot" },
+            "parent": { "uri": "at://did:plc:author/app.bsky.feed.post/3root", "cid": "bafyroot" }
+        },
+        "embed": {
+            "${'$'}type": "app.bsky.embed.recordWithMedia",
+            "record": {
+                "${'$'}type": "app.bsky.embed.record",
+                "record": { "uri": "at://did:plc:other/app.bsky.feed.post/3quoted", "cid": "bafyquoted" }
+            },
+            "media": {
+                "${'$'}type": "app.bsky.embed.images",
+                "images": [
+                    {
+                        "alt": "The first image",
+                        "image": { "${'$'}type": "blob", "ref": { "${'$'}link": "bafkreione" }, "mimeType": "image/jpeg", "size": 100 },
+                        "aspectRatio": { "width": 4, "height": 3 }
+                    },
+                    {
+                        "alt": "The second image",
+                        "image": { "${'$'}type": "blob", "ref": { "${'$'}link": "bafkreitwo" }, "mimeType": "image/jpeg", "size": 100 },
+                        "aspectRatio": { "width": 3, "height": 4 }
+                    }
+                ]
+            }
         }
     }
     """,
