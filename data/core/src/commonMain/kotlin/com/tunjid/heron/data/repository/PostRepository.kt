@@ -784,30 +784,12 @@ internal class OfflinePostRepository(
                     )
                 }
                     .mapCatchingUnlessCancelled { response ->
-                        // Initialize with starting record cid
-                        val updatedRecordId = response.cid
-                        var updatedPostView: PostView? = null
-
-                        for (i in 0 until MaxThreadGateUpdateAttempts) {
-                            val fetchedPostView =
-                                networkService.runCatchingWithMonitoredNetworkRetry {
-                                    getPosts(
-                                        GetPostsQueryParams(
-                                            listOf(interaction.postUri.uri.let(::AtUri)),
-                                        ),
-                                    )
-                                }
-                                    .getOrNull()
-                                    ?.posts
-                                    ?.firstOrNull()
-
-                            if (fetchedPostView != null && updatedRecordId == fetchedPostView.threadgate?.cid) {
-                                updatedPostView = fetchedPostView
-                                break
-                            }
-                            delay(ThreadGateUpsertPollDelay)
-                        }
-
+                        val updatedPostView = networkService.awaitPostView(
+                            postUri = interaction.postUri,
+                            isUpdated = { postView ->
+                                postView.threadgate?.cid == response.cid
+                            },
+                        )
                         requireNotNull(updatedPostView) {
                             "Failed to update thread gate"
                         }
@@ -947,5 +929,31 @@ private suspend fun NetworkService.pipeNetworkBlob(
         .map(UploadBlobResponse::blob)
 }
 
-private val ThreadGateUpsertPollDelay = 2.seconds
-private const val MaxThreadGateUpdateAttempts = 4
+/**
+ * Polls the AppView until its view of [postUri] reflects a write made to the PDS, which it
+ * indexes asynchronously. Returns null if it never does.
+ */
+private suspend fun NetworkService.awaitPostView(
+    postUri: PostUri,
+    isUpdated: (PostView) -> Boolean,
+): PostView? {
+    repeat(MaxPostViewPollAttempts) {
+        val postView = runCatchingWithMonitoredNetworkRetry {
+            getPosts(
+                GetPostsQueryParams(
+                    uris = listOf(postUri.uri.let(::AtUri)),
+                ),
+            )
+        }
+            .getOrNull()
+            ?.posts
+            ?.firstOrNull()
+
+        if (postView != null && isUpdated(postView)) return postView
+        delay(PostViewPollDelay)
+    }
+    return null
+}
+
+private val PostViewPollDelay = 2.seconds
+private const val MaxPostViewPollAttempts = 4
