@@ -65,9 +65,11 @@ import com.tunjid.heron.data.core.types.ProfileId
 import com.tunjid.heron.data.core.types.RecordKey
 import com.tunjid.heron.data.core.types.RepostUri
 import com.tunjid.heron.data.core.types.ThreadGateUri
+import com.tunjid.heron.data.core.types.UnauthorizedException
 import com.tunjid.heron.data.core.types.recordKey
 import com.tunjid.heron.data.core.utilities.File
 import com.tunjid.heron.data.core.utilities.Outcome
+import com.tunjid.heron.data.core.utilities.asFailureOutcome
 import com.tunjid.heron.data.database.TransactionWriter
 import com.tunjid.heron.data.database.daos.EventDao
 import com.tunjid.heron.data.database.daos.PostDao
@@ -85,7 +87,9 @@ import com.tunjid.heron.data.network.VideoUploadService
 import com.tunjid.heron.data.network.models.toNetworkRecord
 import com.tunjid.heron.data.platform.Platform
 import com.tunjid.heron.data.platform.current
+import com.tunjid.heron.data.repository.records.editRecord
 import com.tunjid.heron.data.repository.records.putEventRecord
+import com.tunjid.heron.data.repository.records.withPostEdits
 import com.tunjid.heron.data.utilities.MediaBlob
 import com.tunjid.heron.data.utilities.add
 import com.tunjid.heron.data.utilities.asJsonContent
@@ -192,13 +196,14 @@ interface PostRepository {
     ): Outcome
 
     /**
-     * Creates a post from [request]. When [sourceDraftId] is non-null, the originating draft is
-     * best-effort deleted from the stash once the post has been created, so publishing a draft is
-     * just a [createPost] with its [sourceDraftId] set.
+     * Writes the post described by [request], according to its [Post.Create.Metadata.origin]:
+     * - [Post.Create.Edit] edits that post in place.
+     * - [Post.Create.Origin.Draft] creates a post, then best-effort deletes the draft from the
+     *   stash.
+     * - null creates a post.
      */
-    suspend fun createPost(
+    suspend fun putPost(
         request: Post.Create.Request,
-        sourceDraftId: DraftId? = null,
     ): Outcome
 
     suspend fun saveDraft(
@@ -504,7 +509,80 @@ internal class OfflinePostRepository(
         id: DraftId,
     ): Outcome = postDraftDataSource.deleteDraft(id)
 
-    override suspend fun createPost(
+    override suspend fun putPost(
+        request: Post.Create.Request,
+    ): Outcome = when (val origin = request.metadata.origin) {
+        is Post.Create.Edit -> editPost(
+            request = request,
+            edit = origin,
+        )
+        is Post.Create.Origin.Draft -> createPost(
+            request = request,
+            sourceDraftId = origin.id,
+        )
+        null -> createPost(
+            request = request,
+            sourceDraftId = null,
+        )
+    }
+
+    private suspend fun editPost(
+        request: Post.Create.Request,
+        edit: Post.Create.Edit,
+    ): Outcome = savedStateDataSource.inCurrentProfileSession currentSession@{ signedInProfileId ->
+        if (signedInProfileId == null) return@currentSession expiredSessionOutcome()
+
+        val post = edit.post
+        if (post.author.did != signedInProfileId) return@currentSession UnauthorizedException(
+            signedInProfileId = signedInProfileId,
+            profileId = post.author.did,
+        ).asFailureOutcome()
+
+        // The AppView ignores late edits, but the PDS would still take them and drift from it.
+        if (Clock.System.now() >= edit.closesAt) return@currentSession IllegalStateException(
+            "The edit window for ${post.uri} has closed",
+        ).asFailureOutcome()
+
+        val facets = profileLookup.resolveProfileHandleLinks(
+            links = request.links,
+        ).facet()
+
+        networkService.editRecord(
+            uri = post.uri,
+            swapRecord = post.cid.id.let(::Cid),
+            transform = {
+                withPostEdits(
+                    text = request.text,
+                    facets = facets,
+                    langs = request.metadata.langs,
+                    altTexts = edit.altTexts,
+                )
+            },
+        )
+            .mapCatchingUnlessCancelled { cid ->
+                // The PDS takes any update, but the AppView only shows the edits it accepts.
+                val updatedPostView = networkService.awaitPostView(
+                    postUri = post.uri,
+                    isUpdated = { postView ->
+                        postView.cid == cid
+                    },
+                )
+                requireNotNull(updatedPostView) {
+                    "The AppView did not accept the edit to ${post.uri}"
+                }
+            }
+            .toOutcome { postView ->
+                currentCoroutineContext()[WriteProgress]?.onPublished()
+                multipleEntitySaverProvider.saveInTransaction {
+                    add(
+                        viewingProfileId = signedInProfileId,
+                        postView = postView,
+                    )
+                }
+            }
+    } ?: expiredSessionOutcome()
+
+    private suspend fun createPost(
         request: Post.Create.Request,
         sourceDraftId: DraftId?,
     ): Outcome = savedStateDataSource.inCurrentProfileSession currentSession@{ signedInProfileId ->
@@ -784,30 +862,12 @@ internal class OfflinePostRepository(
                     )
                 }
                     .mapCatchingUnlessCancelled { response ->
-                        // Initialize with starting record cid
-                        val updatedRecordId = response.cid
-                        var updatedPostView: PostView? = null
-
-                        for (i in 0 until MaxThreadGateUpdateAttempts) {
-                            val fetchedPostView =
-                                networkService.runCatchingWithMonitoredNetworkRetry {
-                                    getPosts(
-                                        GetPostsQueryParams(
-                                            listOf(interaction.postUri.uri.let(::AtUri)),
-                                        ),
-                                    )
-                                }
-                                    .getOrNull()
-                                    ?.posts
-                                    ?.firstOrNull()
-
-                            if (fetchedPostView != null && updatedRecordId == fetchedPostView.threadgate?.cid) {
-                                updatedPostView = fetchedPostView
-                                break
-                            }
-                            delay(ThreadGateUpsertPollDelay)
-                        }
-
+                        val updatedPostView = networkService.awaitPostView(
+                            postUri = interaction.postUri,
+                            isUpdated = { postView ->
+                                postView.threadgate?.cid == response.cid
+                            },
+                        )
                         requireNotNull(updatedPostView) {
                             "Failed to update thread gate"
                         }
@@ -947,5 +1007,31 @@ private suspend fun NetworkService.pipeNetworkBlob(
         .map(UploadBlobResponse::blob)
 }
 
-private val ThreadGateUpsertPollDelay = 2.seconds
-private const val MaxThreadGateUpdateAttempts = 4
+/**
+ * Polls the AppView until its view of [postUri] reflects a write made to the PDS, which it
+ * indexes asynchronously. Returns null if it never does.
+ */
+private suspend fun NetworkService.awaitPostView(
+    postUri: PostUri,
+    isUpdated: (PostView) -> Boolean,
+): PostView? {
+    repeat(MaxPostViewPollAttempts) {
+        val postView = runCatchingWithMonitoredNetworkRetry {
+            getPosts(
+                GetPostsQueryParams(
+                    uris = listOf(postUri.uri.let(::AtUri)),
+                ),
+            )
+        }
+            .getOrNull()
+            ?.posts
+            ?.firstOrNull()
+
+        if (postView != null && isUpdated(postView)) return postView
+        delay(PostViewPollDelay)
+    }
+    return null
+}
+
+private val PostViewPollDelay = 2.seconds
+private const val MaxPostViewPollAttempts = 4

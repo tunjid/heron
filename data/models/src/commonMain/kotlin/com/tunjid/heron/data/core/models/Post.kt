@@ -26,6 +26,7 @@ import com.tunjid.heron.data.core.types.ProfileId
 import com.tunjid.heron.data.core.types.RepostUri
 import com.tunjid.heron.data.core.types.ThreadGateUri
 import com.tunjid.heron.data.core.utilities.File
+import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.protobuf.ProtoNumber
@@ -123,7 +124,43 @@ data class Post(
             val langs: List<String> = emptyList(),
             @ProtoNumber(9)
             val event: Event.Put? = null,
+            // Null for a new post that wasn't published from a draft.
+            @ProtoNumber(10)
+            val origin: Origin? = null,
         )
+
+        /**
+         * What a [Request] was composed from: a draft to delete once the post is created, or a
+         * post to edit in place.
+         */
+        @Serializable
+        sealed interface Origin {
+            @Serializable
+            data class Draft(
+                val id: DraftId,
+            ) : Origin
+        }
+
+        /**
+         * Edits [post] in place. Only the text, links, languages and alt text of a post can change,
+         * and only once, within [Window] of it being indexed.
+         */
+        @Serializable
+        data class Edit(
+            val post: Post,
+            // The alt text of each media item in the post, in order. Items past its end keep theirs.
+            val altTexts: List<String> = emptyList(),
+        ) : Create(),
+            Origin,
+            UrlEncodableModel {
+
+            val closesAt: Instant
+                get() = post.indexedAt + Window
+
+            companion object {
+                val Window = 5.minutes
+            }
+        }
 
         @Serializable
         data class Reply(

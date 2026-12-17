@@ -156,9 +156,10 @@ run. See [README · Building](README.md#building).
   lines). [CONTRIBUTING.md](CONTRIBUTING.md) covers authorship.
 - **Local sessions:** don't commit or push. Make the edits, summarize the diff, and leave
   committing to TJ.
-- **Remote sessions** (`CLAUDE_CODE_REMOTE=true`): commit to a `claude/*` branch and open a draft
-  PR. Never push to `main`. The cloud VM is Linux, so iOS / Kotlin-Native tasks can't run there;
-  say so in the PR instead of skipping them silently.
+- **Remote sessions** (`CLAUDE_CODE_REMOTE=true`): commit to a `tj-auto/<topic>` branch and open a
+  draft PR, even if the session was assigned a `claude/*` branch. Never push to `main`. The cloud
+  VM is Linux, so iOS / Kotlin-Native tasks can't run there; say so in the PR instead of skipping
+  them silently.
 
 ## Rules
 
