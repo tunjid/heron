@@ -69,6 +69,7 @@ fun ProfileWithViewerState(
     signedInProfileId: ProfileId?,
     profile: Profile,
     viewerState: ProfileViewerState?,
+    showFollowsYou: Boolean = true,
     profileSharedElementKey: (Profile) -> Any,
     onProfileClicked: (Profile) -> Unit,
     onViewerStateClicked: (ProfileViewerState?) -> Unit,
@@ -153,7 +154,7 @@ fun ProfileWithViewerState(
             },
         )
         LabelFlowRow {
-            if (viewerState.followsYou) IconLabel(
+            if (showFollowsYou && viewerState.followsYou) IconLabel(
                 icon = null,
                 contentDescription = stringResource(CommonStrings.viewer_state_follows_you),
                 onClick = profileClicked,
