@@ -154,11 +154,21 @@ run. See [README · Building](README.md#building).
   `.hprof` heap dumps and scratch files that aren't gitignored.
 - **No AI attribution** in commits or PRs (no `Co-Authored-By` trailers, no "Generated with"
   lines). [CONTRIBUTING.md](CONTRIBUTING.md) covers authorship.
+- **PR descriptions are the prompt, its revisions and notes,** not a summary of the changes.
+  - **Prompt:** quote the message that started the work verbatim. Mark cuts with `[...]`, and cut
+    anything private, security-sensitive or unrelated; the repo is public. For a scheduled run, name
+    the task or skill. If the prompt is unclear alone or the PR only covers part of it, add a line
+    saying so.
+  - **Revisions:** summarize each later request that changed the outcome, in order, one short bullet
+    each. Skip approvals and housekeeping such as branch names. Omit if empty.
+  - **Notes:** only what the prompt and diff can't show: findings, deviations, deferred work, and
+    what wasn't built or tested. Omit if empty. Don't list passing checks.
 - **Local sessions:** don't commit or push. Make the edits, summarize the diff, and leave
   committing to TJ.
-- **Remote sessions** (`CLAUDE_CODE_REMOTE=true`): commit to a `claude/*` branch and open a draft
-  PR. Never push to `main`. The cloud VM is Linux, so iOS / Kotlin-Native tasks can't run there;
-  say so in the PR instead of skipping them silently.
+- **Remote sessions** (`CLAUDE_CODE_REMOTE=true`): commit to a `tj-auto/<topic>` branch and open a
+  draft PR, even if the session was assigned a `claude/*` branch. Never push to `main`. The cloud
+  VM is Linux, so iOS / Kotlin-Native tasks can't run there; say so in the PR instead of skipping
+  them silently.
 
 ## Rules
 
