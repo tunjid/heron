@@ -77,7 +77,8 @@ data class Post(
         val links: List<Link> = emptyList(),
         val replyRef: ReplyRef? = null,
         val via: String? = null,
-        // The record this post embeds, at the version it was embedded.
+        // The record this post embeds, at the version it was embedded. Stored outside the
+        // encoded record, in PostEntity.RecordData.
         val embeddedRecordReference: com.tunjid.heron.data.core.models.Record.Reference? = null,
     ) : UrlEncodableModel
 

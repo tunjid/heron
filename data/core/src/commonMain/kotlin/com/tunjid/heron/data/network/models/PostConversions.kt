@@ -59,7 +59,6 @@ import com.tunjid.heron.data.core.types.RepostUri
 import com.tunjid.heron.data.core.types.StarterPackId
 import com.tunjid.heron.data.core.types.StarterPackUri
 import com.tunjid.heron.data.core.types.asEmbeddableRecordUriOrNull
-import com.tunjid.heron.data.core.types.asRecordUriOrNull
 import com.tunjid.heron.data.database.entities.PostEntity
 import com.tunjid.heron.data.database.entities.ProfileEntity
 import com.tunjid.heron.data.database.entities.asExternalModel
@@ -357,13 +356,11 @@ internal fun JsonContent.asPostEntityRecordData(): PostEntity.RecordData? =
 
         PostEntity.RecordData(
             text = bskyPost.text,
-            base64EncodedRecord = bskyPost.toPostRecord(
-                via = via,
-                embeddedRecord = embeddedRecord,
-            ).toUrlEncodedBase64(),
+            base64EncodedRecord = bskyPost.toPostRecord(via = via).toUrlEncodedBase64(),
             createdAt = bskyPost.createdAt,
             embeddedRecordUri = embeddedRecord?.uri?.atUri?.asEmbeddableRecordUriOrNull(),
             via = via,
+            embeddedRecordCid = embeddedRecord?.cid?.cid?.let(::GenericId),
         )
     } catch (_: Exception) {
         null
@@ -371,7 +368,6 @@ internal fun JsonContent.asPostEntityRecordData(): PostEntity.RecordData? =
 
 private fun BskyPost.toPostRecord(
     via: String?,
-    embeddedRecord: StrongRef?,
 ) = Post.Record(
     text = text,
     createdAt = createdAt,
@@ -385,14 +381,6 @@ private fun BskyPost.toPostRecord(
         )
     },
     via = via,
-    embeddedRecordReference = embeddedRecord?.let { strongRef ->
-        strongRef.uri.atUri.asRecordUriOrNull()?.let { recordUri ->
-            Record.Reference(
-                id = strongRef.cid.cid.let(::GenericId),
-                uri = recordUri,
-            )
-        }
-    },
 )
 
 private fun PostView.nonPostEmbeddedRecord(): Record.Embeddable? {

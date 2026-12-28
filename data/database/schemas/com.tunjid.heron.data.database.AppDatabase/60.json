@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "database": {
     "version": 60,
-    "identityHash": "1b7c0f4425b352ebf13811f0e51ec45b",
+    "identityHash": "c6d7fee902deb98935eb0e6ea1488a18",
     "entities": [
       {
         "tableName": "bookmarks",
@@ -746,7 +746,7 @@
       },
       {
         "tableName": "posts",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`cid` TEXT NOT NULL, `uri` TEXT NOT NULL, `authorId` TEXT NOT NULL, `replyCount` INTEGER, `repostCount` INTEGER, `likeCount` INTEGER, `quoteCount` INTEGER, `hasThreadGate` INTEGER, `indexedAt` INTEGER NOT NULL, `editedAt` INTEGER DEFAULT NULL, `text` TEXT, `base64EncodedRecord` TEXT, `embeddedRecordUri` TEXT, `createdAt` INTEGER, `via` TEXT DEFAULT NULL, PRIMARY KEY(`uri`), FOREIGN KEY(`authorId`) REFERENCES `profiles`(`did`) ON UPDATE CASCADE ON DELETE CASCADE )",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`cid` TEXT NOT NULL, `uri` TEXT NOT NULL, `authorId` TEXT NOT NULL, `replyCount` INTEGER, `repostCount` INTEGER, `likeCount` INTEGER, `quoteCount` INTEGER, `hasThreadGate` INTEGER, `indexedAt` INTEGER NOT NULL, `editedAt` INTEGER DEFAULT NULL, `text` TEXT, `base64EncodedRecord` TEXT, `embeddedRecordUri` TEXT, `createdAt` INTEGER, `via` TEXT DEFAULT NULL, `embeddedRecordCid` TEXT DEFAULT NULL, PRIMARY KEY(`uri`), FOREIGN KEY(`authorId`) REFERENCES `profiles`(`did`) ON UPDATE CASCADE ON DELETE CASCADE )",
         "fields": [
           {
             "fieldPath": "cid",
@@ -826,6 +826,12 @@
           {
             "fieldPath": "record.via",
             "columnName": "via",
+            "affinity": "TEXT",
+            "defaultValue": "NULL"
+          },
+          {
+            "fieldPath": "record.embeddedRecordCid",
+            "columnName": "embeddedRecordCid",
             "affinity": "TEXT",
             "defaultValue": "NULL"
           }
@@ -5632,7 +5638,7 @@
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '1b7c0f4425b352ebf13811f0e51ec45b')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'c6d7fee902deb98935eb0e6ea1488a18')"
     ]
   }
 }

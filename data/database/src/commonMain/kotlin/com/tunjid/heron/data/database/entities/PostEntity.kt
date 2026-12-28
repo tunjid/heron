@@ -31,6 +31,7 @@ import com.tunjid.heron.data.core.models.Post
 import com.tunjid.heron.data.core.models.Record
 import com.tunjid.heron.data.core.models.fromBase64EncodedUrl
 import com.tunjid.heron.data.core.types.EmbeddableRecordUri
+import com.tunjid.heron.data.core.types.GenericId
 import com.tunjid.heron.data.core.types.PostId
 import com.tunjid.heron.data.core.types.PostUri
 import com.tunjid.heron.data.core.types.ProfileId
@@ -120,6 +121,9 @@ data class PostEntity(
         val createdAt: Instant,
         @ColumnInfo(defaultValue = "NULL")
         val via: String?,
+        // The CID of the record at embeddedRecordUri, at the version it was embedded.
+        @ColumnInfo(defaultValue = "NULL")
+        val embeddedRecordCid: GenericId?,
     )
 }
 
@@ -305,6 +309,16 @@ fun PostViewerStatisticsEntity.asExternalModel() =
 fun PostEntity.RecordData.asExternalModel(): Post.Record? =
     base64EncodedRecord
         ?.fromBase64EncodedUrl<Post.Record>()
+        ?.copy(
+            embeddedRecordReference = embeddedRecordUri?.let { uri ->
+                embeddedRecordCid?.let { cid ->
+                    Record.Reference(
+                        id = cid,
+                        uri = uri,
+                    )
+                }
+            },
+        )
 
 private fun PostEmbed.sortIndex(): Int =
     when (this) {
