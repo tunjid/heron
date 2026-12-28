@@ -33,6 +33,7 @@ import app.bsky.graph.Starterpack
 import app.bsky.labeler.LabelerView
 import app.bsky.labeler.LabelerViewDetailed
 import app.bsky.richtext.Facet
+import com.atproto.repo.StrongRef
 import com.tunjid.heron.data.core.models.FeedGenerator
 import com.tunjid.heron.data.core.models.FeedList
 import com.tunjid.heron.data.core.models.ImageList
@@ -42,9 +43,9 @@ import com.tunjid.heron.data.core.models.Post
 import com.tunjid.heron.data.core.models.Record
 import com.tunjid.heron.data.core.models.StarterPack
 import com.tunjid.heron.data.core.models.toUrlEncodedBase64
-import com.tunjid.heron.data.core.types.EmbeddableRecordUri
 import com.tunjid.heron.data.core.types.FeedGeneratorId
 import com.tunjid.heron.data.core.types.FeedGeneratorUri
+import com.tunjid.heron.data.core.types.GenericId
 import com.tunjid.heron.data.core.types.ImageUri
 import com.tunjid.heron.data.core.types.LabelerId
 import com.tunjid.heron.data.core.types.LabelerUri
@@ -58,6 +59,7 @@ import com.tunjid.heron.data.core.types.RepostUri
 import com.tunjid.heron.data.core.types.StarterPackId
 import com.tunjid.heron.data.core.types.StarterPackUri
 import com.tunjid.heron.data.core.types.asEmbeddableRecordUriOrNull
+import com.tunjid.heron.data.core.types.asRecordUriOrNull
 import com.tunjid.heron.data.database.entities.PostEntity
 import com.tunjid.heron.data.database.entities.ProfileEntity
 import com.tunjid.heron.data.database.entities.asExternalModel
@@ -216,6 +218,7 @@ private fun post(
     viewerState = viewerStateEntity?.asExternalModel(),
     labels = labels,
     embeddedRecords = embeddedRecords,
+    editedAt = postEntity.editedAt,
 )
 
 internal fun PostView.postEntity() =
@@ -230,6 +233,7 @@ internal fun PostView.postEntity() =
         indexedAt = indexedAt,
         hasThreadGate = threadgate?.uri != null,
         record = record.asPostEntityRecordData(),
+        editedAt = editedAt,
     )
 
 internal fun PostView.profileEntity(): ProfileEntity =
@@ -345,21 +349,20 @@ internal fun JsonContent.asPostEntityRecordData(): PostEntity.RecordData? =
         // lexicon, so read it directly from the underlying JSON.
         val via = stringOrNull("via")
 
-        val embeddedUri: EmbeddableRecordUri? = when (val embed = bskyPost.embed) {
-            is PostEmbedUnion.Record ->
-                embed.value.record.uri.atUri.asEmbeddableRecordUriOrNull()
-
-            is PostEmbedUnion.RecordWithMedia ->
-                embed.value.record.record.uri.atUri.asEmbeddableRecordUriOrNull()
-
+        val embeddedRecord: StrongRef? = when (val embed = bskyPost.embed) {
+            is PostEmbedUnion.Record -> embed.value.record
+            is PostEmbedUnion.RecordWithMedia -> embed.value.record.record
             else -> null
         }
 
         PostEntity.RecordData(
             text = bskyPost.text,
-            base64EncodedRecord = bskyPost.toPostRecord(via = via).toUrlEncodedBase64(),
+            base64EncodedRecord = bskyPost.toPostRecord(
+                via = via,
+                embeddedRecord = embeddedRecord,
+            ).toUrlEncodedBase64(),
             createdAt = bskyPost.createdAt,
-            embeddedRecordUri = embeddedUri,
+            embeddedRecordUri = embeddedRecord?.uri?.atUri?.asEmbeddableRecordUriOrNull(),
             via = via,
         )
     } catch (_: Exception) {
@@ -368,6 +371,7 @@ internal fun JsonContent.asPostEntityRecordData(): PostEntity.RecordData? =
 
 private fun BskyPost.toPostRecord(
     via: String?,
+    embeddedRecord: StrongRef?,
 ) = Post.Record(
     text = text,
     createdAt = createdAt,
@@ -381,6 +385,14 @@ private fun BskyPost.toPostRecord(
         )
     },
     via = via,
+    embeddedRecordReference = embeddedRecord?.let { strongRef ->
+        strongRef.uri.atUri.asRecordUriOrNull()?.let { recordUri ->
+            Record.Reference(
+                id = strongRef.cid.cid.let(::GenericId),
+                uri = recordUri,
+            )
+        }
+    },
 )
 
 private fun PostView.nonPostEmbeddedRecord(): Record.Embeddable? {

@@ -81,6 +81,8 @@ data class PostEntity(
     val indexedAt: Instant,
     @Embedded
     val record: RecordData?,
+    @ColumnInfo(defaultValue = "NULL")
+    val editedAt: Instant?,
 ) {
     data class UriWithEmbeddedRecordUri(
         val uri: PostUri,
@@ -108,6 +110,7 @@ data class PostEntity(
         val indexedAt: Instant,
         @Embedded
         val record: RecordData?,
+        val editedAt: Instant?,
     )
 
     data class RecordData(
@@ -130,6 +133,7 @@ fun PostEntity.partial() = PostEntity.Partial(
     quoteCount = quoteCount,
     indexedAt = indexedAt,
     record = record,
+    editedAt = editedAt,
 )
 
 fun stubPostEntity(
@@ -147,6 +151,7 @@ fun stubPostEntity(
     indexedAt = Clock.System.now(),
     hasThreadGate = null,
     record = null,
+    editedAt = null,
 )
 
 data class PopulatedPostEntity(
@@ -283,6 +288,7 @@ fun PopulatedPostEntity.asExternalModel(
     labels = labelEntities.asActiveExternalModels(),
     embeddedRecords = embeddedRecords,
     threadDetails = threadDetails?.asExternalModel(),
+    editedAt = entity.editedAt,
 )
 
 fun PostViewerStatisticsEntity.asExternalModel() =
