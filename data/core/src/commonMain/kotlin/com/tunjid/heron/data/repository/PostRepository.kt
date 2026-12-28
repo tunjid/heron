@@ -188,10 +188,6 @@ interface PostRepository {
         uri: PostUri,
     ): Flow<Post>
 
-    /**
-     * The versions of the post at [uri], newest first, including the current one. These are
-     * fetched from the network and not stored, so nothing is emitted when offline.
-     */
     fun postVersions(
         uri: PostUri,
     ): Flow<List<Post>>
