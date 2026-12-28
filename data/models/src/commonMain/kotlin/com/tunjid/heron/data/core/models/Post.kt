@@ -129,10 +129,6 @@ data class Post(
             val origin: Origin? = null,
         )
 
-        /**
-         * What a [Request] was composed from: a draft to delete once the post is created, or a
-         * post to edit in place.
-         */
         @Serializable
         sealed interface Origin {
             @Serializable
@@ -141,10 +137,6 @@ data class Post(
             ) : Origin
         }
 
-        /**
-         * Edits [post] in place. Only the text, links, languages and alt text of a post can change,
-         * and only once, within [Window] of it being indexed.
-         */
         @Serializable
         data class Edit(
             val post: Post,

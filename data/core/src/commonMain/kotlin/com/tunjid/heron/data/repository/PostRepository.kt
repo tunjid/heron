@@ -195,13 +195,6 @@ interface PostRepository {
         interaction: Post.Interaction,
     ): Outcome
 
-    /**
-     * Writes the post described by [request], according to its [Post.Create.Metadata.origin]:
-     * - [Post.Create.Edit] edits that post in place.
-     * - [Post.Create.Origin.Draft] creates a post, then best-effort deletes the draft from the
-     *   stash.
-     * - null creates a post.
-     */
     suspend fun putPost(
         request: Post.Create.Request,
     ): Outcome
@@ -1007,10 +1000,6 @@ private suspend fun NetworkService.pipeNetworkBlob(
         .map(UploadBlobResponse::blob)
 }
 
-/**
- * Polls the AppView until its view of [postUri] reflects a write made to the PDS, which it
- * indexes asynchronously. Returns null if it never does.
- */
 private suspend fun NetworkService.awaitPostView(
     postUri: PostUri,
     isUpdated: (PostView) -> Boolean,

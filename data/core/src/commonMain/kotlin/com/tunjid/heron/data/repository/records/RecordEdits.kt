@@ -48,10 +48,6 @@ import sh.christian.ozone.api.Nsid
 import sh.christian.ozone.api.RKey
 import sh.christian.ozone.api.model.Blob
 
-/**
- * Rewrites the record at [uri] with [transform]. The write fails if the record no longer has
- * the [swapRecord] cid, which defaults to that of the record [transform] was applied to.
- */
 internal suspend fun NetworkService.editRecord(
     uri: RecordUri,
     swapRecord: Cid? = null,
@@ -173,10 +169,6 @@ internal fun JsonObject.withEventDetails(
     return JsonObject(updated)
 }
 
-/**
- * Writes the editable parts of a post over its current record. Everything else, its embed
- * included, is kept as it was since the AppView rejects edits that change it.
- */
 internal fun JsonObject.withPostEdits(
     text: String,
     facets: List<Facet>,
