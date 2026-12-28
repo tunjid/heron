@@ -124,7 +124,6 @@ data class Post(
             val langs: List<String> = emptyList(),
             @ProtoNumber(9)
             val event: Event.Put? = null,
-            // Null for a new post that wasn't published from a draft.
             @ProtoNumber(10)
             val origin: Origin? = null,
         )
