@@ -309,7 +309,7 @@ import kotlinx.coroutines.IO
         ),
         // Add notificationGroups and notificationGroupRecords for grouped notifications
         AutoMigration(from = 58, to = 59),
-        // Add post edit timestamps
+        // Add post edit timestamps and embedded record CIDs
         AutoMigration(from = 59, to = 60),
     ],
     exportSchema = true,

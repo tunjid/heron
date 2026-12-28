@@ -121,7 +121,6 @@ data class PostEntity(
         val createdAt: Instant,
         @ColumnInfo(defaultValue = "NULL")
         val via: String?,
-        // The CID of the record at embeddedRecordUri, at the version it was embedded.
         @ColumnInfo(defaultValue = "NULL")
         val embeddedRecordCid: GenericId?,
     )
