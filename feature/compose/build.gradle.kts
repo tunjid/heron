@@ -46,5 +46,10 @@ kotlin {
                 implementation(libs.tunjid.tiler.compose)
             }
         }
+        commonTest {
+            dependencies {
+                implementation(kotlin("test"))
+            }
+        }
     }
 }
