@@ -148,6 +148,46 @@ run. See [README · Building](README.md#building).
   MIT-licensed; use the service's favicon instead.
 - **Prose** in PR descriptions, docs and plans: no em-dashes, use contractions, keep it crisp.
 
+## Comments
+
+This project uses comments sparingly; the code is largely self documenting. Comments are added for
+when a competent reader would otherwise get the code wrong or "fix" it.
+
+**Worth a comment**
+
+- A deliberate choice that looks like a mistake: `// This is deliberately not an IOException.`
+- A server, lexicon, platform or library quirk, and what the code does about it. Link the issue if
+  there is one.
+- A constraint the compiler can't enforce: ordering, threading, persisted field numbers, defaults
+  needed for serialization.
+- A `when` branch or early return whose condition isn't obvious. Use a few words:
+  `// Already latched`.
+- `// TODO:` for a known gap, saying what's missing.
+- Database migrations, which are always labelled. See
+  [data/core/AGENTS.md](data/core/AGENTS.md#migrations).
+
+**Not worth a comment**
+
+- What the next line does, numbered steps, or section dividers.
+- Properties, enum cases, `Action`s, state fields and repository methods, unless they hide a
+  constraint from the list above. Try a better name first.
+- Design rationale, alternatives considered, or how other components work. That goes in the PR.
+- The change itself: "Fix 1", "now uses", "previously", or references to plans, prompts or files
+  that aren't in the repo.
+- Test steps. The test name and assertions carry them.
+
+**Form**
+
+- One line is typical, two is common, and more than three needs a reason.
+- Say why in plain sentences. No em-dashes; use a semicolon if you need that sort of break.
+- KDoc is for shared types and utilities with a non-obvious contract. One or two sentences, no
+  `@param` that restates the name, and none on overrides.
+- When you change code, update or delete the comments it makes stale. Otherwise leave existing
+  comments alone.
+- Recent files are over-commented, so don't match their density.
+
+Before finishing, reread every comment you added and delete those that fail these rules.
+
 ## Git
 
 - **Stage files by path.** Never `git add -A` or `git add .`: the repo root collects large untracked
