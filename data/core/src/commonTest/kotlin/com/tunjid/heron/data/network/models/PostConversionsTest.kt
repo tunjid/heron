@@ -31,6 +31,7 @@ import kotlin.test.assertNull
 import kotlin.time.Instant
 import sh.christian.ozone.api.AtUri
 import sh.christian.ozone.api.Cid
+import sh.christian.ozone.api.Language
 
 class PostConversionsTest {
 
@@ -61,6 +62,19 @@ class PostConversionsTest {
     }
 
     @Test
+    fun recordData_keepsLangs() {
+        val record = bskyPost(
+            embed = null,
+            langs = listOf(Language("en"), Language("fr")),
+        ).asPostEntityRecordData()?.asExternalModel()
+
+        assertEquals(
+            expected = listOf("en", "fr"),
+            actual = record?.langs,
+        )
+    }
+
+    @Test
     fun recordData_withoutAnEmbeddedRecord_hasNoReference() {
         val recordData = bskyPost(embed = null).asPostEntityRecordData()
 
@@ -71,9 +85,11 @@ class PostConversionsTest {
 
 private fun bskyPost(
     embed: PostEmbedUnion?,
+    langs: List<Language>? = null,
 ) = BskyPost(
     text = "Quoting",
     embed = embed,
+    langs = langs,
     createdAt = Instant.parse("2026-12-28T00:00:00Z"),
 ).asJsonContent(BskyPost.serializer())
 

@@ -75,6 +75,7 @@ import com.tunjid.heron.data.database.entities.profile.ProfileViewerStateEntity
 import com.tunjid.heron.data.database.entities.profile.asExternalModel
 import com.tunjid.heron.data.utilities.safeDecodeAs
 import com.tunjid.heron.data.utilities.stringOrNull
+import sh.christian.ozone.api.Language
 import sh.christian.ozone.api.model.JsonContent
 
 internal fun PostEntity.postVideoEntity(
@@ -381,6 +382,7 @@ private fun BskyPost.toPostRecord(
         )
     },
     via = via,
+    langs = langs?.map(Language::tag).orEmpty(),
 )
 
 private fun PostView.nonPostEmbeddedRecord(): Record.Embeddable? {

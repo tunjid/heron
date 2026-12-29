@@ -77,6 +77,7 @@ data class Post(
         val replyRef: ReplyRef? = null,
         val via: String? = null,
         val embeddedRecordReference: com.tunjid.heron.data.core.models.Record.Reference? = null,
+        val langs: List<String> = emptyList(),
     ) : UrlEncodableModel
 
     @Serializable
