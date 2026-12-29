@@ -291,22 +291,13 @@ private fun launchEditedPostMutations(
 ) = recordRepository.embeddableRecord(postUri)
     .filterIsInstance<Post>()
     .launchedCollect { post ->
-        when (val edit = state.postType as? Post.Create.Edit) {
-            null -> {
-                val seeded = State.Immutable(
-                    sharedElementPrefix = state.sharedElementPrefix,
-                ).withEditedPost(post)
-                state.postType = seeded.postType
-                state.postText = seeded.postText
-                state.postLanguages = seeded.postLanguages
-            }
-            else -> {
-                state.postType = edit.copy(post = post)
-                // The post passed in may predate stored languages, so take the fresh ones
-                // unless the user has already picked some.
-                if (!state.languagesManuallySet) state.postLanguages = post.record?.langs.orEmpty()
-            }
+        state.postType = when (val type = state.postType) {
+            is Post.Create.Edit -> type.copy(post = post)
+            else -> Post.Create.Edit(post = post)
         }
+        // The post passed in may predate stored languages, so take the fresh ones unless the
+        // user has already picked some.
+        if (!state.languagesManuallySet) state.postLanguages = post.record?.langs.orEmpty()
     }
 
 context(productionScope: CoroutineScope)

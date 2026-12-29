@@ -92,61 +92,47 @@ interface State {
                     null -> Immutable(
                         sharedElementPrefix = route.sharedElementPrefix,
                     )
-                    else -> Immutable(
-                        sharedElementPrefix = route.sharedElementPrefix,
-                    ).withEditedPost(post)
+                    else -> {
+                        val text = post.record?.text.orEmpty()
+                        Immutable(
+                            sharedElementPrefix = route.sharedElementPrefix,
+                            postType = Post.Create.Edit(post = post),
+                            postText = TextFieldValue(
+                                annotatedString = AnnotatedString(text),
+                                selection = TextRange(text.length),
+                            ),
+                            postLanguages = post.record?.langs.orEmpty(),
+                        )
+                    }
                 }
-                is ComposeRequest.New -> newPostState(
-                    route = route,
-                    model = request.type,
-                )
-            }
-
-        private fun newPostState(
-            route: Route,
-            model: Post.Create?,
-        ): Immutable =
-            when (model) {
-                is Post.Create -> Immutable(
-                    postText = TextFieldValue(
-                        annotatedString = AnnotatedString(
-                            when (model) {
-                                is Post.Create.Mention -> "@${model.profile.handle.id} "
-                                is Post.Create.Reply,
-                                is Post.Create.Quote,
-                                is Post.Create.Edit,
-                                Post.Create.Timeline,
-                                -> ""
-                            },
+                is ComposeRequest.New -> when (val model = request.type) {
+                    is Post.Create -> Immutable(
+                        postText = TextFieldValue(
+                            annotatedString = AnnotatedString(
+                                when (model) {
+                                    is Post.Create.Mention -> "@${model.profile.handle.id} "
+                                    is Post.Create.Reply,
+                                    is Post.Create.Quote,
+                                    is Post.Create.Edit,
+                                    Post.Create.Timeline,
+                                    -> ""
+                                },
+                            ),
+                            selection = TextRange(
+                                if (model is Post.Create.Mention) model.profile.handle.id.length + 2
+                                else 0,
+                            ),
                         ),
-                        selection = TextRange(
-                            if (model is Post.Create.Mention) model.profile.handle.id.length + 2
-                            else 0,
-                        ),
-                    ),
-                    sharedElementPrefix = route.sharedElementPrefix,
-                    postType = model,
-                )
+                        sharedElementPrefix = route.sharedElementPrefix,
+                        postType = model,
+                    )
 
-                else -> Immutable(
-                    sharedElementPrefix = route.sharedElementPrefix,
-                )
+                    null -> Immutable(
+                        sharedElementPrefix = route.sharedElementPrefix,
+                    )
+                }
             }
     }
-}
-
-internal fun State.Immutable.withEditedPost(
-    post: Post,
-): State.Immutable {
-    val text = post.record?.text.orEmpty()
-    return copy(
-        postType = Post.Create.Edit(post = post),
-        postText = TextFieldValue(
-            annotatedString = AnnotatedString(text),
-            selection = TextRange(text.length),
-        ),
-        postLanguages = post.record?.langs.orEmpty(),
-    )
 }
 
 val State.isEditing
