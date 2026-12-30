@@ -155,7 +155,6 @@ class RecordEditsTest {
         )
 
         assertEquals("Edited", edited.string("text"))
-        // Cleared fields are removed rather than written as empty.
         assertFalse("facets" in edited)
         assertEquals(
             listOf("fr", "de", "es"),
@@ -268,7 +267,6 @@ private val AtmoRsvpEvent = BlueskyJson.parseToJsonElement(
     """,
 ).jsonObject
 
-// A quote with images in a reply, as the official app writes it.
 private val BskyPostRecord = BlueskyJson.parseToJsonElement(
     """
     {
