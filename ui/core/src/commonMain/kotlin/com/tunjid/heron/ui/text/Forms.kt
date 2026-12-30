@@ -124,12 +124,12 @@ fun Validator(vararg pairs: Pair<(String) -> Boolean, Memo>) =
 
 @Composable
 inline fun FormField(
-    modifier: Modifier = Modifier,
     field: FormField,
+    crossinline onValueChange: (field: FormField, newValue: String) -> Unit,
+    modifier: Modifier = Modifier,
     crossinline leadingIcon: @Composable () -> Unit = {
         field.LeadingIcon()
     },
-    crossinline onValueChange: (field: FormField, newValue: String) -> Unit,
     crossinline keyboardActions: KeyboardActionScope.(FormField) -> Unit,
 ) {
     var hasBeenFocused by remember { mutableStateOf(false) }

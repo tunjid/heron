@@ -305,9 +305,9 @@ private fun listTabs(
 
 @Composable
 private fun ListMembers(
-    modifier: Modifier = Modifier,
     paneScaffoldState: PaneScaffoldState,
     membersStateHolder: MembersStateHolder,
+    modifier: Modifier = Modifier,
     actions: (Action) -> Unit,
 ) {
     val state = membersStateHolder.produceStateWithLifecycle()

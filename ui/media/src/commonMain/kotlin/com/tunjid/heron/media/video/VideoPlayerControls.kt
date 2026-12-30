@@ -70,9 +70,9 @@ import org.jetbrains.compose.resources.stringResource
 
 @Composable
 private fun PlaybackControls(
-    modifier: Modifier = Modifier,
     controlsState: PlayerControlsUiState,
     videoPlayerState: VideoPlayerState,
+    modifier: Modifier = Modifier,
 ) {
     Row(
         modifier = modifier,
@@ -100,9 +100,9 @@ private fun PlaybackControls(
 
 @Composable
 fun PlaybackStatus(
-    modifier: Modifier = Modifier,
     controlsState: PlayerControlsUiState,
     videoPlayerState: VideoPlayerState,
+    modifier: Modifier = Modifier,
 ) {
     Column(
         modifier = modifier,

@@ -314,13 +314,13 @@ private fun PostInteraction(
     iconSize: Dp,
     isChecked: Boolean,
     contentDescription: String,
-    modifier: Modifier = Modifier,
     orientation: Orientation,
     value: Long,
     enabled: Boolean,
     onClick: () -> Unit,
     checkedTint: Color,
     uncheckedTint: Color,
+    modifier: Modifier = Modifier,
 ) {
     val latchedCheckedState = rememberLatchedState(isChecked)
     val status = when {

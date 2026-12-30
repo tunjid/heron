@@ -24,9 +24,9 @@ import androidx.compose.ui.unit.Dp
 
 @Composable
 fun OverlappingAvatarRow(
-    modifier: Modifier = Modifier,
     overlap: Dp,
     maxItems: Int,
+    modifier: Modifier = Modifier,
     content: @Composable () -> Unit,
 ) {
     Layout(

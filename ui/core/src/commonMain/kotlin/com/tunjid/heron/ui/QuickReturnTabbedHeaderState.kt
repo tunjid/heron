@@ -22,8 +22,8 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 
 @Composable
 fun QuickReturnTabbedLayout(
-    modifier: Modifier = Modifier,
     header: @Composable QuickReturnTabbedHeaderState.() -> Unit,
+    modifier: Modifier = Modifier,
     body: @Composable QuickReturnTabbedHeaderState.() -> Unit,
 ) {
     val topClearanceState = rememberUpdatedState(UiTokens.statusAndToolbarHeight)

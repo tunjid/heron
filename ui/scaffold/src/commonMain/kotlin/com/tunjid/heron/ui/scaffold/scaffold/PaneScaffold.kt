@@ -628,9 +628,9 @@ private fun PaneScaffoldState.SnackbarConsumptionEffect() {
 
 @Composable
 private fun PaneNavigationRailScaffold(
-    modifier: Modifier = Modifier,
     railEdge: NavRailEdge,
     navigationRail: @Composable () -> Unit,
+    modifier: Modifier = Modifier,
     content: @Composable () -> Unit,
 ) {
     Box(

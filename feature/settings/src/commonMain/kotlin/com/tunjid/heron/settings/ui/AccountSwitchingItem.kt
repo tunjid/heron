@@ -75,7 +75,6 @@ import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun AccountSwitchingItem(
-    modifier: Modifier = Modifier,
     paneScaffoldState: PaneScaffoldState,
     switchPhase: AccountSwitchPhase,
     activeProfileId: ProfileId?,
@@ -83,6 +82,7 @@ fun AccountSwitchingItem(
     onAddAccountClick: () -> Unit,
     onAccountSelected: (SessionSummary) -> Unit,
     switchingSession: SessionSummary?,
+    modifier: Modifier = Modifier,
 ) {
     when {
         sessionSummaries.size <= 1 -> {
@@ -389,11 +389,11 @@ private fun PaneTransitionScope.SessionSummaries(
 
 @Composable
 private fun AccountSwitchingTransitionLayer(
-    modifier: Modifier = Modifier,
     paneScaffoldState: PaneScaffoldState,
     animatedVisibilityScope: AnimatedVisibilityScope,
     phase: AccountSwitchPhase,
     session: SessionSummary,
+    modifier: Modifier = Modifier,
 ) = with(paneScaffoldState) {
     val transition = updateTransition(phase, label = "accountSwitch")
 

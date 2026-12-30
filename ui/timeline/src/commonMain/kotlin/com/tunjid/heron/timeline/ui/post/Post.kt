@@ -104,7 +104,6 @@ import org.jetbrains.compose.resources.stringResource
 internal fun Post(
     paneTransitionScope: PaneTransitionScope,
     presentationLookaheadScope: LookaheadScope,
-    modifier: Modifier = Modifier,
     now: Instant,
     post: Post,
     hasMutedWords: Boolean,
@@ -118,6 +117,7 @@ internal fun Post(
     presentation: Timeline.Presentation,
     appliedLabels: AppliedLabels,
     postActions: PostActions,
+    modifier: Modifier = Modifier,
     feedContext: String? = null,
     reqId: FeedReqId? = null,
     timeline: @Composable (BoxScope.() -> Unit) = {},

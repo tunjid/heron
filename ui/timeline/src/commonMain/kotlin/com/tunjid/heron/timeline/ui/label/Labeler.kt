@@ -35,10 +35,10 @@ import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun Labeler(
-    modifier: Modifier = Modifier,
     paneTransitionScope: PaneTransitionScope,
     sharedElementPrefix: String,
     labeler: Labeler,
+    modifier: Modifier = Modifier,
 ) = with(paneTransitionScope) {
     RecordLayout(
         modifier = modifier,

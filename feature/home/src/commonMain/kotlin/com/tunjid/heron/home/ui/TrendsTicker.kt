@@ -120,10 +120,10 @@ fun TrendsTicker(
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun VerticalTicker(
-    modifier: Modifier = Modifier,
     sharedTransitionScope: SharedTransitionScope,
     animatedVisibilityScope: AnimatedVisibilityScope,
     trend: Trend,
+    modifier: Modifier = Modifier,
 ) = with(sharedTransitionScope) {
     Row(
         modifier = modifier

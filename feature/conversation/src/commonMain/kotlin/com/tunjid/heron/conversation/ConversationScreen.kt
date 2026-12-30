@@ -390,9 +390,9 @@ internal fun MessageRow(
 
 @Composable
 private fun MessageAvatar(
-    modifier: Modifier = Modifier,
     item: MessageItem,
     paneScaffoldState: PaneScaffoldState,
+    modifier: Modifier = Modifier,
 ) {
     Box(
         modifier = modifier,

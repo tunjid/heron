@@ -41,9 +41,9 @@ import heron.ui.core.generated.resources.unknown_label
 
 @Composable
 fun LabelerSettings(
-    modifier: Modifier = Modifier,
     stateHolder: LabelerSettingsStateHolder,
     prefersCompactBottomNav: Boolean,
+    modifier: Modifier = Modifier,
 ) {
     val state = stateHolder.produceStateWithLifecycle()
     LazyColumn(

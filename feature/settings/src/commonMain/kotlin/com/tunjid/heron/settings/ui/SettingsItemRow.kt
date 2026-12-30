@@ -71,8 +71,8 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 fun SettingsItem(
     title: String,
-    icon: ImageVector? = null,
     modifier: Modifier = Modifier,
+    icon: ImageVector? = null,
     titleColor: Color = MaterialTheme.colorScheme.onSurface,
 ) = SettingsItemRow(
     title = title,

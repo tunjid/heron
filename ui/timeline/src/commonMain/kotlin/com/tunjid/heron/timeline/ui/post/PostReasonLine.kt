@@ -93,10 +93,10 @@ private fun PostPinnedReasonLine(
 
 @Composable
 private fun PostReasonLine(
-    modifier: Modifier = Modifier,
     imageVector: ImageVector,
     iconContentDescription: String,
     text: String,
+    modifier: Modifier = Modifier,
 ) {
     Row(
         modifier = modifier,

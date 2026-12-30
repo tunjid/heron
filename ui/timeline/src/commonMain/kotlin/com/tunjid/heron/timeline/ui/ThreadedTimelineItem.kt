@@ -99,7 +99,6 @@ import org.jetbrains.compose.resources.stringResource
  */
 @Composable
 internal fun ThreadedPost(
-    modifier: Modifier = Modifier,
     paneTransitionScope: PaneTransitionScope,
     presentationLookaheadScope: LookaheadScope,
     item: TimelineItem.Threaded,
@@ -108,6 +107,7 @@ internal fun ThreadedPost(
     showEngagementMetrics: Boolean,
     presentation: Timeline.Presentation,
     postActions: PostActions,
+    modifier: Modifier = Modifier,
 ) {
     val connectorColor = MaterialTheme.colorScheme.surfaceContainerHighest
     val density = LocalDensity.current

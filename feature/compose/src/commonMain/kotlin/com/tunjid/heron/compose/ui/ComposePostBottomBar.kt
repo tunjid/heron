@@ -168,8 +168,8 @@ internal fun ComposePostBottomBar(
 
 @Composable
 fun PostTextLimit(
-    modifier: Modifier = Modifier,
     postText: TextFieldValue,
+    modifier: Modifier = Modifier,
 ) {
     val postByteCount = postText.text.codePointCount()
     Row(

@@ -148,8 +148,8 @@ internal fun EventHeader(
 
 @Composable
 fun EventTitle(
-    modifier: Modifier = Modifier,
     event: Event,
+    modifier: Modifier = Modifier,
 ) {
     Column(
         modifier = modifier
@@ -180,11 +180,11 @@ fun EventTitle(
 
 @Composable
 internal fun RsvpProfiles(
-    modifier: Modifier = Modifier,
     paneScaffoldState: PaneScaffoldState,
     holder: RsvpsStateHolder,
     // The event's own count for this status, to tell an empty list from one still loading.
     responseCount: Long?,
+    modifier: Modifier = Modifier,
     actions: (Action) -> Unit,
 ) {
     val state = holder.produceStateWithLifecycle()
@@ -312,10 +312,10 @@ private fun RsvpProfile(
 
 @Composable
 internal fun EventComments(
-    modifier: Modifier = Modifier,
     paneScaffoldState: PaneScaffoldState,
     holder: CommentsStateHolder,
     showEngagementMetrics: Boolean,
+    modifier: Modifier = Modifier,
     actions: (Action) -> Unit,
 ) {
     val state = holder.produceStateWithLifecycle()

@@ -72,10 +72,10 @@ import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun PublicationTitle(
-    modifier: Modifier = Modifier,
     paneTransitionScope: PaneTransitionScope,
     sharedElementPrefix: String?,
     publication: StandardPublication?,
+    modifier: Modifier = Modifier,
 ) = with(paneTransitionScope) {
     if (publication != null) Row(
         modifier = modifier

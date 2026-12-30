@@ -319,9 +319,9 @@ internal fun SuggestedContent(
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun TrendTitle(
-    modifier: Modifier = Modifier,
     icon: ImageVector,
     title: String,
+    modifier: Modifier = Modifier,
 ) {
     Column(
         modifier = modifier.padding(

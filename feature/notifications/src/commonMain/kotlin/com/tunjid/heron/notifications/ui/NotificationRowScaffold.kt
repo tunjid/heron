@@ -84,17 +84,17 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 fun NotificationAggregateScaffold(
     paneTransitionScope: PaneTransitionScope,
-    modifier: Modifier = Modifier,
     item: NotificationItem,
     profiles: List<ProfileWithViewerState>,
     signedInProfileId: ProfileId?,
     onProfileClicked: (NotificationItem, Profile) -> Unit,
     onViewerStateClicked: (ProfileWithViewerState) -> Unit,
+    icon: @Composable () -> Unit,
+    modifier: Modifier = Modifier,
     onPostMediaClicked: (NotificationItem.OfPost, Embed.Media, Int, Post?) -> Unit = { _, _, _, _ -> },
     onLinkTargetClicked: (NotificationItem, LinkTarget) -> Unit = { _, _ -> },
     onEmbeddedRecordClicked: (NotificationItem.OfPost, Record, Post?) -> Unit = { _, _, _ -> },
     onQuotedProfileClicked: (NotificationItem.OfPost, Post, Profile) -> Unit = { _, _, _ -> },
-    icon: @Composable () -> Unit,
     content: @Composable () -> Unit,
 ) {
     Row(

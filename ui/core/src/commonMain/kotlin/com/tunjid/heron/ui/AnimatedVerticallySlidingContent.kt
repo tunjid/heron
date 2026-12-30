@@ -11,8 +11,8 @@ import androidx.compose.ui.unit.IntOffset
 
 @Composable
 fun <T> AnimatedVerticallySlidingContent(
-    modifier: Modifier = Modifier,
     targetState: T,
+    modifier: Modifier = Modifier,
     content: @Composable (T) -> Unit,
 ) {
     AnimatedContent(

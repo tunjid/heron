@@ -45,8 +45,8 @@ import com.tunjid.tiler.compose.PivotedTilingEffect
 @Composable
 internal fun ProfilesScreen(
     paneScaffoldState: PaneScaffoldState,
-    modifier: Modifier = Modifier,
     state: State,
+    modifier: Modifier = Modifier,
     actions: (Action) -> Unit,
 ) {
     val listState = rememberLazyListState()

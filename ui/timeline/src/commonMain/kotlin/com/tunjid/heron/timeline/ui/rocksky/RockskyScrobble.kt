@@ -31,10 +31,10 @@ import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun RockskyScrobble(
-    modifier: Modifier = Modifier,
     paneTransitionScope: PaneTransitionScope,
     sharedElementPrefix: String,
     scrobble: RockskyScrobble,
+    modifier: Modifier = Modifier,
 ) = with(paneTransitionScope) {
     RecordLayout(
         modifier = modifier,

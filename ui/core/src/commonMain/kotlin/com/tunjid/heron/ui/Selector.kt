@@ -111,9 +111,9 @@ fun <T> rememberSelectorState(
 
 @Composable
 fun <T> Selector(
-    modifier: Modifier = Modifier,
     state: SelectorState<T>,
     onItemSelected: (T) -> Unit,
+    modifier: Modifier = Modifier,
     indicatorSide: SelectorState.IndicatorSide = SelectorState.IndicatorSide.Start,
     itemContent: @Composable (T) -> Unit,
 ) {

@@ -27,10 +27,10 @@ import androidx.compose.ui.unit.dp
 
 @Composable
 fun AttributionLayout(
-    modifier: Modifier = Modifier,
-    avatarSpacing: Dp = 4.dp,
     avatar: @Composable (() -> Unit)?,
     label: @Composable () -> Unit,
+    modifier: Modifier = Modifier,
+    avatarSpacing: Dp = 4.dp,
     action: @Composable (() -> Unit)? = null,
 ) {
     Row(

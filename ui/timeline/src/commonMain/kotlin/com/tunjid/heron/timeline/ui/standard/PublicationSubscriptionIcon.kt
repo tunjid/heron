@@ -43,9 +43,9 @@ import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun PublicationSubscriptionIcon(
-    modifier: Modifier = Modifier,
     subscribed: Boolean,
     iconSize: Dp,
+    modifier: Modifier = Modifier,
 ) {
     val swing = remember { Animatable(0f) }
     val initial = remember { mutableStateOf(true) }

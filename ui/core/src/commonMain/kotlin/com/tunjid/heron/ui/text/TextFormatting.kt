@@ -78,11 +78,11 @@ fun rememberFormattedTextPost(
 
 @Composable
 fun MultilineStyledText(
-    modifier: Modifier = Modifier,
     text: String,
     links: List<Link>,
-    linkStyles: TextLinkStyles? = null,
     onLinkTargetClicked: (LinkTarget) -> Unit,
+    modifier: Modifier = Modifier,
+    linkStyles: TextLinkStyles? = null,
     maxLines: Int = Int.MAX_VALUE,
 ) {
     MultilineStyledText(
@@ -99,8 +99,8 @@ fun MultilineStyledText(
 
 @Composable
 fun MultilineStyledText(
-    modifier: Modifier = Modifier,
     text: CharSequence,
+    modifier: Modifier = Modifier,
     maxLines: Int = Int.MAX_VALUE,
     inlineContent: Map<String, InlineTextContent> = emptyMap(),
 ) {

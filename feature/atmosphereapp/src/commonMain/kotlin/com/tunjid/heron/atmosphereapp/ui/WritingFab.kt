@@ -94,9 +94,9 @@ private data object WritingsFabSharedElementKey
 
 @Composable
 fun PaneScaffoldState.WritingFab(
-    modifier: Modifier = Modifier,
     fabExpanded: Boolean,
     profileHandle: ProfileHandle?,
+    modifier: Modifier = Modifier,
 ) {
     var isExpanded by remember { mutableStateOf(false) }
 

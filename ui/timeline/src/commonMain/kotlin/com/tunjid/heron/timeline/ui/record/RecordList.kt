@@ -92,10 +92,10 @@ import org.jetbrains.compose.resources.StringResource
 inline fun <reified T : Record, State : TilingState<out CursorQuery, T>> RecordList(
     collectionStateHolder: ActionSuspendingStateMutator<TilingState.Action, State>,
     prefersCompactBottomNav: Boolean,
+    crossinline itemKey: (T) -> Any,
     emptyTitleRes: StringResource = T::class.emptyTitleRes,
     emptyDescriptionRes: StringResource = T::class.emptyDescriptionRes,
     emptyIcon: ImageVector = T::class.emptyIcon,
-    crossinline itemKey: (T) -> Any,
     crossinline itemContent: @Composable LazyItemScope.(T) -> Unit,
 ) {
     val listState = rememberLazyListState()

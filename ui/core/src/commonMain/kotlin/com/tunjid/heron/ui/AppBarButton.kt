@@ -54,11 +54,11 @@ import kotlinx.coroutines.flow.collectLatest
 
 @Composable
 fun AppBarIconButton(
+    onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     colors: CardColors = CardDefaults.elevatedCardColors(),
     interactionSource: MutableInteractionSource? = null,
-    onClick: () -> Unit,
     content: @Composable () -> Unit,
 ) {
     ElevatedCard(
@@ -135,9 +135,9 @@ fun AppBarIconButton(
 
 @Composable
 fun AppBarTextButton(
+    onClick: () -> Unit,
     modifier: Modifier = Modifier,
     colors: CardColors = CardDefaults.elevatedCardColors(),
-    onClick: () -> Unit,
     content: @Composable RowScope.() -> Unit,
 ) {
     ElevatedCard(

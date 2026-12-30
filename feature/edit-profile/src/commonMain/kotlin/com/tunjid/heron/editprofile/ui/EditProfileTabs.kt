@@ -44,9 +44,9 @@ fun rememberEditProfileTabs(
 
 @Composable
 fun EditProfileTabs(
-    modifier: Modifier = Modifier,
     pagerState: PagerState,
     tabs: List<Tab>,
+    modifier: Modifier = Modifier,
 ) {
     val scope = rememberCoroutineScope()
     Row(

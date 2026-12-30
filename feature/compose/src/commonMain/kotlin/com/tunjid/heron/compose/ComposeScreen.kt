@@ -118,8 +118,8 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 internal fun ComposeScreen(
     paneScaffoldState: PaneScaffoldState,
-    modifier: Modifier = Modifier,
     state: State,
+    modifier: Modifier = Modifier,
     actions: (Action) -> Unit,
 ) {
     val scrollState = rememberScrollState()
@@ -368,10 +368,10 @@ private fun Post(
 
 @Composable
 private fun ReplyingTo(
-    modifier: Modifier = Modifier,
     paneTransitionScope: PaneTransitionScope,
     type: Post.Create?,
     sharedElementPrefix: String?,
+    modifier: Modifier = Modifier,
 ) {
     when (type) {
         is Post.Create.Mention -> Unit
@@ -418,8 +418,8 @@ private fun ReplyingTo(
 
 @Composable
 private inline fun AuthorAndPost(
-    modifier: Modifier = Modifier,
     avatar: @Composable () -> Unit,
+    modifier: Modifier = Modifier,
     postContent: @Composable () -> Unit,
 ) {
     Row(
@@ -489,8 +489,8 @@ private fun PostComposition(
 
 @Composable
 private fun EditTimeLeft(
-    modifier: Modifier = Modifier,
     closesAt: Instant,
+    modifier: Modifier = Modifier,
 ) {
     val timeLeft by produceState(
         initialValue = closesAt - Clock.System.now(),
@@ -519,9 +519,9 @@ private fun EditTimeLeft(
 
 @Composable
 private fun EditedPostEmbed(
-    modifier: Modifier = Modifier,
     post: Post,
     paneTransitionScope: PaneTransitionScope,
+    modifier: Modifier = Modifier,
 ) {
     if (post.embed == null && post.nativeEmbeddedRecord == null) return
     PostEmbed(

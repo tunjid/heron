@@ -45,9 +45,9 @@ import com.tunjid.heron.ui.icons.regular.ArrowOutward
 
 @Composable
 fun ProfileLinks(
-    modifier: Modifier = Modifier,
     links: List<ProfileLink>,
     appliedLabels: AppliedLabels,
+    modifier: Modifier = Modifier,
 ) {
     val visibleLinks = remember(
         links,

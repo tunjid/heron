@@ -43,8 +43,8 @@ import com.tunjid.heron.ui.shapes.Circle
 
 @Composable
 internal fun LoadingPost(
-    modifier: Modifier = Modifier,
     presentation: Timeline.Presentation,
+    modifier: Modifier = Modifier,
 ) {
     val shimmerState = rememberShimmerState()
     Column(

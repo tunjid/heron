@@ -46,8 +46,8 @@ internal class PaneNestedNavigationState internal constructor(
 
 @Composable
 fun <T : PaneScaffoldState.NestedNavigationKey> PaneScaffoldState.NestedNavigation(
-    modifier: Modifier = Modifier,
     key: T,
+    modifier: Modifier = Modifier,
     transitionSpec: AnimatedContentTransitionScope<T>.() -> ContentTransform = {
         DefaultNestedNavigationTransitionSpec
     },

@@ -66,9 +66,9 @@ import org.jetbrains.compose.resources.stringResource
 
 @Composable
 internal fun InFlightTaskCard(
-    modifier: Modifier = Modifier,
     item: TaskItem.InFlight,
     paneTransitionScope: PaneTransitionScope,
+    modifier: Modifier = Modifier,
 ) {
     TaskCard(
         modifier = modifier,
@@ -123,9 +123,9 @@ internal fun FailedTaskCard(
 
 @Composable
 private fun TaskCard(
-    modifier: Modifier = Modifier,
     item: TaskItem,
     paneTransitionScope: PaneTransitionScope,
+    modifier: Modifier = Modifier,
     footer: (@Composable () -> Unit)? = null,
 ) {
     ElevatedCard(

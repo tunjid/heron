@@ -61,7 +61,6 @@ import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun AtmosphereAppHeader(
-    modifier: Modifier = Modifier,
     paneScaffoldState: PaneScaffoldState,
     headerState: PinnedCollapsingHeaderState,
     pagerState: PagerState,
@@ -69,6 +68,7 @@ fun AtmosphereAppHeader(
     profile: Profile?,
     app: AtmosphereApp?,
     stateHolders: List<AppScreenStateHolders>,
+    modifier: Modifier = Modifier,
 ) {
     Column(
         modifier = modifier,
@@ -152,12 +152,12 @@ fun AtmosphereAppHeader(
 
 @Composable
 fun OverlappingAvatars(
-    modifier: Modifier = Modifier,
     paneScaffoldState: PaneScaffoldState,
     headerState: PinnedCollapsingHeaderState,
     avatarSharedElementKey: String,
     app: AtmosphereApp?,
     profile: Profile?,
+    modifier: Modifier = Modifier,
 ) = with(paneScaffoldState) {
     val appDisplayName = app.displayName()
 
@@ -222,9 +222,9 @@ fun OverlappingAvatars(
 
 @Composable
 private fun AtmosphereAppTabs(
-    modifier: Modifier = Modifier,
     tabs: List<Tab>,
     pagerState: PagerState,
+    modifier: Modifier = Modifier,
 ) {
     val scope = rememberCoroutineScope()
     Tabs(

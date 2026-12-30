@@ -50,8 +50,8 @@ fun rememberSimpleDialogState() =
 @Composable
 fun SimpleDialog(
     state: SimpleDialogState,
-    modifier: Modifier = Modifier,
     confirmButton: @Composable () -> Unit,
+    modifier: Modifier = Modifier,
     dismissButton: @Composable (() -> Unit)? = null,
     icon: @Composable (() -> Unit)? = null,
     title: @Composable (() -> Unit)? = null,
@@ -94,8 +94,8 @@ fun SimpleDialog(
 
 @Composable
 fun SimpleDialogTitle(
-    modifier: Modifier = Modifier,
     text: String,
+    modifier: Modifier = Modifier,
 ) {
     Text(
         modifier = modifier,
@@ -107,8 +107,8 @@ fun SimpleDialogTitle(
 
 @Composable
 fun SimpleDialogText(
-    modifier: Modifier = Modifier,
     text: String,
+    modifier: Modifier = Modifier,
 ) {
     Text(
         modifier = modifier,

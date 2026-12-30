@@ -101,10 +101,10 @@ object UiTokens {
 
     @Composable
     fun bottomNavAndInsetPaddingValues(
+        isCompact: Boolean,
         top: Dp = 0.dp,
         horizontal: Dp = 0.dp,
         extraBottom: Dp = 0.dp,
-        isCompact: Boolean,
     ): PaddingValues {
         val padding = navigationBarHeight + bottomNavHeight(isCompact)
         return remember(top, horizontal, extraBottom, padding) {

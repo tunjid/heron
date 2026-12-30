@@ -36,8 +36,8 @@ import com.tunjid.heron.ui.text.SmallOutlinedText
 
 @Composable
 fun ProfileName(
-    modifier: Modifier = Modifier,
     profile: Profile,
+    modifier: Modifier = Modifier,
     ellipsize: Boolean = true,
     onVerificationBadgeClicked: (() -> Unit)? = null,
 ) {
@@ -74,8 +74,8 @@ fun ProfileName(
 
 @Composable
 fun ProfileHandle(
-    modifier: Modifier = Modifier,
     profile: Profile,
+    modifier: Modifier = Modifier,
 ) {
     SmallOutlinedText(
         modifier = modifier,

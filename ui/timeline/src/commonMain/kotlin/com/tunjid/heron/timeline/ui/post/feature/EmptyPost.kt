@@ -56,8 +56,8 @@ import org.jetbrains.compose.resources.StringResource
 
 @Composable
 internal fun EmptyPost(
-    modifier: Modifier = Modifier,
     item: TimelineItem.Empty,
+    modifier: Modifier = Modifier,
 ) {
     EmptyContent(
         modifier = modifier,
