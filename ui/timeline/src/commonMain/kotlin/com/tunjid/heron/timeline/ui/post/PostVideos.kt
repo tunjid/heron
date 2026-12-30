@@ -81,7 +81,6 @@ import org.jetbrains.compose.resources.stringResource
 @OptIn(ExperimentalSharedTransitionApi::class)
 @Composable
 internal fun PostVideo(
-    modifier: Modifier = Modifier,
     video: Video,
     postUri: PostUri,
     sharedElementPrefix: String,
@@ -90,6 +89,7 @@ internal fun PostVideo(
     presentation: Timeline.Presentation,
     paneTransitionScope: PaneTransitionScope,
     onClicked: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     val videoPlayerController = LocalVideoPlayerController.current
 

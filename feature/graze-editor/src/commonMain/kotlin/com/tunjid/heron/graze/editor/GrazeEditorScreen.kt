@@ -405,7 +405,6 @@ fun FilterRow(
 
 @Composable
 private fun RootFilterDescription(
-    modifier: Modifier,
     animatedVisibilityScope: AnimatedVisibilityScope,
     paneScaffoldState: PaneScaffoldState,
     id: Filter.Id,
@@ -414,6 +413,7 @@ private fun RootFilterDescription(
     level: Int,
     onFlipClicked: () -> Unit,
     onRemove: (() -> Unit)?,
+    modifier: Modifier,
 ) = with(paneScaffoldState) {
     Column(
         modifier = modifier,

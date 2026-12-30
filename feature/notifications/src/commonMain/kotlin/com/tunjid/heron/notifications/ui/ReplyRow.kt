@@ -30,7 +30,6 @@ import kotlin.time.Instant
 
 @Composable
 fun ReplyRow(
-    modifier: Modifier = Modifier,
     paneTransitionScope: PaneTransitionScope,
     now: Instant,
     showEngagementMetrics: Boolean,
@@ -42,6 +41,7 @@ fun ReplyRow(
     onEmbeddedRecordClicked: (NotificationItem.OfPost, Record, Post?) -> Unit,
     onQuotedProfileClicked: (NotificationItem.OfPost, Post, Profile) -> Unit,
     onPostInteraction: (NotificationItem.OfPost, PostAction.Options) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     NotificationPostScaffold(
         modifier = modifier,

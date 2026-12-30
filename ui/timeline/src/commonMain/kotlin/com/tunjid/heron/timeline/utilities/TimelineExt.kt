@@ -94,12 +94,12 @@ fun Timeline.displayName() = when (this) {
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun TimelineTitle(
-    modifier: Modifier = Modifier,
     paneTransitionScope: PaneTransitionScope,
     timeline: Timeline?,
     sharedElementPrefix: String?,
     hasUpdates: Boolean,
     onPresentationSelected: (Timeline, Timeline.Presentation) -> Unit,
+    modifier: Modifier = Modifier,
 ) = with(paneTransitionScope) {
     if (timeline != null) Row(
         modifier = modifier

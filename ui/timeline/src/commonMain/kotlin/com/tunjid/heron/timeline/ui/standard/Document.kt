@@ -72,13 +72,13 @@ import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun Document(
-    modifier: Modifier = Modifier,
     paneTransitionScope: PaneTransitionScope,
     sharedElementPrefix: String,
     document: StandardDocument,
     onPublicationClicked: ((StandardPublication) -> Unit)?,
     onSubscriptionToggled: ((StandardPublication, StandardSubscription?) -> Unit)?,
     onRecommendationToggled: ((StandardDocument) -> Unit)?,
+    modifier: Modifier = Modifier,
 ) = with(paneTransitionScope) {
     Column(
         modifier = modifier,

@@ -55,7 +55,6 @@ import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun LikeRow(
-    modifier: Modifier = Modifier,
     paneTransitionScope: PaneTransitionScope,
     now: Instant,
     item: NotificationItem.OfPost,
@@ -68,6 +67,7 @@ fun LikeRow(
     onEmbeddedRecordClicked: (NotificationItem.OfPost, Record, Post?) -> Unit,
     onQuotedProfileClicked: (NotificationItem.OfPost, Post, Profile) -> Unit,
     onLinkTargetClicked: (NotificationItem, LinkTarget) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     NotificationAggregateScaffold(
         paneTransitionScope = paneTransitionScope,

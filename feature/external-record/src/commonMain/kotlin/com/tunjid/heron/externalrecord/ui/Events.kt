@@ -260,10 +260,10 @@ internal fun RsvpProfiles(
 
 @Composable
 private fun RsvpProfile(
-    modifier: Modifier = Modifier,
     paneScaffoldState: PaneScaffoldState,
     rsvp: Rsvp,
     onProfileClicked: (Profile) -> Unit,
+    modifier: Modifier = Modifier,
 ) = with(paneScaffoldState) {
     val profile = rsvp.author
     AttributionLayout(

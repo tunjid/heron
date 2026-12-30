@@ -45,7 +45,6 @@ import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun ContentAndMediaItem(
-    modifier: Modifier = Modifier,
     signedInProfilePreferences: Preferences,
     setRefreshHomeTimelineOnLaunch: (Boolean) -> Unit,
     setResetNavigationOnLaunch: (Boolean) -> Unit,
@@ -55,6 +54,7 @@ fun ContentAndMediaItem(
     setShowTrendingTopics: (Boolean) -> Unit,
     setAllowAllTimelinePresentations: (Boolean) -> Unit,
     onSectionSelected: (Section) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     ExpandableSettingsItemRow(
         modifier = modifier

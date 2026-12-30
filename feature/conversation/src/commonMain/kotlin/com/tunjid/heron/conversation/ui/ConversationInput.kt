@@ -73,12 +73,12 @@ import org.jetbrains.compose.resources.stringResource
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun PaneScaffoldState.UserInput(
-    modifier: Modifier = Modifier,
     inputText: TextFieldValue,
     pendingRecord: Record.Embeddable.Native?,
     sendMessage: (AnnotatedString) -> Unit,
     removePendingRecordClicked: () -> Unit,
     onTextChanged: (TextFieldValue) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     // Used to decide if the keyboard should be shown
     var textFieldFocusState by remember { mutableStateOf(false) }
@@ -232,10 +232,10 @@ private fun BoxScope.UserInputTextField(
 
 @Composable
 fun PaneScaffoldState.SendButton(
-    modifier: Modifier = Modifier,
     textFieldValue: TextFieldValue,
     hasPendingRecord: Boolean,
     onMessageSent: (AnnotatedString) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     PaneFab(
         modifier = modifier,

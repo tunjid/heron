@@ -654,7 +654,6 @@ private fun <Query : CursorQuery> QuickReturnTabbedHeaderState.NotificationItems
 
 @Composable
 private fun NotificationItemRow(
-    modifier: Modifier,
     paneTransitionScope: PaneTransitionScope,
     now: Instant,
     showEngagementMetrics: Boolean,
@@ -670,6 +669,7 @@ private fun NotificationItemRow(
     onEmbeddedRecordClicked: (NotificationItem.OfPost, Record, Post?) -> Unit,
     onQuotedProfileClicked: (NotificationItem.OfPost, Post, Profile) -> Unit,
     onPostInteraction: (NotificationItem.OfPost, PostAction.Options) -> Unit,
+    modifier: Modifier,
 ) {
     when (item) {
         is NotificationItem.Aggregated.OfPost -> when (val notification = item.notification) {

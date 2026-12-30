@@ -69,9 +69,9 @@ import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun NoAccountButton(
-    modifier: Modifier = Modifier,
     isSignUpAvailable: Boolean,
     onSignUp: (Server) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     var showNoAccountDialog by remember { mutableStateOf(false) }
 

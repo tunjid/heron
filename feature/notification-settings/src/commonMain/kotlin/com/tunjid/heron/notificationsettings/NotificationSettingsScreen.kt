@@ -103,9 +103,9 @@ internal fun NotificationSettingsScreen(
 
 @Composable
 fun NotificationSettingRow(
-    modifier: Modifier = Modifier,
     item: NotificationSettingItem,
     onUpdate: (NotificationPreferences.Update) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     when (item) {
         is NotificationSettingItem.Filterable -> FilterableNotificationSetting(
@@ -123,9 +123,9 @@ fun NotificationSettingRow(
 
 @Composable
 private fun FilterableNotificationSetting(
-    modifier: Modifier = Modifier,
     item: NotificationSettingItem.Filterable,
     onUpdate: (NotificationPreferences.Update) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     ExpandableSettingsItemRow(
         modifier = modifier,
@@ -211,9 +211,9 @@ private fun FilterableNotificationSetting(
 
 @Composable
 private fun CombinedNotificationSetting(
-    modifier: Modifier = Modifier,
     combinedItem: NotificationSettingItem.Combined,
     onUpdate: (NotificationPreferences.Update) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     val title = stringResource(combinedItem.title)
     val icon = combinedItem.icon

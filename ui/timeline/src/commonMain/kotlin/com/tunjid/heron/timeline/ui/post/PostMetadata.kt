@@ -71,7 +71,6 @@ import org.jetbrains.compose.resources.stringResource
 
 @Composable
 internal fun PostMetadata(
-    modifier: Modifier = Modifier,
     time: Instant,
     editedAt: Instant?,
     interactionStatus: PostInteractionStatus,
@@ -81,6 +80,7 @@ internal fun PostMetadata(
     quotes: Long,
     likes: Long,
     onMetadataClicked: (PostMetadata) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     val textColor = MaterialTheme.colorScheme.outline
     val textStyle = MaterialTheme.typography.bodySmall.copy(

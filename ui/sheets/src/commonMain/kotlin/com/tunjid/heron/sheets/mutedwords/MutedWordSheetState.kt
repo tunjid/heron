@@ -508,9 +508,9 @@ private fun MuteTargetChip(
 
 @Composable
 private fun MutedWordItem(
-    modifier: Modifier = Modifier,
     mutedWord: MutedWordPreference,
     onRemove: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     Surface(
         modifier = modifier.fillMaxWidth(),

@@ -68,11 +68,11 @@ import org.jetbrains.compose.resources.stringResource
 
 @Composable
 internal fun MediaUploadItems(
-    modifier: Modifier = Modifier,
     photos: List<RestrictedFile.Media.Photo>,
     video: RestrictedFile.Media.Video?,
     removeMediaItem: (RestrictedFile.Media) -> Unit,
     onMediaItemUpdated: (RestrictedFile.Media) -> Unit,
+    modifier: Modifier = Modifier,
 ) = LookaheadScope {
     val altTextSheetState = rememberMediaAltTextSheetState(
         onMediaItemUpdated = onMediaItemUpdated,
@@ -128,10 +128,10 @@ internal fun MediaUploadItems(
 
 @Composable
 private fun ImageUpload(
-    modifier: Modifier = Modifier,
     photo: RestrictedFile.Media.Photo,
     removeMediaItem: (RestrictedFile.Media) -> Unit,
     onAltClicked: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     MediaUpload(
         modifier = modifier,
@@ -155,10 +155,10 @@ private fun ImageUpload(
 
 @Composable
 private fun VideoUpload(
-    modifier: Modifier = Modifier,
     video: RestrictedFile.Media.Video,
     removeMediaItem: (RestrictedFile.Media) -> Unit,
     onAltClicked: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     MediaUpload(
         modifier = modifier,

@@ -33,9 +33,9 @@ import androidx.compose.ui.graphics.vector.ImageVector
  */
 @Composable
 internal expect fun PlatformFab(
-    modifier: Modifier,
     expanded: Boolean,
     text: String,
     icon: ImageVector?,
     onClick: () -> Unit,
+    modifier: Modifier,
 )

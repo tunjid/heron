@@ -41,9 +41,9 @@ import org.jetbrains.compose.resources.stringResource
 
 @Composable
 internal fun PostReasonLine(
-    modifier: Modifier = Modifier,
     item: TimelineItem,
     onProfileClicked: (Post, Profile) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     when (val reason = item.reason) {
         TimelineItem.Reason.Pinned -> PostPinnedReasonLine(
@@ -64,9 +64,9 @@ internal fun PostReasonLine(
 
 @Composable
 private fun PostRepostReasonLine(
-    modifier: Modifier = Modifier,
     repostBy: Profile,
     onProfileClicked: (Profile) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     PostReasonLine(
         modifier = modifier.clickable { onProfileClicked(repostBy) },

@@ -12,8 +12,8 @@ import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun PublicationSubscriptionsItem(
-    modifier: Modifier = Modifier,
     onPublicationSubscriptionsClicked: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     SettingsItem(
         modifier = modifier

@@ -99,12 +99,12 @@ import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun Event(
-    modifier: Modifier = Modifier,
     paneTransitionScope: PaneTransitionScope,
     sharedElementPrefix: String,
     event: Event,
     isBlurred: Boolean,
     onRsvpClicked: (Event, Rsvp.Status?) -> Unit,
+    modifier: Modifier = Modifier,
 ) = with(paneTransitionScope) {
     val currentStatus = event.rsvp?.status
     val latchedStatus = rememberLatchedState(currentStatus)

@@ -75,8 +75,8 @@ import platform.objc.sel_registerName
 
 @Composable
 internal actual fun PaneScaffoldState.PlatformNavigationRail(
-    modifier: Modifier,
     onNavItemReselected: () -> Boolean,
+    modifier: Modifier,
 ) {
     if (!isIos26OrLater()) {
         CommonNavigationRail(

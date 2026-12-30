@@ -45,9 +45,9 @@ import com.tunjid.heron.ui.shapes.Circle
 
 @Composable
 fun ProfileSearchResults(
-    modifier: Modifier = Modifier,
     results: List<Profile>,
     onProfileClicked: (Profile) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     LookaheadScope {
         ElevatedCard(

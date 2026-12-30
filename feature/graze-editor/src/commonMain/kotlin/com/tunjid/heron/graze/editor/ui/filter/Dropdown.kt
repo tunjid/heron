@@ -37,9 +37,9 @@ inline fun <T : Any> Dropdown(
     label: String,
     selected: T,
     options: List<T>,
-    modifier: Modifier = Modifier,
     crossinline stringRes: (T) -> StringResource,
     crossinline onSelect: (T) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     var expanded by remember { mutableStateOf(false) }
 

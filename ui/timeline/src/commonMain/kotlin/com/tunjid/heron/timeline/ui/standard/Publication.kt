@@ -38,11 +38,11 @@ import com.tunjid.heron.ui.rememberLatchedState
 
 @Composable
 fun Publication(
-    modifier: Modifier = Modifier,
     paneTransitionScope: PaneTransitionScope,
     sharedElementPrefix: String,
     publication: StandardPublication,
     onSubscriptionToggled: (StandardPublication, StandardSubscription?) -> Unit,
+    modifier: Modifier = Modifier,
 ) = with(paneTransitionScope) {
     RecordLayout(
         modifier = modifier,

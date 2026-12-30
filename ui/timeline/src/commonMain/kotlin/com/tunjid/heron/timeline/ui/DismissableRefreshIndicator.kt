@@ -31,10 +31,10 @@ import kotlin.math.roundToInt
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun DismissableRefreshIndicator(
-    modifier: Modifier = Modifier,
     state: PullToRefreshState,
     isRefreshing: Boolean,
     onDismissRequest: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     val maxDistance = PullToRefreshDefaults.IndicatorMaxDistance
     Box(

@@ -12,8 +12,8 @@ import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun NotificationSettingsItem(
-    modifier: Modifier = Modifier,
     onNotificationSettingsClicked: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     SettingsItem(
         modifier = modifier

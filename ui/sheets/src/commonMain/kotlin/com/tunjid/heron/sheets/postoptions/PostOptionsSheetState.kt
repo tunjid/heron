@@ -197,10 +197,10 @@ private fun PostOptionsBottomSheet(
 
 @Composable
 internal fun PostModerationMenuSection(
-    modifier: Modifier = Modifier,
     signedInProfileId: ProfileId,
     post: Post,
     onOptionClicked: (PostOption) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     BottomSheetItemCard(modifier) {
         PostModerationTools.entries.forEachIndexed { index, tool ->
@@ -292,11 +292,11 @@ private fun PostOptionsSheetState.sendFeedInteraction(
 
 @Composable
 private fun PostManagementMenuSection(
-    modifier: Modifier = Modifier,
     state: PostOptionsSheetState,
     signedInProfileId: ProfileId?,
     post: Post,
     onOptionClicked: (PostOption) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     BottomSheetItemCard(
         modifier = modifier

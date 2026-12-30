@@ -219,7 +219,6 @@ internal fun ComposeScreen(
 
 @Composable
 private fun Post(
-    modifier: Modifier = Modifier,
     paneScaffoldState: PaneScaffoldState,
     signedInProfile: Profile?,
     postText: TextFieldValue,
@@ -235,6 +234,7 @@ private fun Post(
     onUriDetected: (String) -> Unit,
     removeMediaItem: (RestrictedFile.Media) -> Unit,
     onMediaItemUpdated: (RestrictedFile.Media) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     Column(
         modifier = modifier,
@@ -434,11 +434,11 @@ private inline fun AuthorAndPost(
 
 @Composable
 private fun PostComposition(
-    modifier: Modifier,
     postText: TextFieldValue,
     onPostTextChanged: (TextFieldValue) -> Unit,
     onMentionDetected: (String) -> Unit,
     onUriDetected: (String) -> Unit,
+    modifier: Modifier,
 ) {
     val textFieldFocusRequester = remember { FocusRequester() }
     val bringIntoViewRequester = remember { BringIntoViewRequester() }

@@ -259,7 +259,6 @@ internal fun ConversationScreen(
 
 @Composable
 private fun Message(
-    modifier: Modifier = Modifier,
     item: MessageItem,
     side: Side,
     isNewerMessageByAuthor: Boolean,
@@ -268,6 +267,7 @@ private fun Message(
     actions: (Action) -> Unit,
     onMessageLongPressed: (MessageItem) -> Unit,
     onLinkTargetClicked: (LinkTarget) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     MessageRow(
         modifier = modifier,
@@ -420,13 +420,13 @@ private fun MessageAvatar(
 
 @Composable
 internal fun AuthorAndTextMessage(
-    modifier: Modifier = Modifier,
     item: MessageItem,
     side: Side,
     isOlderMessageByAuthor: Boolean,
-    reactionModifier: Modifier = Modifier,
     onMessageLongPressed: (MessageItem) -> Unit,
     onLinkTargetClicked: (LinkTarget) -> Unit,
+    modifier: Modifier = Modifier,
+    reactionModifier: Modifier = Modifier,
 ) {
     if (item.text.isNotBlank()) Column(
         modifier = modifier,
@@ -482,11 +482,11 @@ private fun AuthorNameTimestamp(
 
 @Composable
 private fun ChatItemBubble(
-    modifier: Modifier = Modifier,
     message: MessageItem,
     side: Side,
-    reactionModifier: Modifier = Modifier,
     onLinkTargetClicked: (LinkTarget) -> Unit,
+    modifier: Modifier = Modifier,
+    reactionModifier: Modifier = Modifier,
 ) {
     val backgroundBubbleColor = when (side) {
         Side.Sender -> MaterialTheme.colorScheme.primary

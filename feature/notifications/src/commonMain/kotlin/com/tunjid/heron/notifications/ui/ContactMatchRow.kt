@@ -43,13 +43,13 @@ import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun ContactMatchRow(
-    modifier: Modifier = Modifier,
     paneTransitionScope: PaneTransitionScope,
     now: Instant,
     item: NotificationItem,
     signedInProfileId: ProfileId?,
     onProfileClicked: (NotificationItem, Profile) -> Unit,
     onViewerStateClicked: (ProfileWithViewerState) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     NotificationAggregateScaffold(
         paneTransitionScope = paneTransitionScope,

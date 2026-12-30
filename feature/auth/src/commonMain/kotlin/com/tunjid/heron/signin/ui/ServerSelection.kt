@@ -73,13 +73,13 @@ import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun ServerSelection(
-    modifier: Modifier = Modifier,
     status: Status,
     selectedServer: Server,
     availableServers: List<Server>,
     isSignUpAvailable: Boolean,
     onServerSelected: (Server) -> Unit,
     onSignUp: (Server) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     Column(
         modifier = modifier,

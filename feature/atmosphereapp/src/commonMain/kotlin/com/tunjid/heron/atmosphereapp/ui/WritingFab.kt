@@ -164,10 +164,10 @@ fun PaneScaffoldState.WritingFab(
 
 @Composable
 private fun WritingsOptionItem(
-    modifier: Modifier = Modifier,
     icon: ImageVector,
     text: String,
     onClick: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     Row(
         modifier = modifier

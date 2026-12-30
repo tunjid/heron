@@ -61,7 +61,6 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 internal fun ComposePostBottomBar(
     postText: TextFieldValue,
-    modifier: Modifier = Modifier,
     photos: List<RestrictedFile.Media.Photo>,
     canAddMedia: Boolean,
     canAddGif: Boolean,
@@ -69,6 +68,7 @@ internal fun ComposePostBottomBar(
     onMediaEdited: (Action.EditMedia) -> Unit,
     onGifClicked: () -> Unit,
     onEventClicked: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     Row(
         modifier = modifier

@@ -58,7 +58,6 @@ import kotlin.time.Instant
 
 @Composable
 internal fun NotificationPostScaffold(
-    modifier: Modifier = Modifier,
     paneTransitionScope: PaneTransitionScope,
     now: Instant,
     showEngagementMetrics: Boolean,
@@ -70,6 +69,7 @@ internal fun NotificationPostScaffold(
     onEmbeddedRecordClicked: (NotificationItem.OfPost, Record, Post?) -> Unit,
     onQuotedProfileClicked: (NotificationItem.OfPost, Post, Profile) -> Unit,
     onPostInteraction: (NotificationItem.OfPost, PostAction.Options) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     val post = item.post
     Column(

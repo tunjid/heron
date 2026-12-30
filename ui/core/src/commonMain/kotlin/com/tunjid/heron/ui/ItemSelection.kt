@@ -76,16 +76,16 @@ internal val Status.alwaysExpanded
 @OptIn(ExperimentalSharedTransitionApi::class)
 @Composable
 inline fun <T> ItemSelection(
-    modifier: Modifier = Modifier,
-    status: Status = Status.Enabled.Collapsible,
-    iconSize: Dp = 24.dp,
     selectedItem: T,
     availableItems: List<T>,
-    colors: CardColors = CardDefaults.elevatedCardColors(),
     crossinline key: T.() -> String,
     crossinline icon: T.() -> ImageVector,
     crossinline stringResource: T.() -> StringResource,
     crossinline onItemSelected: (T) -> Unit,
+    modifier: Modifier = Modifier,
+    status: Status = Status.Enabled.Collapsible,
+    iconSize: Dp = 24.dp,
+    colors: CardColors = CardDefaults.elevatedCardColors(),
 ) {
     val alwaysExpanded = status.alwaysExpanded
     var expandedItem by remember {

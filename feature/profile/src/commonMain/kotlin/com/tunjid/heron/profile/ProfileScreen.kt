@@ -587,7 +587,6 @@ private fun ProfileHeader(
     pullToRefreshState: PullToRefreshState,
     headerState: HeaderState,
     pagerState: PagerState,
-    modifier: Modifier = Modifier,
     profile: Profile,
     commonFollowerCount: Long?,
     commonFollowers: List<Profile>,
@@ -616,6 +615,7 @@ private fun ProfileHeader(
     onUpdateProfileLiveStatus: () -> Unit,
     onVibeClicked: (ProfileId) -> Unit,
     onVerificationClicked: (() -> Unit)?,
+    modifier: Modifier = Modifier,
 ) = with(paneScaffoldState) {
     Box(
         modifier = modifier
@@ -850,7 +850,6 @@ private fun ProfileBanner(
 
 @Composable
 private fun ProfileAvatar(
-    modifier: Modifier = Modifier,
     paneScaffoldState: PaneScaffoldState,
     headerState: HeaderState,
     pullToRefreshState: PullToRefreshState,
@@ -858,6 +857,7 @@ private fun ProfileAvatar(
     profile: Profile,
     avatarSharedElementKey: String,
     onProfileAvatarClicked: () -> Unit,
+    modifier: Modifier = Modifier,
 ) = with(paneScaffoldState) {
     val statusBarHeight = UiTokens.statusBarHeight
     val isLive = profile.status?.isLive == true
@@ -941,7 +941,6 @@ private fun ProfileAvatar(
 
 @Composable
 private fun ProfileHeadline(
-    modifier: Modifier = Modifier,
     profile: Profile,
     signedInProfileId: ProfileId?,
     isSignedInProfile: Boolean,
@@ -956,6 +955,7 @@ private fun ProfileHeadline(
     onNavigate: (NavigationAction.Destination) -> Unit,
     canRunInference: Boolean,
     onVerificationClicked: (() -> Unit)?,
+    modifier: Modifier = Modifier,
 ) {
     val profileRestrictionsDialogState = rememberProfileRestrictionsDialogState(
         onApproved = onModerationAction,
@@ -1131,10 +1131,10 @@ private fun ProfileHeadline(
 
 @Composable
 private fun ProfileStats(
-    modifier: Modifier = Modifier,
     profile: Profile,
     followsSignInProfile: Boolean,
     onNavigate: (NavigationAction.Destination) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     Row(
         modifier = modifier.fillMaxWidth(),
@@ -1282,11 +1282,11 @@ private fun CommonFollowers(
 
 @Composable
 private fun ProfileTabs(
-    modifier: Modifier = Modifier,
     pagerState: PagerState,
     sourceIdsToHasUpdates: Map<String, Boolean>,
     profileScreenStateHolders: List<ProfileScreenStateHolders>,
     onRefreshTabClicked: (Int) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     val scope = rememberCoroutineScope()
     Row(

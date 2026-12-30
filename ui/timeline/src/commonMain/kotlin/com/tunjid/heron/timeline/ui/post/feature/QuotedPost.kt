@@ -74,7 +74,6 @@ import org.jetbrains.compose.resources.stringResource
 
 @Composable
 internal fun QuotedPost(
-    modifier: Modifier = Modifier,
     now: Instant,
     quotedPost: Post,
     editedSinceQuoted: Boolean,
@@ -87,6 +86,7 @@ internal fun QuotedPost(
     onProfileClicked: (Post, Profile) -> Unit,
     onPostMediaClicked: (Embed.Media, Int, Post) -> Unit,
     onRecordInteraction: (PostAction.RecordInteraction) -> Unit,
+    modifier: Modifier = Modifier,
 ) = with(paneTransitionScope) {
     val author = quotedPost.author
     var hasClickedThroughSensitiveMedia by rememberSaveable { mutableStateOf(false) }

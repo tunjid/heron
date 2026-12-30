@@ -213,9 +213,9 @@ internal fun Documents(
 
 @Composable
 fun SubscribeButton(
-    modifier: Modifier = Modifier,
     publication: StandardPublication,
     onSubscriptionToggled: (StandardPublication, StandardSubscription?) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     val subscribed = publication.subscription != null
     val latchedSubscribedState = rememberLatchedState(subscribed)

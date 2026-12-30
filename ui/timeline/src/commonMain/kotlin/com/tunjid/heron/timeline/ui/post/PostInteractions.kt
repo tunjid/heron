@@ -99,10 +99,10 @@ fun PostInteractions(
     showEngagementMetrics: Boolean,
     presentation: Timeline.Presentation,
     paneTransitionScope: PaneTransitionScope,
+    onInteraction: (PostAction.Options) -> Unit,
     modifier: Modifier = Modifier,
     feedContext: String? = null,
     reqId: FeedReqId? = null,
-    onInteraction: (PostAction.Options) -> Unit,
 ) {
     Row(
         modifier = modifier.fillMaxWidth(),
@@ -139,10 +139,10 @@ fun MediaPostInteractions(
     sharedElementPrefix: String,
     showEngagementMetrics: Boolean,
     paneTransitionScope: PaneTransitionScope,
+    onInteraction: (PostAction.Options) -> Unit,
     modifier: Modifier = Modifier,
     feedContext: String? = null,
     reqId: FeedReqId? = null,
-    onInteraction: (PostAction.Options) -> Unit,
 ) {
     Column(
         modifier = modifier,

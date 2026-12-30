@@ -69,10 +69,10 @@ sealed class ProfileFabState(
 
 @Composable
 fun PaneScaffoldState.ProfileFab(
-    modifier: Modifier = Modifier,
     state: ProfileFabState,
     fabExpanded: Boolean,
     onStateClicked: (ProfileFabState) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     PaneFab(
         modifier = modifier,

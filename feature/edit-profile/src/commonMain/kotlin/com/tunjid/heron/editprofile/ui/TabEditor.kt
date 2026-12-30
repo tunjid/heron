@@ -63,11 +63,11 @@ import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun TabEditor(
-    modifier: Modifier = Modifier,
     editableTabs: List<ProfileTab>,
     currentTabs: Set<ProfileTab>,
     feedUrisToFeeds: Map<FeedGeneratorUri, FeedGenerator>,
     onPinnedTabsChanged: (List<ProfileTab>) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     LookaheadScope {
         val tabEditorState = rememberTabEditorState(

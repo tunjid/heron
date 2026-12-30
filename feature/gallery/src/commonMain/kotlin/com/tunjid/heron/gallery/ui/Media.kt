@@ -192,11 +192,11 @@ internal fun GalleryVideo(
 
 @Composable
 internal fun MediaActions(
-    modifier: Modifier = Modifier,
     media: GalleryItem.Media,
     imageDownloadState: ImageDownloadState,
     videoPlayerController: VideoPlayerController,
     onCloseClicked: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     Column(
         modifier = modifier,
@@ -395,9 +395,9 @@ internal fun MediaPoster(
     viewerState: ProfileViewerState?,
     sharedElementPrefix: String,
     paneScaffoldState: PaneScaffoldState,
-    modifier: Modifier = Modifier,
     onProfileClicked: (Post) -> Unit,
     onViewerStateToggled: (ProfileViewerState?) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     if (post == null) return
 
@@ -421,9 +421,9 @@ internal fun MediaPoster(
 private fun GalleryText(
     post: Post?,
     paneScaffoldState: PaneScaffoldState,
-    modifier: Modifier = Modifier,
     onClick: () -> Unit,
     onLinkTargetClicked: (Post, LinkTarget) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     if (post == null) return
 

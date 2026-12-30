@@ -41,11 +41,11 @@ import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun RockskyAlbum(
-    modifier: Modifier = Modifier,
     paneTransitionScope: PaneTransitionScope,
     sharedElementPrefix: String,
     album: RockskyAlbum,
     onMusicServiceLinkClicked: (String) -> Unit,
+    modifier: Modifier = Modifier,
 ) = with(paneTransitionScope) {
     Column(
         modifier = modifier,

@@ -130,7 +130,6 @@ import org.jetbrains.compose.resources.stringResource
 
 @Composable
 internal fun HomeTabs(
-    modifier: Modifier = Modifier,
     tabLayout: TabLayout,
     isSignedIn: Boolean,
     currentTabUri: Uri?,
@@ -149,6 +148,7 @@ internal fun HomeTabs(
     onSettingsIconClick: () -> Unit,
     onBookmarkIconClick: () -> Unit,
     onCreateFeedClicked: () -> Unit,
+    modifier: Modifier = Modifier,
 ) = with(paneTransitionScope) {
     val collapsedTabsState = rememberTabsState(
         tabs = remember(sourceIdsToHasUpdates, timelines) {
@@ -314,7 +314,6 @@ internal fun HomeTabs(
 
 @Composable
 private fun ExpandedTabs(
-    modifier: Modifier = Modifier,
     saveRequestId: String?,
     timelines: List<Timeline.Home>,
     tabsState: TabsState,
@@ -323,6 +322,7 @@ private fun ExpandedTabs(
     onDismissed: () -> Unit,
     onTimelinePreferencesSaved: (List<Timeline.Home>) -> Unit,
     onCreateFeedClicked: () -> Unit,
+    modifier: Modifier = Modifier,
 ) = with(sharedTransitionScope) {
     val editableTimelineState = rememberEditableTimelineState(
         timelines = timelines,
@@ -466,7 +466,6 @@ private fun ExpandedTabs(
 
 @Composable
 private fun CollapsedTabs(
-    modifier: Modifier = Modifier,
     tabsState: TabsState,
     sharedTransitionScope: PaneTransitionScope,
     animatedContentScope: AnimatedContentScope,
@@ -474,6 +473,7 @@ private fun CollapsedTabs(
     currentTabUri: Uri?,
     timelines: List<Timeline>,
     onTimelinePresentationUpdated: (Int, Timeline.Presentation) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     val backgroundColor = MaterialTheme.colorScheme.surface
     val backgroundProgress = animateFloatAsState(
@@ -696,10 +696,10 @@ private fun SectionTitle(
 
 @Composable
 private fun TimelinePresentationSelector(
-    modifier: Modifier = Modifier,
     currentTabUri: Uri?,
     timelines: List<Timeline>,
     onTimelinePresentationUpdated: (Int, Timeline.Presentation) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     val timeline = timelines.firstOrNull {
         it.uri == currentTabUri

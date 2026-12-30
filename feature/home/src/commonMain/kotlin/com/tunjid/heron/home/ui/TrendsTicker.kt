@@ -65,10 +65,10 @@ import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun TrendsTicker(
-    modifier: Modifier,
     sharedTransitionScope: SharedTransitionScope,
     trends: List<Trend>,
     onTrendClicked: (Trend) -> Unit,
+    modifier: Modifier,
 ) {
     Box(
         modifier = modifier,
@@ -157,13 +157,13 @@ private fun VerticalTicker(
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun HorizontalTicker(
-    modifier: Modifier = Modifier,
     sharedTransitionScope: SharedTransitionScope,
     animatedVisibilityScope: AnimatedVisibilityScope,
     focusedIndex: Int,
     trends: List<Trend>,
     onCollapsed: (Int) -> Unit,
     onTrendClicked: (Trend) -> Unit,
+    modifier: Modifier = Modifier,
 ) = with(sharedTransitionScope) {
     val state = rememberLazyListState(
         initialFirstVisibleItemIndex = focusedIndex,
