@@ -223,11 +223,11 @@ internal fun MediaActions(
 
 @Composable
 internal fun MediaCreatorAndDescription(
-    modifier: Modifier,
     signedInProfileId: ProfileId?,
     item: GalleryItem,
     media: GalleryItem.Media,
     paneScaffoldState: PaneScaffoldState,
+    modifier: Modifier = Modifier,
     actions: (Action) -> Unit,
 ) {
     Column(

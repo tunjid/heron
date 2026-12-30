@@ -413,7 +413,7 @@ private fun RootFilterDescription(
     level: Int,
     onFlipClicked: () -> Unit,
     onRemove: (() -> Unit)?,
-    modifier: Modifier,
+    modifier: Modifier = Modifier,
 ) = with(paneScaffoldState) {
     Column(
         modifier = modifier,

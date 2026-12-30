@@ -107,12 +107,12 @@ internal fun AspectRatio.bucketedRatio() =
 
 @Composable
 internal fun SensitiveContentBox(
-    modifier: Modifier,
     isBlurred: Boolean,
     canUnblur: Boolean,
     label: String,
     icon: ImageVector?,
     onUnblurClicked: () -> Unit,
+    modifier: Modifier = Modifier,
     content: @Composable (isBlurred: Boolean) -> Unit,
 ) {
     Box(
@@ -198,7 +198,7 @@ private fun SensitiveContentButton(
     icon: ImageVector?,
     label: String,
     onClick: () -> Unit,
-    modifier: Modifier,
+    modifier: Modifier = Modifier,
 ) {
     FilledTonalButton(
         modifier = modifier,

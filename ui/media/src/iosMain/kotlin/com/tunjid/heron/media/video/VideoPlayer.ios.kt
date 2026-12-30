@@ -36,11 +36,14 @@ import platform.UIKit.UIView
 
 @Composable
 actual fun VideoPlayer(
-    modifier: Modifier,
     state: VideoPlayerState,
+    modifier: Modifier,
 ) {
     when (state) {
-        is AVFoundationPlayerState -> AVFoundationVideoPlayer(modifier, state)
+        is AVFoundationPlayerState -> AVFoundationVideoPlayer(
+            modifier = modifier,
+            state = state,
+        )
         else -> error("Unsupported VideoPlayerState: ${state::class}")
     }
 }
@@ -48,8 +51,8 @@ actual fun VideoPlayer(
 @OptIn(ExperimentalForeignApi::class)
 @Composable
 private fun AVFoundationVideoPlayer(
-    modifier: Modifier,
     state: AVFoundationPlayerState,
+    modifier: Modifier = Modifier,
 ) {
     Box(modifier = modifier) {
         if (state.canShowVideo) {

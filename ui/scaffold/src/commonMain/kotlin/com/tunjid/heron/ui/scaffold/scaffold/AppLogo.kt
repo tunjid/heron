@@ -42,8 +42,8 @@ import com.tunjid.treenav.compose.UpdatedMovableSharedElementOf
 
 @Composable
 fun PaneScaffoldState.AppLogo(
-    modifier: Modifier,
     presentation: LogoPresentation,
+    modifier: Modifier = Modifier,
 ) {
     UpdatedMovableSharedElementOf(
         sharedContentState = rememberSharedContentState(AppLogo),

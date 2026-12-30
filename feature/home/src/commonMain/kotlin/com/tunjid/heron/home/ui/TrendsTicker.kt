@@ -68,7 +68,7 @@ fun TrendsTicker(
     sharedTransitionScope: SharedTransitionScope,
     trends: List<Trend>,
     onTrendClicked: (Trend) -> Unit,
-    modifier: Modifier,
+    modifier: Modifier = Modifier,
 ) {
     Box(
         modifier = modifier,

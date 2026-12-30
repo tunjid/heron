@@ -71,7 +71,7 @@ fun ProfileWithViewerState(
     profileSharedElementKey: (Profile) -> Any,
     onProfileClicked: (Profile) -> Unit,
     onViewerStateClicked: (ProfileViewerState?) -> Unit,
-    modifier: Modifier,
+    modifier: Modifier = Modifier,
 ) = with(paneTransitionScope) {
     val profileClicked = {
         onProfileClicked(profile)

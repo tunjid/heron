@@ -31,14 +31,14 @@ import kotlin.time.Duration.Companion.milliseconds
 
 @Composable
 expect fun VideoPlayer(
-    modifier: Modifier,
     state: VideoPlayerState,
+    modifier: Modifier = Modifier,
 )
 
 @Composable
 fun VideoStill(
-    modifier: Modifier,
     state: VideoPlayerState,
+    modifier: Modifier = Modifier,
 ) {
     when (
         val lastBitmap = state.videoStill.takeIf {

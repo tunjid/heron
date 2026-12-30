@@ -105,7 +105,7 @@ internal fun ProfileSearchResults(
     paneScaffoldState: PaneScaffoldState,
     onProfileClicked: (Profile, String) -> Unit,
     onViewerStateClicked: (SearchResult.OfProfile) -> Unit,
-    modifier: Modifier,
+    modifier: Modifier = Modifier,
 ) {
     val state = stateHolder.produceStateWithLifecycle() as SearchState.OfProfiles
     LazyColumn(
