@@ -180,7 +180,7 @@ internal fun MediaOverlayText(
         modifier = modifier,
     ) {
         BasicText(
-            modifier = modifier
+            modifier = Modifier
                 .padding(horizontal = 8.dp),
             text = text,
             style = MaterialTheme.typography.bodySmall,

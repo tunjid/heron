@@ -103,10 +103,12 @@ fun AppScaffold(
         },
         theme = Theme.fromOrdinal(localPrefs?.currentThemeOrdinal ?: 0),
     ) {
-        Surface {
+        Surface(
+            modifier = modifier,
+        ) {
             // Root LookaheadScope used to anchor all shared element transitions
             SharedTransitionLayout(
-                modifier = modifier.fillMaxSize(),
+                modifier = Modifier.fillMaxSize(),
             ) {
                 val density = LocalDensity.current
                 val movableSharedElementHostState = remember {

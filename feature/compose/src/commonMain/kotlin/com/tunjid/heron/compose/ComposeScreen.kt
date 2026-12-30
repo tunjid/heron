@@ -241,7 +241,6 @@ private fun Post(
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         AuthorAndPost(
-            modifier = modifier,
             avatar = {
                 AsyncImage(
                     modifier = Modifier.size(UiTokens.avatarSize),
