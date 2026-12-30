@@ -48,7 +48,7 @@ internal fun StarterPackSearchResults(
     paneScaffoldState: PaneScaffoldState,
     onStarterPackClicked: (StarterPack, String) -> Unit,
     onListMemberClicked: (ListMember, String) -> Unit,
-    modifier: Modifier,
+    modifier: Modifier = Modifier,
 ) {
     val state = stateHolder.produceStateWithLifecycle() as SearchState.OfStarterPacks
     LazyColumn(

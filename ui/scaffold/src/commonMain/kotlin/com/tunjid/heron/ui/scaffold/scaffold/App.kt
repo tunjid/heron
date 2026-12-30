@@ -71,8 +71,8 @@ import kotlinx.coroutines.flow.combine
  */
 @Composable
 fun App(
-    modifier: Modifier,
     appState: AppState,
+    modifier: Modifier = Modifier,
 ) {
     val staticStates = remember(appState) {
         appState.staticStates()
@@ -87,8 +87,8 @@ fun App(
 
 @Composable
 fun AppScaffold(
-    modifier: Modifier,
     staticStates: AppScaffoldState.StaticStates,
+    modifier: Modifier = Modifier,
     entryDecorator: NavEntryDecorator<Route>? = null,
     entryProvider: (Route) -> PaneEntry<ThreePane, Route>,
 ) {

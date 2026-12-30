@@ -58,14 +58,14 @@ import org.jetbrains.compose.resources.stringResource
 internal expect fun PaneScaffoldState.PlatformNavigationBar(
     status: BottomNavStatus,
     onNavItemReselected: () -> Boolean,
-    modifier: Modifier,
+    modifier: Modifier = Modifier,
 )
 
 @Composable
 internal fun PaneScaffoldState.CommonNavigationBar(
     status: BottomNavStatus,
     onNavItemReselected: () -> Boolean,
-    modifier: Modifier,
+    modifier: Modifier = Modifier,
 ) = with(appScaffoldState.staticStates) {
     val bottomNavHeight = UiTokens.bottomNavHeight(
         isCompact = identityState.prefersCompactBottomNav,

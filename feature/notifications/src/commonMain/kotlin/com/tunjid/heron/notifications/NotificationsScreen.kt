@@ -669,7 +669,7 @@ private fun NotificationItemRow(
     onEmbeddedRecordClicked: (NotificationItem.OfPost, Record, Post?) -> Unit,
     onQuotedProfileClicked: (NotificationItem.OfPost, Post, Profile) -> Unit,
     onPostInteraction: (NotificationItem.OfPost, PostAction.Options) -> Unit,
-    modifier: Modifier,
+    modifier: Modifier = Modifier,
 ) {
     when (item) {
         is NotificationItem.Aggregated.OfPost -> when (val notification = item.notification) {

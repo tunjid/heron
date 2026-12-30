@@ -91,7 +91,7 @@ internal fun PostSearchResults(
     onMuteAccountClicked: (signedInProfileId: ProfileId, profileId: ProfileId) -> Unit,
     onBlockAccountClicked: (signedInProfileId: ProfileId, profileId: ProfileId) -> Unit,
     onDeletePostClicked: (RecordUri) -> Unit,
-    modifier: Modifier,
+    modifier: Modifier = Modifier,
 ) {
     val timelineState = timelineStateHolder.produceStateWithLifecycle()
     val now = remember { Clock.System.now() }

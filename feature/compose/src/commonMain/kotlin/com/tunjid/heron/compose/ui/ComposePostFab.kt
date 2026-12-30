@@ -71,7 +71,7 @@ fun PaneScaffoldState.TopAppBarFab(
 fun PaneScaffoldState.ComposePostFabRow(
     state: State,
     onAction: (Action) -> Unit,
-    modifier: Modifier,
+    modifier: Modifier = Modifier,
 ) {
     Row(
         modifier = modifier

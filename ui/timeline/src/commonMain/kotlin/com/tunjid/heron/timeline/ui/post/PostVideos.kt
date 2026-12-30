@@ -122,13 +122,13 @@ internal fun PostVideo(
 
 @Composable
 internal fun VideoPlayerController.PostVideo(
-    modifier: Modifier,
     video: Video,
     presentation: Timeline.Presentation,
     isBlurred: Boolean,
     paneTransitionScope: PaneTransitionScope,
     sharedElementPrefix: String,
     postUri: PostUri,
+    modifier: Modifier = Modifier,
 ) {
     Box(
         modifier = modifier,
@@ -258,10 +258,10 @@ private fun PlayerInfo(
 
 @Composable
 private fun PlayButton(
-    modifier: Modifier,
     presentation: Timeline.Presentation,
     videoPlayerState: VideoPlayerState,
     videoPlayerController: VideoPlayerController,
+    modifier: Modifier = Modifier,
 ) {
     AnimatedVisibility(
         modifier = modifier,

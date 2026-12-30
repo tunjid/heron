@@ -37,5 +37,5 @@ internal expect fun PlatformFab(
     text: String,
     icon: ImageVector?,
     onClick: () -> Unit,
-    modifier: Modifier,
+    modifier: Modifier = Modifier,
 )

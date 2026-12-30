@@ -42,12 +42,12 @@ import kotlinx.coroutines.flow.filterNotNull
 
 @Composable
 internal fun VideoSurface(
-    modifier: Modifier,
     exoPlayer: ExoPlayer?,
     contentScale: ContentScale,
     alignment: Alignment,
     shape: Shape,
     videoSize: IntSize,
+    modifier: Modifier = Modifier,
 ) {
     val updatedPlayer = rememberUpdatedState(exoPlayer)
     var surfaceSize by remember { mutableStateOf(IntSize.Zero) }

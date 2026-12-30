@@ -185,7 +185,7 @@ internal fun CommonFab(
     text: String,
     icon: ImageVector?,
     onClick: () -> Unit,
-    modifier: Modifier,
+    modifier: Modifier = Modifier,
 ) {
     FloatingActionButton(
         modifier = modifier,

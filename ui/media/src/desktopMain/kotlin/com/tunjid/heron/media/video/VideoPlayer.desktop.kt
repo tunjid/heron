@@ -42,21 +42,30 @@ import kotlinx.coroutines.delay
 
 @Composable
 actual fun VideoPlayer(
-    modifier: Modifier,
     state: VideoPlayerState,
+    modifier: Modifier,
 ) {
     when (state) {
-        is AVFoundationPlayerState -> AVFoundationVideoPlayer(modifier, state)
-        is JavaFxPlayerState -> JavaFxVideoPlayer(modifier, state)
-        is GStreamerPlayerState -> GStreamerVideoPlayer(modifier, state)
+        is AVFoundationPlayerState -> AVFoundationVideoPlayer(
+            modifier = modifier,
+            state = state,
+        )
+        is JavaFxPlayerState -> JavaFxVideoPlayer(
+            modifier = modifier,
+            state = state,
+        )
+        is GStreamerPlayerState -> GStreamerVideoPlayer(
+            modifier = modifier,
+            state = state,
+        )
         else -> error("Unsupported VideoPlayerState: ${state::class}")
     }
 }
 
 @Composable
 private fun AVFoundationVideoPlayer(
-    modifier: Modifier,
     state: AVFoundationPlayerState,
+    modifier: Modifier = Modifier,
 ) {
     Box(modifier = modifier) {
         if (state.canShowVideo) {
@@ -96,8 +105,8 @@ private fun AVFoundationVideoPlayer(
 
 @Composable
 private fun GStreamerVideoPlayer(
-    modifier: Modifier,
     state: GStreamerPlayerState,
+    modifier: Modifier = Modifier,
 ) {
     Box(modifier = modifier) {
         if (state.canShowVideo) {
@@ -137,8 +146,8 @@ private fun GStreamerVideoPlayer(
 
 @Composable
 private fun JavaFxVideoPlayer(
-    modifier: Modifier,
     state: JavaFxPlayerState,
+    modifier: Modifier = Modifier,
 ) {
     Box(modifier = modifier) {
         if (state.canShowVideo) {
@@ -175,8 +184,8 @@ private fun JavaFxVideoPlayer(
 
 @Composable
 private fun JavaFxVideoSurface(
-    modifier: Modifier,
     state: JavaFxPlayerState,
+    modifier: Modifier = Modifier,
 ) {
     val surfaceColor = MaterialTheme.colorScheme
         .surface

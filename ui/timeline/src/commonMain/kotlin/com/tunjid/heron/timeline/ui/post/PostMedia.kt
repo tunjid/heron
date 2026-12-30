@@ -213,12 +213,12 @@ private fun Modifier.mediaPlacement(
 @Composable
 internal fun PostImage(
     paneTransitionScope: PaneTransitionScope,
-    modifier: Modifier,
     overlayClip: TrackingOverlayClip?,
     image: Image,
     sharedElementPrefix: String,
     postUri: PostUri,
     presentation: Timeline.Presentation,
+    modifier: Modifier = Modifier,
 ) {
     paneTransitionScope.UpdatedMovableStickySharedElementOf(
         boundsTransform = paneTransitionScope.sharedElementBoundsTransform,

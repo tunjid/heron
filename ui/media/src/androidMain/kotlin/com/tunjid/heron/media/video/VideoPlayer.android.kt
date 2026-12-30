@@ -35,8 +35,8 @@ import kotlinx.coroutines.flow.filterNotNull
 
 @Composable
 actual fun VideoPlayer(
-    modifier: Modifier,
     state: VideoPlayerState,
+    modifier: Modifier,
 ) {
     check(state is ExoPlayerState)
 
