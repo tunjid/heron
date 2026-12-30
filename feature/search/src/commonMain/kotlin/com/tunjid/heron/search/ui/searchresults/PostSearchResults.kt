@@ -61,6 +61,7 @@ import com.tunjid.heron.ui.UiTokens.bottomNavAndInsetPaddingValues
 import com.tunjid.heron.ui.horizontalSpace
 import com.tunjid.heron.ui.scaffold.navigation.NavigationAction
 import com.tunjid.heron.ui.scaffold.navigation.conversationDestination
+import com.tunjid.heron.ui.scaffold.navigation.editPostDestination
 import com.tunjid.heron.ui.scaffold.scaffold.PaneScaffoldState
 import com.tunjid.heron.ui.scaffold.scaffold.bottomNavVisibleInset
 import com.tunjid.heron.ui.scaffold.scaffold.topAppBarOffset
@@ -147,6 +148,12 @@ internal fun PostSearchResults(
                     profileRestrictionDialogState.show(option)
 
                 is PostOption.Moderation.MuteWords -> mutedWordsSheetState.show()
+                is PostOption.Edit ->
+                    onNavigate(
+                        editPostDestination(
+                            post = option.post,
+                        ),
+                    )
                 is PostOption.Delete -> onDeletePostClicked(option.postUri)
             }
         },

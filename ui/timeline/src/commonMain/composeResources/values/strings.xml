@@ -53,6 +53,7 @@
     <string name="quotes">quotes</string>
     <string name="quote_post">quote post</string>
     <string name="delete_post">Delete post</string>
+    <string name="edit_post_time_left">Edit post (%1$s left)</string>
     <string name="delete_post_prompt">Are you sure you want to delete this post?</string>
     <string name="link_document_to_post">Link document to this post</string>
     <string name="link_document_to_post_overwrite_prompt">This document already links to another post. Replace it with this one?</string>

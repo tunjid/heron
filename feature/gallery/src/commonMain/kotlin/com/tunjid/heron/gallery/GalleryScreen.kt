@@ -106,6 +106,7 @@ import com.tunjid.heron.ui.platformNavigationBars
 import com.tunjid.heron.ui.platformStatusBars
 import com.tunjid.heron.ui.scaffold.navigation.NavigationAction
 import com.tunjid.heron.ui.scaffold.navigation.conversationDestination
+import com.tunjid.heron.ui.scaffold.navigation.editPostDestination
 import com.tunjid.heron.ui.scaffold.scaffold.DragToPopState.Companion.dragToPop
 import com.tunjid.heron.ui.scaffold.scaffold.DragToPopState.Companion.rememberDragToPopState
 import com.tunjid.heron.ui.scaffold.scaffold.PaneNavigationRailContent
@@ -181,6 +182,14 @@ internal fun GalleryScreen(
                     profileRestrictionDialogState.show(option)
 
                 is PostOption.Moderation.MuteWords -> mutedWordsSheetState.show()
+                is PostOption.Edit ->
+                    actions(
+                        Action.Navigate.To(
+                            editPostDestination(
+                                post = option.post,
+                            ),
+                        ),
+                    )
                 is PostOption.Delete -> actions(Action.DeleteRecord(option.postUri))
             }
         },

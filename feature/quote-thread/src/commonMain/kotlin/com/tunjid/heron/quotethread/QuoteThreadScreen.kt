@@ -66,6 +66,7 @@ import com.tunjid.heron.ui.horizontalSpace
 import com.tunjid.heron.ui.scaffold.navigation.NavigationAction
 import com.tunjid.heron.ui.scaffold.navigation.composePostDestination
 import com.tunjid.heron.ui.scaffold.navigation.conversationDestination
+import com.tunjid.heron.ui.scaffold.navigation.editPostDestination
 import com.tunjid.heron.ui.scaffold.navigation.galleryDestination
 import com.tunjid.heron.ui.scaffold.navigation.pathDestination
 import com.tunjid.heron.ui.scaffold.navigation.postLikesDestination
@@ -154,6 +155,12 @@ internal fun QuoteThreadScreen(
                 is PostOption.Moderation.MuteAccount ->
                     profileRestrictionDialogState.show(option)
                 is PostOption.Moderation.MuteWords -> mutedWordsSheetState.show()
+                is PostOption.Edit ->
+                    navigateTo(
+                        editPostDestination(
+                            post = option.post,
+                        ),
+                    )
                 is PostOption.Delete -> actions(Action.DeleteRecord(option.postUri))
             }
         },
