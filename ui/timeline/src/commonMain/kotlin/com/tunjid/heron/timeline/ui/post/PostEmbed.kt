@@ -188,8 +188,6 @@ fun PostEmbed(
                         else -> QuotedPost(
                             now = now,
                             quotedPost = nativeEmbeddedRecord,
-                            // A quote pins the version it quoted, so a different CID after an
-                            // edit means the quoted post changed since.
                             editedSinceQuoted = nativeEmbeddedRecord.editedAt != null &&
                                 embeddedRecordReference?.id != null &&
                                 embeddedRecordReference.id?.id != nativeEmbeddedRecord.cid.id,
