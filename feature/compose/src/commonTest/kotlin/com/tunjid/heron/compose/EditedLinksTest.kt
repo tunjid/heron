@@ -39,7 +39,6 @@ class EditedLinksTest {
 
     @Test
     fun insertedText_movesLinksByBytes() {
-        // The emoji is one character pair but four UTF-8 bytes.
         val prefix = "Oops 🙃 "
         val shift = prefix.encodeToByteArray().size
 
