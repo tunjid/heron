@@ -417,7 +417,7 @@ fun PaneScaffoldState.PaneScaffold(
     modifier: Modifier = Modifier,
     containerColor: Color = defaultContainerColor,
     snackBarMessages: List<Memo> = emptyList(),
-    onSnackBarMessageConsume: (Memo) -> Unit = {},
+    onConsumeSnackBarMessage: (Memo) -> Unit = {},
     topBar: @Composable PaneScaffoldState.() -> Unit = {},
     snackBarHost: @Composable PaneScaffoldState.() -> Unit = { PaneSnackbarHost() },
     floatingActionButton: @Composable PaneScaffoldState.() -> Unit = {},
@@ -541,7 +541,7 @@ fun PaneScaffoldState.PaneScaffold(
     SnackbarConsumptionEffect()
     SnackbarDisplayEffect(
         messages = snackBarMessages,
-        onMessageConsume = onSnackBarMessageConsume,
+        onMessageConsume = onConsumeSnackBarMessage,
     )
 }
 

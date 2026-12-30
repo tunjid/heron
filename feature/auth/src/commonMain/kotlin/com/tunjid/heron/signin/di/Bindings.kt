@@ -192,7 +192,7 @@ internal fun Route(
         modifier = Modifier
             .fillMaxSize(),
         snackBarMessages = state.messages,
-        onSnackBarMessageConsume = {
+        onConsumeSnackBarMessage = {
             stateHolder.accept(Action.MessageConsumed(it))
         },
         topBar = {

@@ -147,7 +147,7 @@ object ProfileAvatarBindings {
                 navigationRail = {
                     PaneNavigationRail()
                 },
-                onSnackBarMessageConsume = {
+                onConsumeSnackBarMessage = {
                     stateHolder.accept(Action.SnackbarDismissed(it))
                 },
                 content = {

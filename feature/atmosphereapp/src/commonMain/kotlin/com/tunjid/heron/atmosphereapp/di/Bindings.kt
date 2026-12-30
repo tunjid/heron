@@ -159,7 +159,7 @@ internal fun Route(
             )
         },
         snackBarMessages = state.messages,
-        onSnackBarMessageConsume = {
+        onConsumeSnackBarMessage = {
             stateHolder.accept(Action.SnackbarDismissed(it))
         },
         navigationRail = {

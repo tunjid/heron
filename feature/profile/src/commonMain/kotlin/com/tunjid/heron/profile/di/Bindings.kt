@@ -229,7 +229,7 @@ internal fun Route(
             PaneNavigationRail()
         },
         snackBarMessages = state.messages,
-        onSnackBarMessageConsume = {
+        onConsumeSnackBarMessage = {
             stateHolder.accept(Action.SnackbarDismissed(it))
         },
         content = {
