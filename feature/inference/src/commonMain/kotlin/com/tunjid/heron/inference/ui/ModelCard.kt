@@ -100,14 +100,14 @@ import org.jetbrains.compose.resources.stringResource
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun ModelCard(
-    modifier: Modifier = Modifier,
     engineState: EngineState?,
     item: ModelItem,
-    downloadEnabled: Boolean = true,
     onLoad: (LoadedModel) -> Unit,
     onDownload: (InferenceModel.External) -> Unit,
     onCancel: (InferenceModel.External) -> Unit,
     onDelete: (InferenceModel.External) -> Unit,
+    modifier: Modifier = Modifier,
+    downloadEnabled: Boolean = true,
 ) {
     val termsDialogState = rememberSimpleDialogState()
     val deleteDialogState = rememberSimpleDialogState()

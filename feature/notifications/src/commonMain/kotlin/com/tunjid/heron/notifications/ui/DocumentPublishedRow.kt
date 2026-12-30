@@ -51,7 +51,6 @@ import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun DocumentPublishedRow(
-    modifier: Modifier = Modifier,
     paneTransitionScope: PaneTransitionScope,
     now: Instant,
     item: NotificationItem,
@@ -59,6 +58,7 @@ fun DocumentPublishedRow(
     signedInProfileId: ProfileId?,
     onProfileClicked: (NotificationItem, Profile) -> Unit,
     onViewerStateClicked: (ProfileWithViewerState) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     val uriHandler = LocalUriHandler.current
     NotificationAggregateScaffold(

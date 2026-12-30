@@ -35,11 +35,11 @@ import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun ThreadDisplayOptions(
-    modifier: Modifier = Modifier,
     order: TimelineItem.Threaded.Order?,
     viewMode: TimelineItem.Threaded.ViewMode,
     onOrderChanged: (TimelineItem.Threaded.Order) -> Unit,
     onViewModeChanged: (TimelineItem.Threaded.ViewMode) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     Box(
         modifier = modifier,

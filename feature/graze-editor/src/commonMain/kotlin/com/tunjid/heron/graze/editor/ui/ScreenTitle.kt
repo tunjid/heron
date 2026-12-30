@@ -66,10 +66,10 @@ sealed class Title {
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun Title(
-    modifier: Modifier = Modifier,
     title: Title,
     paneScaffoldState: PaneScaffoldState,
     onTitleClicked: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     AnimatedContent(
         modifier = modifier

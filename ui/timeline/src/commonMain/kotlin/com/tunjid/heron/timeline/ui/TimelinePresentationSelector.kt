@@ -42,11 +42,11 @@ import org.jetbrains.compose.resources.StringResource
 
 @Composable
 fun TimelinePresentationSelector(
-    modifier: Modifier = Modifier,
     selected: Timeline.Presentation,
     available: List<Timeline.Presentation>,
-    colors: CardColors = CardDefaults.elevatedCardColors(),
     onPresentationSelected: (Timeline.Presentation) -> Unit,
+    modifier: Modifier = Modifier,
+    colors: CardColors = CardDefaults.elevatedCardColors(),
 ) {
     AnimatedVisibility(
         modifier = modifier,

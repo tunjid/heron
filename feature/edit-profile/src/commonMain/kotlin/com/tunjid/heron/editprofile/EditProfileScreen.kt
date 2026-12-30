@@ -413,8 +413,8 @@ fun ProfileAvatarEditableImage(
     localFile: RestrictedFile.Media.Photo?,
     shape: Shape,
     size: Dp,
-    modifier: Modifier = Modifier,
     onEditClick: () -> Unit,
+    modifier: Modifier = Modifier,
 ) = with(paneScaffoldState) {
     Box(
         modifier = modifier

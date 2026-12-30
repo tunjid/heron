@@ -79,11 +79,11 @@ internal fun InFlightTaskCard(
 
 @Composable
 internal fun FailedTaskCard(
-    modifier: Modifier = Modifier,
     item: TaskItem.Failed,
     paneTransitionScope: PaneTransitionScope,
     onRetry: () -> Unit,
     onDismiss: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     val relativeTime = remember(item.failedWrite.failedAt) {
         (Clock.System.now() - item.failedWrite.failedAt).roundComponent()

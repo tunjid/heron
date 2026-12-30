@@ -97,7 +97,6 @@ import org.jetbrains.compose.resources.stringResource
 
 @Composable
 internal fun SuggestedContent(
-    modifier: Modifier = Modifier,
     paneScaffoldState: PaneScaffoldState,
     isRootQuery: Boolean,
     showTrendingTopics: Boolean,
@@ -113,6 +112,7 @@ internal fun SuggestedContent(
     onStarterPackClicked: (StarterPack, String) -> Unit,
     onFeedGeneratorClicked: (FeedGenerator, String) -> Unit,
     onUpdateTimelineClicked: (Timeline.Update) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     val now = remember { Clock.System.now() }
     LazyVerticalGrid(
@@ -350,11 +350,11 @@ private fun TrendTitle(
 
 @Composable
 internal fun Trend(
-    modifier: Modifier = Modifier,
     index: Int,
     now: Instant,
     trend: Trend,
     onTrendClicked: (Trend) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     Row(
         modifier = modifier,

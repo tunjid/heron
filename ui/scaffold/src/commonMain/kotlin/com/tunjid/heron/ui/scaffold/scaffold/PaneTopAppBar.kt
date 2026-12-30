@@ -277,11 +277,11 @@ fun PaneScaffoldState.RootDestinationTopAppBar(
 
 @Composable
 fun PaneScaffoldState.PoppableDestinationTopAppBar(
+    onBackPressed: () -> Unit,
     modifier: Modifier = Modifier,
     title: @Composable () -> Unit = {},
     actions: @Composable RowScope.() -> Unit = {},
     transparencyFactor: () -> Float = { 0f },
-    onBackPressed: () -> Unit,
 ) {
     ClickPassThroughToolbar(
         modifier = modifier

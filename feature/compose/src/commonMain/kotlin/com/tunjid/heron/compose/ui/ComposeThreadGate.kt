@@ -31,9 +31,9 @@ import com.tunjid.heron.ui.scaffold.scaffold.PaneScaffoldState
 
 @Composable
 fun PaneScaffoldState.ComposeThreadGate(
-    modifier: Modifier = Modifier,
     interactionSettingsPreference: PostInteractionSettingsPreference?,
     onInteractionSettingsUpdated: (PostInteractionSettingsPreference) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     val threadGateSheetState = rememberPreferenceThreadGateSheetState(
         onDefaultThreadGateUpdated = onInteractionSettingsUpdated,

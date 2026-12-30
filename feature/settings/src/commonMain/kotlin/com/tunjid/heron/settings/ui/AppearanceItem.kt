@@ -35,8 +35,8 @@ expect fun isCompactNavigationSupported(): Boolean
 
 @Composable
 fun AppearanceItem(
-    modifier: Modifier = Modifier,
     onAppearanceClicked: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     SettingsItem(
         modifier = modifier

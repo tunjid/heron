@@ -61,9 +61,9 @@ import org.jetbrains.compose.resources.stringResource
 
 @Composable
 internal fun ComposePostLanguage(
-    modifier: Modifier = Modifier,
     languages: List<String>,
     onLanguagesChanged: (List<String>) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     val sheetState = PostLanguageSheetState.rememberPostLanguageSheetState(
         selected = languages,

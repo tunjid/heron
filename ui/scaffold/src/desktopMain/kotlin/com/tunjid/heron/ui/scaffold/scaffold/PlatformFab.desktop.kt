@@ -22,11 +22,11 @@ import androidx.compose.ui.graphics.vector.ImageVector
 
 @Composable
 internal actual fun PlatformFab(
-    modifier: Modifier,
     expanded: Boolean,
     text: String,
     icon: ImageVector?,
     onClick: () -> Unit,
+    modifier: Modifier,
 ) = CommonFab(
     modifier = modifier,
     expanded = expanded,

@@ -388,11 +388,11 @@ fun Comments(
 
 @Composable
 private fun CommentReplyInput(
-    modifier: Modifier = Modifier,
     paneScaffoldState: PaneScaffoldState,
     inputText: TextFieldValue,
     onTextChanged: (TextFieldValue) -> Unit,
     onSendReply: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     var textFieldFocusState by remember { mutableStateOf(false) }
 

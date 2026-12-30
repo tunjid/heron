@@ -75,7 +75,6 @@ import kotlin.time.Clock
 internal fun PostSearchResults(
     timelineStateHolder: TimelineStateHolder,
     gridState: LazyStaggeredGridState,
-    modifier: Modifier,
     presentation: Timeline.Presentation,
     autoPlayTimelineVideos: Boolean,
     isActivePage: () -> Boolean,
@@ -92,6 +91,7 @@ internal fun PostSearchResults(
     onMuteAccountClicked: (signedInProfileId: ProfileId, profileId: ProfileId) -> Unit,
     onBlockAccountClicked: (signedInProfileId: ProfileId, profileId: ProfileId) -> Unit,
     onDeletePostClicked: (RecordUri) -> Unit,
+    modifier: Modifier,
 ) {
     val timelineState = timelineStateHolder.produceStateWithLifecycle()
     val now = remember { Clock.System.now() }

@@ -189,45 +189,50 @@ private fun MainSection(
                         lookaheadScope = paneScaffoldState,
                         boundsTransform = paneScaffoldState.childBoundsTransform,
                     ),
-            ) {
-                actions(Action.Navigate.To(moderationDestination()))
-            }
+                onModerationSettingsClicked = {
+                    actions(Action.Navigate.To(moderationDestination()))
+                },
+            )
             NotificationSettingsItem(
                 modifier = Modifier
                     .animateBounds(
                         lookaheadScope = paneScaffoldState,
                         boundsTransform = paneScaffoldState.childBoundsTransform,
                     ),
-            ) {
-                actions(Action.Navigate.To(notificationSettingsDestination()))
-            }
+                onNotificationSettingsClicked = {
+                    actions(Action.Navigate.To(notificationSettingsDestination()))
+                },
+            )
             TasksItem(
                 modifier = Modifier
                     .animateBounds(
                         lookaheadScope = paneScaffoldState,
                         boundsTransform = paneScaffoldState.childBoundsTransform,
                     ),
-            ) {
-                actions(Action.Navigate.To(tasksDestination()))
-            }
+                onTasksClicked = {
+                    actions(Action.Navigate.To(tasksDestination()))
+                },
+            )
             if (state.canRunInference) InferenceItem(
                 modifier = Modifier
                     .animateBounds(
                         lookaheadScope = paneScaffoldState,
                         boundsTransform = paneScaffoldState.childBoundsTransform,
                     ),
-            ) {
-                actions(Action.Navigate.To(inferenceDestination()))
-            }
+                onInferenceClicked = {
+                    actions(Action.Navigate.To(inferenceDestination()))
+                },
+            )
             PublicationSubscriptionsItem(
                 modifier = Modifier
                     .animateBounds(
                         lookaheadScope = paneScaffoldState,
                         boundsTransform = paneScaffoldState.childBoundsTransform,
                     ),
-            ) {
-                actions(Action.Navigate.To(standardSubscriptionsDestination()))
-            }
+                onPublicationSubscriptionsClicked = {
+                    actions(Action.Navigate.To(standardSubscriptionsDestination()))
+                },
+            )
             AppearanceItem(
                 modifier = Modifier
                     .animateBounds(
@@ -259,9 +264,10 @@ private fun MainSection(
                         lookaheadScope = paneScaffoldState,
                         boundsTransform = paneScaffoldState.childBoundsTransform,
                     ),
-            ) {
-                actions(Action.SignOut)
-            }
+                onSignOutClicked = {
+                    actions(Action.SignOut)
+                },
+            )
         }
     }
 }

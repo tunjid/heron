@@ -195,10 +195,10 @@ internal fun MediaOverlayText(
 
 @Composable
 private fun SensitiveContentButton(
-    modifier: Modifier,
     icon: ImageVector?,
     label: String,
     onClick: () -> Unit,
+    modifier: Modifier,
 ) {
     FilledTonalButton(
         modifier = modifier,

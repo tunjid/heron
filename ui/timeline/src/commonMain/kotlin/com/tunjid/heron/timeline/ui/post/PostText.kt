@@ -57,10 +57,10 @@ fun PostText(
     post: Post,
     sharedElementPrefix: String,
     paneTransitionScope: PaneTransitionScope,
-    maxLines: Int = Int.MAX_VALUE,
-    modifier: Modifier = Modifier,
     onClick: () -> Unit,
     onLinkTargetClicked: (Post, LinkTarget) -> Unit,
+    modifier: Modifier = Modifier,
+    maxLines: Int = Int.MAX_VALUE,
 ) = with(paneTransitionScope) {
     val maybeExternalLink = (post.embed as? ExternalEmbed)?.uri?.uri
     val text = post.record

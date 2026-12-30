@@ -75,12 +75,12 @@ import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun FeedList(
-    modifier: Modifier = Modifier,
     paneTransitionScope: PaneTransitionScope,
     sharedElementPrefix: String,
     list: FeedList,
     status: Timeline.Home.Status?,
     onListStatusUpdated: (Update.OfList) -> Unit,
+    modifier: Modifier = Modifier,
 ) = with(paneTransitionScope) {
     RecordLayout(
         modifier = modifier,
@@ -172,12 +172,12 @@ fun StarterPack(
 
 @Composable
 fun ExpandedStarterPack(
-    modifier: Modifier = Modifier,
     paneTransitionScope: PaneTransitionScope,
     starterPack: StarterPack,
     sharedElementPrefix: String,
     onListMemberClicked: (ListMember) -> Unit,
     onStarterPackClicked: (StarterPack) -> Unit,
+    modifier: Modifier = Modifier,
 ) = with(paneTransitionScope) {
     OutlinedCard(
         modifier = modifier,

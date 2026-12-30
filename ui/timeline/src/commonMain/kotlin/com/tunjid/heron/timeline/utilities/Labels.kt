@@ -62,12 +62,12 @@ inline fun LabelFlowRow(
 
 @Composable
 inline fun Label(
-    modifier: Modifier = Modifier,
     contentDescription: String,
-    isElevated: Boolean = false,
     crossinline icon: @Composable () -> Unit,
     crossinline description: @Composable () -> Unit,
     crossinline onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    isElevated: Boolean = false,
 ) {
     Row(
         modifier = modifier

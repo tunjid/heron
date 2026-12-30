@@ -39,12 +39,12 @@ import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun FeedGenerator(
-    modifier: Modifier = Modifier,
     paneTransitionScope: PaneTransitionScope,
     sharedElementPrefix: String,
     feedGenerator: FeedGenerator,
     status: Timeline.Home.Status?,
     onFeedGeneratorStatusUpdated: (Update.OfFeedGenerator) -> Unit,
+    modifier: Modifier = Modifier,
 ) = with(paneTransitionScope) {
     RecordLayout(
         modifier = modifier,

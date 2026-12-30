@@ -60,10 +60,10 @@ import org.jetbrains.compose.resources.stringResource
 
 @Composable
 internal fun ConversationSearchResults(
-    modifier: Modifier = Modifier,
     paneScaffoldState: PaneScaffoldState,
     autoCompletedProfiles: List<ProfileWithViewerState>,
     onProfileClicked: (Profile) -> Unit,
+    modifier: Modifier = Modifier,
 ) = with(paneScaffoldState) {
     val topClearance = UiTokens.statusBarHeight + UiTokens.toolbarHeight + 8.dp
     val tabsOffsetNestedScrollConnection = rememberAccumulatedOffsetNestedScrollConnection(

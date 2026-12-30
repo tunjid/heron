@@ -72,9 +72,9 @@ import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun LinkEditor(
-    modifier: Modifier = Modifier,
     links: List<EditableLink>,
     onLinksChanged: (List<EditableLink>) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     val sheetState = rememberProfileLinkSheetState(
         onLinkSaved = { original, saved ->
@@ -182,11 +182,11 @@ fun LinkEditor(
 
 @Composable
 private fun LinkChip(
-    modifier: Modifier = Modifier,
     dragAndDropState: DragAndDropSelectorState<EditableLink>,
     link: EditableLink,
     onClick: () -> Unit,
     onRemove: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     JiggleBox(
         modifier = modifier,

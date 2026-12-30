@@ -395,8 +395,8 @@ private fun InfoBanner() {
 private fun SelectionCard(
     text: String,
     selected: Boolean,
-    modifier: Modifier = Modifier,
     onClick: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     Row(
         modifier = modifier

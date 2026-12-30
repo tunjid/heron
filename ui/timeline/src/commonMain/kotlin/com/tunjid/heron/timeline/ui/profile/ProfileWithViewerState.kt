@@ -64,7 +64,6 @@ import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun ProfileWithViewerState(
-    modifier: Modifier,
     paneTransitionScope: PaneTransitionScope,
     signedInProfileId: ProfileId?,
     profile: Profile,
@@ -72,6 +71,7 @@ fun ProfileWithViewerState(
     profileSharedElementKey: (Profile) -> Any,
     onProfileClicked: (Profile) -> Unit,
     onViewerStateClicked: (ProfileViewerState?) -> Unit,
+    modifier: Modifier,
 ) = with(paneTransitionScope) {
     val profileClicked = {
         onProfileClicked(profile)

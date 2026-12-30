@@ -170,8 +170,8 @@ fun Conversation(
     paneScaffoldState: PaneScaffoldState,
     signedInProfileId: ProfileId?,
     conversation: Conversation,
-    modifier: Modifier = Modifier,
     onConversationClicked: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     Row(
         modifier = modifier

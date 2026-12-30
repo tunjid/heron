@@ -45,10 +45,10 @@ import com.tunjid.tiler.compose.PivotedTilingEffect
 internal fun StarterPackSearchResults(
     stateHolder: SearchScreenStateHolders.StarterPacks,
     listState: LazyListState,
-    modifier: Modifier,
     paneScaffoldState: PaneScaffoldState,
     onStarterPackClicked: (StarterPack, String) -> Unit,
     onListMemberClicked: (ListMember, String) -> Unit,
+    modifier: Modifier,
 ) {
     val state = stateHolder.produceStateWithLifecycle() as SearchState.OfStarterPacks
     LazyColumn(

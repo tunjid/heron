@@ -45,7 +45,6 @@ import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun FollowRow(
-    modifier: Modifier = Modifier,
     paneTransitionScope: PaneTransitionScope,
     now: Instant,
     item: NotificationItem,
@@ -53,6 +52,7 @@ fun FollowRow(
     signedInProfileId: ProfileId?,
     onProfileClicked: (NotificationItem, Profile) -> Unit,
     onViewerStateClicked: (ProfileWithViewerState) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     NotificationAggregateScaffold(
         paneTransitionScope = paneTransitionScope,

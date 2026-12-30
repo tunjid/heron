@@ -234,9 +234,10 @@ internal fun ThreadedPost(
                                 lookaheadScope = presentationLookaheadScope,
                                 boundsTransform = paneTransitionScope.childBoundsTransform,
                             ),
-                    ) {
-                        maxNodes += DefaultMaxPostsInLinearThread
-                    }
+                        onClick = {
+                            maxNodes += DefaultMaxPostsInLinearThread
+                        },
+                    )
                 }
             }
         }
@@ -245,8 +246,8 @@ internal fun ThreadedPost(
 
 @Composable
 private fun BrokenTimeline(
-    modifier: Modifier = Modifier,
     onClick: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     val interactionSource = remember { MutableInteractionSource() }
     Column(
@@ -304,8 +305,8 @@ private fun BrokenTimeline(
 
 @Composable
 private fun ShowMore(
-    modifier: Modifier = Modifier,
     onClick: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     Row(
         modifier = modifier

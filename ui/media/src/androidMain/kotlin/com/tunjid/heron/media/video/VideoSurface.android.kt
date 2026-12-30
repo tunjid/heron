@@ -63,22 +63,23 @@ internal fun VideoSurface(
             .clip(shape)
             .onSizeChanged { surfaceSize = it },
         transform = videoMatrix,
-    ) {
-        onSurface { createdSurface, initialWidth, initialHeight ->
-            surfaceSize = IntSize(initialWidth, initialHeight)
-            createdSurface.onChanged { width, height ->
-                surfaceSize = IntSize(width, height)
-            }
-            createdSurface.onDestroyed {
-                updatedPlayer.value?.setVideoSurface(null)
-            }
-            snapshotFlow { updatedPlayer.value }
-                .filterNotNull()
-                .collectLatest {
-                    it.setVideoSurface(createdSurface)
+        onInit = {
+            onSurface { createdSurface, initialWidth, initialHeight ->
+                surfaceSize = IntSize(initialWidth, initialHeight)
+                createdSurface.onChanged { width, height ->
+                    surfaceSize = IntSize(width, height)
                 }
-        }
-    }
+                createdSurface.onDestroyed {
+                    updatedPlayer.value?.setVideoSurface(null)
+                }
+                snapshotFlow { updatedPlayer.value }
+                    .filterNotNull()
+                    .collectLatest {
+                        it.setVideoSurface(createdSurface)
+                    }
+            }
+        },
+    )
 
     if (videoSize.height != 0 && videoSize.width != 0 && surfaceSize.height != 0 && surfaceSize.width != 0) {
         // Recalculate the video matrix

@@ -43,13 +43,13 @@ import kotlin.time.Instant
 
 @Composable
 fun FeedThreadItem(
-    modifier: Modifier = Modifier,
     now: Instant,
     post: Post,
     onProfileClicked: Post?.(Profile) -> Unit,
     onPostMediaClicked: (Post, Embed.Media, Int) -> Unit,
     onOpenPost: (Post) -> Unit,
     onReplyToPost: (Post) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     Column(modifier = modifier.padding(top = 16.dp)) {
         Row(

@@ -27,8 +27,8 @@ import org.jetbrains.compose.resources.stringResource
 fun <T : Filter.Comparator> ComparatorDropdown(
     selected: T,
     options: List<T>,
-    modifier: Modifier = Modifier,
     onSelect: (T) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     Dropdown(
         label = stringResource(Res.string.comparator_label),

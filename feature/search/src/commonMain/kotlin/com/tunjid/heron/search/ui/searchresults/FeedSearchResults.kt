@@ -46,11 +46,11 @@ import com.tunjid.tiler.compose.PivotedTilingEffect
 internal fun FeedSearchResults(
     stateHolder: SearchScreenStateHolders.Feeds,
     listState: LazyListState,
-    modifier: Modifier,
     paneScaffoldState: PaneScaffoldState,
     timelineRecordUrisToPinnedStatus: Map<RecordUri?, Boolean>,
     onFeedGeneratorClicked: (FeedGenerator, String) -> Unit,
     onTimelineUpdateClicked: (Timeline.Update) -> Unit,
+    modifier: Modifier,
 ) {
     val state = stateHolder.produceStateWithLifecycle() as SearchState.OfFeedGenerators
     LazyColumn(

@@ -58,9 +58,9 @@ import org.jetbrains.compose.resources.stringResource
 
 @Composable
 internal fun ProfileActionsMenu(
-    modifier: Modifier = Modifier,
     items: List<ProfileActionMenu>,
     onItemClicked: (ProfileActionMenu.Item) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     var expanded by remember { mutableStateOf(false) }
 

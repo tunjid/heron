@@ -12,8 +12,8 @@ import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun InferenceItem(
-    modifier: Modifier = Modifier,
     onInferenceClicked: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     SettingsItem(
         modifier = modifier

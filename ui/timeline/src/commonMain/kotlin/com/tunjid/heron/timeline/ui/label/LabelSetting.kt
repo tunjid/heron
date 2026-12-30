@@ -49,9 +49,9 @@ fun LabelSetting(
     labelDescription: String?,
     selectedVisibility: Label.Visibility,
     visibilities: List<Label.Visibility>,
-    modifier: Modifier = Modifier,
     visibilityStringResource: (Label.Visibility) -> StringResource,
     onVisibilityChanged: (Label.Visibility) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     val latchedVisibilityState = rememberLatchedState(selectedVisibility)
     Column(

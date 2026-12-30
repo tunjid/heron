@@ -217,10 +217,10 @@ private fun GifCategories(
 
 @Composable
 private fun GifGrid(
-    modifier: Modifier = Modifier,
     pickerState: GifPickerState,
     onAction: (GifPickerAction) -> Unit,
     onGifClicked: (Gif) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     val gridState = rememberLazyStaggeredGridState()
     val density = LocalDensity.current
@@ -280,9 +280,9 @@ private fun GifGrid(
 
 @Composable
 private fun GifCell(
-    modifier: Modifier = Modifier,
     gif: Gif,
     onClick: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     val media = gif.tinyGif ?: gif.gif
     AsyncImage(

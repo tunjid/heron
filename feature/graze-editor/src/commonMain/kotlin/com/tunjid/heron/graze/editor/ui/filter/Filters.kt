@@ -228,10 +228,10 @@ fun ChipFilter(
 
 @Composable
 fun UnsupportedFilter(
-    modifier: Modifier = Modifier,
     title: String,
-    tint: Color = Color.Unspecified,
     onRemove: () -> Unit,
+    modifier: Modifier = Modifier,
+    tint: Color = Color.Unspecified,
 ) {
     FilterCard(
         modifier = modifier,
@@ -336,14 +336,14 @@ fun FilterTextChips(
 
 @Composable
 fun <T> FilterTextChips(
-    modifier: Modifier = Modifier,
-    buttonStringResource: StringResource = Res.string.add_item,
     onItemsUpdated: (List<T>) -> Unit,
     items: List<T>,
     itemToString: (T) -> String,
-    itemToDisplayText: (T) -> String = itemToString,
     onEditClicked: (T) -> Unit,
     onAddClicked: () -> Unit,
+    modifier: Modifier = Modifier,
+    buttonStringResource: StringResource = Res.string.add_item,
+    itemToDisplayText: (T) -> String = itemToString,
 ) {
     LookaheadScope {
         FlowRow(

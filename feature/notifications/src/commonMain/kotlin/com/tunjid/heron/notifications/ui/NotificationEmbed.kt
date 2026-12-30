@@ -40,13 +40,13 @@ import kotlin.time.Clock
 
 @Composable
 fun NotificationEmbed(
-    modifier: Modifier = Modifier,
     item: NotificationItem.OfPost,
     paneTransitionScope: PaneTransitionScope,
     onPostMediaClicked: (NotificationItem.OfPost, Embed.Media, Int, Post?) -> Unit,
     onLinkTargetClicked: (NotificationItem, LinkTarget) -> Unit,
     onEmbeddedRecordClicked: (NotificationItem.OfPost, Record, Post?) -> Unit,
     onQuotedProfileClicked: (NotificationItem.OfPost, Post, Profile) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     val post = item.post
     if (post.nativeEmbeddedRecord == null && post.embed == null) return

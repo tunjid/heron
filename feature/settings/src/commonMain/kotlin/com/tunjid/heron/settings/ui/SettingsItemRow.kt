@@ -185,11 +185,11 @@ fun ExpandableSettingsItemRow(
 
 @Composable
 fun SettingsToggleItem(
-    modifier: Modifier = Modifier,
     text: String,
     enabled: Boolean,
     checked: Boolean,
     onCheckedChange: (Boolean) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     val latchedCheckedState = rememberLatchedState(checked)
 
@@ -233,12 +233,12 @@ fun SettingsToggleItem(
 
 @Composable
 fun <T> SettingsRadioButtons(
-    modifier: Modifier = Modifier,
     title: StringResource,
     selectedItem: T,
     items: List<T>,
     itemStringResource: (T) -> StringResource,
     onItemClicked: (T) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     val latchedCheckedState = rememberLatchedState(selectedItem)
 

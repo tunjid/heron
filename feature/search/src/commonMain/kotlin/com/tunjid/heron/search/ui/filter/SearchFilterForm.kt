@@ -494,7 +494,6 @@ private fun DateField(
 
 @Composable
 private fun PersonGroupCard(
-    modifier: Modifier = Modifier,
     group: SearchFilter.PersonGroup,
     resolveHandle: (ProfileId) -> String,
     onModeChanged: (SearchFilter.PersonGroup.Mode) -> Unit,
@@ -502,6 +501,7 @@ private fun PersonGroupCard(
     onAddPeople: () -> Unit,
     onRemovePerson: (ProfileId) -> Unit,
     onRemoveGroup: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     OutlinedCard(
         modifier = modifier

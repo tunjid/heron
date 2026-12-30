@@ -48,7 +48,6 @@ import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun FeedGeneratorLikeRow(
-    modifier: Modifier = Modifier,
     paneTransitionScope: PaneTransitionScope,
     now: Instant,
     item: NotificationItem,
@@ -57,6 +56,7 @@ fun FeedGeneratorLikeRow(
     onProfileClicked: (NotificationItem, Profile) -> Unit,
     onViewerStateClicked: (ProfileWithViewerState) -> Unit,
     onFeedGeneratorClicked: (FeedGenerator) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     NotificationAggregateScaffold(
         paneTransitionScope = paneTransitionScope,

@@ -55,11 +55,11 @@ import platform.UIKit.UIView
 
 @Composable
 internal actual fun PlatformFab(
-    modifier: Modifier,
     expanded: Boolean,
     text: String,
     icon: ImageVector?,
     onClick: () -> Unit,
+    modifier: Modifier,
 ) {
     if (!isIos26OrLater()) {
         CommonFab(

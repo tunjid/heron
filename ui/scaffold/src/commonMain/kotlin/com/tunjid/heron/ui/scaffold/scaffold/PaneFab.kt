@@ -87,14 +87,14 @@ import kotlinx.coroutines.launch
 
 @Composable
 fun PaneScaffoldState.PaneFab(
-    modifier: Modifier = Modifier,
-    enterTransition: EnterTransition = DefaultEnterTransition,
-    exitTransition: ExitTransition = DefaultExitTransition,
-    enabled: Boolean = true,
     text: String,
     icon: ImageVector?,
     expanded: Boolean,
     onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enterTransition: EnterTransition = DefaultEnterTransition,
+    exitTransition: ExitTransition = DefaultExitTransition,
+    enabled: Boolean = true,
 ) {
     val density = LocalDensity.current
     val sharedContentState = rememberSharedContentState(
@@ -181,11 +181,11 @@ fun PaneScaffoldState.PaneFab(
 
 @Composable
 internal fun CommonFab(
-    modifier: Modifier,
     expanded: Boolean,
     text: String,
     icon: ImageVector?,
     onClick: () -> Unit,
+    modifier: Modifier,
 ) {
     FloatingActionButton(
         modifier = modifier,

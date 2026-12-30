@@ -45,9 +45,9 @@ import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun PaneScaffoldState.TopAppBarFab(
-    modifier: Modifier = Modifier,
     state: State,
     onCreatePost: (Action.CreatePost) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     AppBarIconButton(
         modifier = modifier
@@ -69,9 +69,9 @@ fun PaneScaffoldState.TopAppBarFab(
 
 @Composable
 fun PaneScaffoldState.ComposePostFabRow(
-    modifier: Modifier,
     state: State,
     onAction: (Action) -> Unit,
+    modifier: Modifier,
 ) {
     Row(
         modifier = modifier
@@ -109,9 +109,9 @@ fun PaneScaffoldState.ComposePostFabRow(
 
 @Composable
 private fun PaneScaffoldState.ComposePostFab(
-    modifier: Modifier = Modifier,
     state: State,
     onCreatePost: (Action.CreatePost) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     PaneFab(
         modifier = modifier

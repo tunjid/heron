@@ -137,11 +137,11 @@ fun AccountSwitchingItem(
 private fun MultiSessionLayout(
     paneTransitionScope: PaneTransitionScope,
     animatedVisibilityScope: AnimatedVisibilityScope,
-    modifier: Modifier = Modifier,
     accountSwitchState: AccountSwitchState,
     onAddAccountClick: () -> Unit,
     onAccountSelected: (SessionSummary) -> Unit,
     onExpansionToggled: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     Column(
         modifier = modifier

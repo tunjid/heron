@@ -62,10 +62,10 @@ import com.tunjid.treenav.compose.UpdatedMovableStickySharedElementOf
 internal fun AutoCompleteProfileSearchResults(
     paneTransitionScope: PaneScaffoldState,
     isRootQuery: Boolean,
-    modifier: Modifier = Modifier,
     results: List<SearchResult.OfProfile>,
     onProfileClicked: (Profile, String) -> Unit,
     onViewerStateClicked: (ProfileWithViewerState) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     LazyColumn(
         modifier = modifier
@@ -102,10 +102,10 @@ internal fun AutoCompleteProfileSearchResults(
 internal fun ProfileSearchResults(
     stateHolder: SearchScreenStateHolders.Profiles,
     listState: LazyListState,
-    modifier: Modifier,
     paneScaffoldState: PaneScaffoldState,
     onProfileClicked: (Profile, String) -> Unit,
     onViewerStateClicked: (SearchResult.OfProfile) -> Unit,
+    modifier: Modifier,
 ) {
     val state = stateHolder.produceStateWithLifecycle() as SearchState.OfProfiles
     LazyColumn(

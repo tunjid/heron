@@ -65,9 +65,9 @@ import platform.UIKit.UIViewAnimationOptionTransitionCrossDissolve
 
 @Composable
 internal actual fun PaneScaffoldState.PlatformNavigationBar(
-    modifier: Modifier,
     status: BottomNavStatus,
     onNavItemReselected: () -> Boolean,
+    modifier: Modifier,
 ) {
     if (!isIos26OrLater()) {
         CommonNavigationBar(

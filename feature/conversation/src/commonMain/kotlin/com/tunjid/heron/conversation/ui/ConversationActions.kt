@@ -44,11 +44,11 @@ import org.jetbrains.compose.resources.stringResource
  */
 @Composable
 internal fun ConversationOverflowMenu(
-    modifier: Modifier = Modifier,
     conversation: Conversation?,
     onAccept: () -> Unit,
     onLeave: () -> Unit,
     onToggleMute: (Boolean) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     conversation ?: return
     Box(

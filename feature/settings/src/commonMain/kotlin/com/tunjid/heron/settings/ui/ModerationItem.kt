@@ -28,8 +28,8 @@ import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun ModerationItem(
-    modifier: Modifier = Modifier,
     onModerationSettingsClicked: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     SettingsItem(
         modifier = modifier

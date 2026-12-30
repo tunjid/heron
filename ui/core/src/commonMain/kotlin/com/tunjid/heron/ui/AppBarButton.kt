@@ -80,13 +80,13 @@ fun AppBarIconButton(
 
 @Composable
 fun AppBarIconButton(
-    modifier: Modifier = Modifier,
     icon: ImageVector,
     iconDescription: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
     enabled: Boolean = true,
     tint: Color = MaterialTheme.colorScheme.primary,
     colors: CardColors = CardDefaults.elevatedCardColors(),
-    onClick: () -> Unit,
 ) {
     val toolTipState = rememberTooltipState()
     val interactionSource = remember { MutableInteractionSource() }

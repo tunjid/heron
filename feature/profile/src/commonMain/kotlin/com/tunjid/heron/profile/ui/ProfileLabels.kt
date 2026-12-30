@@ -58,13 +58,13 @@ import org.jetbrains.compose.resources.stringResource
 
 @Composable
 internal fun ProfileLabels(
-    modifier: Modifier = Modifier,
     adultContentEnabled: Boolean,
     viewerState: ProfileViewerState?,
     labels: List<Label>,
     labelers: Labelers,
     contentLabelPreferences: ContentLabelPreferences,
     onLabelerSummaryClicked: (AppliedLabels.LabelerSummary) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     val languageTag = Locale.current.toLanguageTag()
     var selectedLabel by remember {

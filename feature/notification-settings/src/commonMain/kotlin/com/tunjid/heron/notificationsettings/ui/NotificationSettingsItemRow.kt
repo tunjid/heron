@@ -259,11 +259,11 @@ internal fun ExpandableSettingsItemRow(
 
 @Composable
 fun SettingsToggleItem(
-    modifier: Modifier = Modifier,
     text: String,
     enabled: Boolean,
     checked: Boolean,
     onCheckedChange: (Boolean) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     Row(
         modifier = SettingsItemClipModifier

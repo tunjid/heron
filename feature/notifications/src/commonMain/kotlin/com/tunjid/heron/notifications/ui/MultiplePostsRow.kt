@@ -59,7 +59,6 @@ import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun MultiplePostsRow(
-    modifier: Modifier = Modifier,
     paneTransitionScope: PaneTransitionScope,
     now: Instant,
     item: NotificationItem,
@@ -69,6 +68,7 @@ fun MultiplePostsRow(
     signedInProfileId: ProfileId?,
     onProfileClicked: (NotificationItem, Profile) -> Unit,
     onViewerStateClicked: (ProfileWithViewerState) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     NotificationAggregateScaffold(
         paneTransitionScope = paneTransitionScope,

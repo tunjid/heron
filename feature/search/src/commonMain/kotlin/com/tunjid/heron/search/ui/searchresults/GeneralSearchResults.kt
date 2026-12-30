@@ -88,7 +88,6 @@ import org.jetbrains.compose.resources.stringResource
 
 @Composable
 internal fun GeneralSearchResults(
-    modifier: Modifier = Modifier,
     pagerState: PagerState,
     state: State,
     paneScaffoldState: PaneScaffoldState,
@@ -110,6 +109,7 @@ internal fun GeneralSearchResults(
     onBlockAccountClicked: (signedInProfileId: ProfileId, profileId: ProfileId) -> Unit,
     onDeletePostClicked: (RecordUri) -> Unit,
     onPresentationSelected: (Timeline.Presentation) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     val scope = rememberCoroutineScope()
     var tabsCollapsed by rememberSaveable {

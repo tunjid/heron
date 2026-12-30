@@ -23,10 +23,10 @@ import com.tunjid.heron.ui.shapes.Circle
 
 @Composable
 fun ProfileApps(
-    modifier: Modifier = Modifier,
     paneScaffoldState: PaneScaffoldState,
     apps: List<AtmosphereApp>,
     onAppClicked: (AtmosphereApp) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     LazyRow(
         modifier = modifier,
@@ -48,10 +48,10 @@ fun ProfileApps(
 
 @Composable
 private fun ProfileApp(
-    modifier: Modifier = Modifier,
     paneScaffoldState: PaneScaffoldState,
     app: AtmosphereApp,
     onAppClicked: (AtmosphereApp) -> Unit,
+    modifier: Modifier = Modifier,
 ) = with(paneScaffoldState) {
     ElevatedAssistChip(
         modifier = modifier,

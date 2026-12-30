@@ -41,11 +41,11 @@ import kotlinx.coroutines.launch
  */
 @Composable
 internal fun EmbeddedExternalSurface(
+    onInit: AndroidExternalSurfaceScope.() -> Unit,
     modifier: Modifier = Modifier,
     isOpaque: Boolean = true,
     surfaceSize: IntSize = IntSize.Zero,
     transform: Matrix? = null,
-    onInit: AndroidExternalSurfaceScope.() -> Unit,
 ) {
     val state = rememberEmbeddedExternalSurfaceState()
 
