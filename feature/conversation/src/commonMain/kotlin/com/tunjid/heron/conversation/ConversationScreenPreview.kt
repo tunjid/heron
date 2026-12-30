@@ -84,9 +84,9 @@ private fun PreviewConversation() {
 @Preview(name = "Direct messages - font 1.0x", fontScale = 1f, widthDp = 360)
 @Preview(name = "Direct messages - font 1.5x", fontScale = 1.5f, widthDp = 360)
 @Preview(name = "Direct messages - font 2.0x", fontScale = 2f, widthDp = 360)
-annotation class FontScalePreviews
+annotation class PreviewFontScales
 
-@FontScalePreviews
+@PreviewFontScales
 @Composable
 internal fun ConversationPreview() {
     PreviewConversation()

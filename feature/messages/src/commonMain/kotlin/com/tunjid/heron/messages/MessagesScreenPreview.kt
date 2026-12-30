@@ -107,17 +107,17 @@ private fun PreviewMessageList(rowHeight: Dp?) {
 @Preview(name = "Compact width 320dp", widthDp = 320)
 @Preview(name = "Phone width 360dp", widthDp = 360)
 @Preview(name = "Expanded width 480dp", widthDp = 480)
-annotation class MessageListPreviews
+annotation class PreviewMessageListWidths
 
 /** Reproduces the reported bug: the fixed 68dp row clips the summary line. */
-@MessageListPreviews
+@PreviewMessageListWidths
 @Composable
 internal fun MessageListFixedHeightPreview() {
     PreviewMessageList(rowHeight = 68.dp)
 }
 
 /** Same rows with heightIn(min = 68dp) — the summary is no longer clipped. */
-@MessageListPreviews
+@PreviewMessageListWidths
 @Composable
 internal fun MessageListMinHeightPreview() {
     PreviewMessageList(rowHeight = null)

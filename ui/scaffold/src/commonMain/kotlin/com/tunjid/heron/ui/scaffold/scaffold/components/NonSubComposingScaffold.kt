@@ -82,11 +82,11 @@ fun NonSubComposingScaffold(
 private inline fun ScaffoldLayout(
     fabPosition: FabPosition,
     crossinline topBar: @Composable () -> Unit,
-    crossinline content: @Composable (PaddingValues) -> Unit,
     crossinline snackbar: @Composable () -> Unit,
     crossinline fab: @Composable () -> Unit,
     contentWindowInsets: WindowInsets,
     crossinline bottomBar: @Composable () -> Unit,
+    crossinline content: @Composable (PaddingValues) -> Unit,
 ) {
     // Create the backing value for the content padding
     // These values will be updated during measurement, but before subcomposing the body content

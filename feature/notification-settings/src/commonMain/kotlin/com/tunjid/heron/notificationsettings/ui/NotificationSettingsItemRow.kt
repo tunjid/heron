@@ -185,10 +185,10 @@ internal fun SettingsItemRow(
 internal fun ExpandableSettingsItemRow(
     title: String,
     icon: ImageVector,
+    status: @Composable () -> Unit,
     modifier: Modifier = Modifier,
     titleColor: Color = MaterialTheme.colorScheme.onSurface,
     content: @Composable ColumnScope.() -> Unit = {},
-    status: @Composable () -> Unit,
 ) {
     var isExpanded by rememberSaveable { mutableStateOf(false) }
 

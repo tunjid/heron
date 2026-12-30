@@ -33,12 +33,12 @@ import kotlin.math.round
 import kotlinx.coroutines.flow.distinctUntilChanged
 
 @Composable
-fun LazyStaggeredGridState.interpolatedVisibleIndexEffect(
+fun LazyStaggeredGridState.InterpolatedVisibleIndexEffect(
     denominator: Int,
     itemsAvailable: Int,
     onIndex: (Float) -> Unit,
 ) {
-    interpolatedVisibleIndexEffect(
+    InterpolatedVisibleIndexEffect(
         scrollableState = this,
         itemsAvailable = itemsAvailable,
         denominator = denominator,
@@ -49,12 +49,12 @@ fun LazyStaggeredGridState.interpolatedVisibleIndexEffect(
 }
 
 @Composable
-fun LazyListState.interpolatedVisibleIndexEffect(
+fun LazyListState.InterpolatedVisibleIndexEffect(
     denominator: Int,
     itemsAvailable: Int,
     onIndex: (Float) -> Unit,
 ) {
-    interpolatedVisibleIndexEffect(
+    InterpolatedVisibleIndexEffect(
         scrollableState = this,
         itemsAvailable = itemsAvailable,
         denominator = denominator,
@@ -65,12 +65,12 @@ fun LazyListState.interpolatedVisibleIndexEffect(
 }
 
 @Composable
-fun PagerState.interpolatedVisibleIndexEffect(
+fun PagerState.InterpolatedVisibleIndexEffect(
     denominator: Int,
     itemsAvailable: Int,
     onIndex: (Float) -> Unit,
 ) {
-    interpolatedVisibleIndexEffect(
+    InterpolatedVisibleIndexEffect(
         scrollableState = this,
         itemsAvailable = itemsAvailable,
         denominator = denominator,
@@ -81,7 +81,7 @@ fun PagerState.interpolatedVisibleIndexEffect(
 }
 
 @Composable
-private fun <T : ScrollableState> interpolatedVisibleIndexEffect(
+private fun <T : ScrollableState> InterpolatedVisibleIndexEffect(
     scrollableState: T,
     itemsAvailable: Int,
     denominator: Int,
