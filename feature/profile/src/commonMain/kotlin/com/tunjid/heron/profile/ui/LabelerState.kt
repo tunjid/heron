@@ -33,7 +33,7 @@ import heron.feature.profile.generated.resources.subscribed
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
-fun LabelerState(
+internal fun LabelerState(
     isSubscribed: Boolean,
     onClick: () -> Unit,
 ) {

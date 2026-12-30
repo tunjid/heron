@@ -32,7 +32,7 @@ import heron.feature.settings.generated.resources.timeline_preferences_reposts
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
-fun FeedPreferencesSection(
+internal fun FeedPreferencesSection(
     feedPreference: FeedPreference,
     onFeedPreferenceUpdate: (FeedPreference) -> Unit,
 ) {

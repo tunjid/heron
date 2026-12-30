@@ -56,8 +56,11 @@ fun PostHeadline(
     paneTransitionScope: PaneTransitionScope,
     onPostClick: () -> Unit,
     onAuthorClick: () -> Unit,
+    modifier: Modifier = Modifier,
 ) = with(paneTransitionScope) {
-    Column {
+    Column(
+        modifier = modifier,
+    ) {
         val primaryText = author.displayName ?: author.handle.id
         val secondaryText = author.handle.id.takeUnless { it == primaryText }
 

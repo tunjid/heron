@@ -1190,7 +1190,7 @@ private fun ProfileStats(
 }
 
 @Composable
-fun Statistic(
+private fun Statistic(
     value: Long,
     description: String,
     onClick: () -> Unit,

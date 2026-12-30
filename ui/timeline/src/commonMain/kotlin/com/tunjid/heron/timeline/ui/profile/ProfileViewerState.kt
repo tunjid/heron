@@ -45,6 +45,7 @@ fun ProfileViewerState(
     viewerState: ProfileViewerState?,
     isSignedInProfile: Boolean,
     onClick: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     val follows = viewerState.isFollowing
     val latchedStatus = rememberLatchedState(
@@ -60,7 +61,7 @@ fun ProfileViewerState(
         },
     )
     if (!viewerState.isBlocked && !viewerState.isBlockedBy) FilterChip(
-        modifier = Modifier
+        modifier = modifier
             .animateContentSize(),
         selected = latchedStatus.value == FollowStatus.Following,
         onClick = {

@@ -301,7 +301,7 @@ fun SettingsToggleItem(
 }
 
 @Composable
-fun NotificationStatusText(
+internal fun NotificationStatusText(
     preference: NotificationPreferences.Preference.Filterable,
 ) {
     val off = stringResource(Res.string.off)
@@ -336,7 +336,7 @@ fun NotificationStatusText(
 }
 
 @Composable
-fun CombinedNotificationStatusText(
+internal fun CombinedNotificationStatusText(
     item: NotificationSettingItem,
 ) {
     val statusRes = when (item) {

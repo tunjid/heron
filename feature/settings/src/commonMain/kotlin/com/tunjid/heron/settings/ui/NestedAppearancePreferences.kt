@@ -52,7 +52,7 @@ import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
-fun AppearanceSection(
+internal fun AppearanceSection(
     signedInProfilePreferences: Preferences,
     setCurrentThemeOrdinal: (Int) -> Unit,
     setDarkThemeConfigOrdinal: (Int) -> Unit,

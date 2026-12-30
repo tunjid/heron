@@ -32,7 +32,7 @@ import heron.ui.core.generated.resources.timeline_thread_top_first
 import org.jetbrains.compose.resources.StringResource
 
 @Composable
-fun ThreadPreferencesSection(
+internal fun ThreadPreferencesSection(
     threadViewPreference: ThreadViewPreference?,
     onPreferenceUpdate: (ThreadViewPreference) -> Unit,
 ) {
