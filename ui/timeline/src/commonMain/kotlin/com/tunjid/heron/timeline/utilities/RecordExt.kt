@@ -86,6 +86,7 @@ fun EmbeddedRecord(
                 paneTransitionScope = paneTransitionScope,
                 now = now,
                 quotedPost = record,
+                editedSinceQuoted = false,
                 appliedLabels = appliedLabels,
                 sharedElementPrefix = sharedElementPrefix,
                 onClick = {

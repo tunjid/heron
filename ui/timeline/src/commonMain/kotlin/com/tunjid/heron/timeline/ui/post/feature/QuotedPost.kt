@@ -27,6 +27,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.shape.PolygonShape
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -64,6 +66,7 @@ import com.tunjid.heron.timeline.utilities.icon
 import com.tunjid.heron.ui.PaneTransitionScope
 import com.tunjid.heron.ui.shapes.Circle
 import heron.ui.timeline.generated.resources.Res
+import heron.ui.timeline.generated.resources.edited_after_quoted
 import heron.ui.timeline.generated.resources.sensitive_media
 import kotlin.time.Clock
 import kotlin.time.Instant
@@ -74,6 +77,7 @@ internal fun QuotedPost(
     modifier: Modifier = Modifier,
     now: Instant,
     quotedPost: Post,
+    editedSinceQuoted: Boolean,
     sharedElementPrefix: String,
     appliedLabels: AppliedLabels,
     paneTransitionScope: PaneTransitionScope,
@@ -125,6 +129,7 @@ internal fun QuotedPost(
                 PostHeadline(
                     now = now,
                     createdAt = quotedPost.record?.createdAt ?: remember { Clock.System.now() },
+                    editedAt = quotedPost.editedAt,
                     author = author,
                     postId = quotedPost.cid,
                     sharedElementPrefix = sharedElementPrefix,
@@ -214,6 +219,13 @@ internal fun QuotedPost(
                     null -> Unit
                 }
             }
+            if (editedSinceQuoted) Text(
+                modifier = Modifier
+                    .padding(top = 8.dp),
+                text = stringResource(Res.string.edited_after_quoted),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.outline,
+            )
         }
     }
 }

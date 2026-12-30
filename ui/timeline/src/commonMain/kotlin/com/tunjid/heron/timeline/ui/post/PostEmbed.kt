@@ -74,6 +74,7 @@ fun PostEmbed(
     now: Instant,
     embed: Embed?,
     nativeEmbeddedRecord: Record.Embeddable.Native?,
+    embeddedRecordReference: Record.Reference?,
     externalEmbeddedRecord: Record.Embeddable.External?,
     postUri: PostUri,
     isBlurred: Boolean,
@@ -187,6 +188,11 @@ fun PostEmbed(
                         else -> QuotedPost(
                             now = now,
                             quotedPost = nativeEmbeddedRecord,
+                            // A quote pins the version it quoted, so a different CID after an
+                            // edit means the quoted post changed since.
+                            editedSinceQuoted = nativeEmbeddedRecord.editedAt != null &&
+                                embeddedRecordReference?.id != null &&
+                                embeddedRecordReference.id?.id != nativeEmbeddedRecord.cid.id,
                             sharedElementPrefix = recordSharedElementPrefix,
                             appliedLabels = remember(
                                 appliedLabels,

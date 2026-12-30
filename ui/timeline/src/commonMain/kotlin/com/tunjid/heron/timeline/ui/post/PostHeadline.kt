@@ -23,8 +23,12 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.tunjid.heron.data.core.models.Profile
@@ -33,13 +37,19 @@ import com.tunjid.heron.timeline.ui.TimeDelta
 import com.tunjid.heron.timeline.ui.profile.ProfileHandle
 import com.tunjid.heron.timeline.ui.profile.ProfileName
 import com.tunjid.heron.ui.PaneTransitionScope
+import com.tunjid.heron.ui.icons.HeronIcons
+import com.tunjid.heron.ui.icons.regular.Edit
 import com.tunjid.heron.ui.modifiers.shapedClickable
+import heron.ui.timeline.generated.resources.Res
+import heron.ui.timeline.generated.resources.edited
 import kotlin.time.Instant
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun PostHeadline(
     now: Instant,
     createdAt: Instant,
+    editedAt: Instant?,
     author: Profile,
     postId: PostId,
     sharedElementPrefix: String,
@@ -82,6 +92,14 @@ fun PostHeadline(
             TimeDelta(
                 modifier = Modifier.alignByBaseline(),
                 delta = now - createdAt,
+            )
+            if (editedAt != null) Icon(
+                modifier = Modifier
+                    .align(Alignment.CenterVertically)
+                    .size(14.dp),
+                imageVector = HeronIcons.Regular.Edit,
+                contentDescription = stringResource(Res.string.edited),
+                tint = MaterialTheme.colorScheme.outline,
             )
         }
         if (secondaryText != null) {

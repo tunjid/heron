@@ -59,6 +59,7 @@ fun NotificationEmbed(
         now = remember { Clock.System.now() },
         embed = post.embed,
         nativeEmbeddedRecord = post.nativeEmbeddedRecord,
+        embeddedRecordReference = post.record?.embeddedRecordReference,
         externalEmbeddedRecord = post.externalEmbeddedRecord,
         postUri = post.uri,
         isBlurred = false,
