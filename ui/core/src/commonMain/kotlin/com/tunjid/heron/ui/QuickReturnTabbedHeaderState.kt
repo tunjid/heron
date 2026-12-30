@@ -86,7 +86,7 @@ fun QuickReturnTabbedHeaderState.PagerTopGapCloseEffect(
 fun QuickReturnTabbedHeaderState.TabsCollapseHintEffect(
     onCollapseHint: (Boolean) -> Unit,
 ) = when (this) {
-    is AccumulatedOffsetQuickReturnTabbedHeaderState -> LaunchedEffect(this) {
+    is AccumulatedOffsetQuickReturnTabbedHeaderState -> LaunchedEffect(this, onCollapseHint) {
         snapshotFlow {
             tabNestedScrollConnection.verticalOffsetProgress() > 0.5f
         }

@@ -34,7 +34,7 @@ fun <LazyState : ScrollableState> LazyState.TimelineRefreshEffect(
     onRefresh: suspend LazyState.() -> Unit,
 ) {
     val updatedTimelineState by rememberUpdatedState(timelineState)
-    LaunchedEffect(this) {
+    LaunchedEffect(this, onRefresh) {
         snapshotFlow { updatedTimelineState.tilingData.status }
             // Scan to make sure its not the first refreshed emission
             .scan(Pair<TilingState.Status?, TilingState.Status?>(null, null)) { pair, current ->

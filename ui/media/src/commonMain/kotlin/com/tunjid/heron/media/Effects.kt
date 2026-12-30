@@ -22,6 +22,8 @@ import androidx.compose.foundation.lazy.staggeredgrid.LazyStaggeredGridState
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshotFlow
 import com.tunjid.composables.lazy.list.interpolatedFirstItemIndex
 import com.tunjid.composables.lazy.pager.interpolatedFirstItemIndex
@@ -87,6 +89,7 @@ private fun <T : ScrollableState> interpolatedVisibleIndexEffect(
     interpolatedFirstItemIndex: T.() -> Float,
     onIndex: (Float) -> Unit,
 ) {
+    val updatedOnIndex by rememberUpdatedState(onIndex)
     LaunchedEffect(scrollableState, itemsAvailable) {
         snapshotFlow {
             if (!scrollableState.isScrollInProgress) return@snapshotFlow Float.NaN
@@ -102,7 +105,7 @@ private fun <T : ScrollableState> interpolatedVisibleIndexEffect(
             if (firstIndex.isNaN()) Float.NaN else firstIndex.inDenominationsOf(denominator)
         }
             .distinctUntilChanged()
-            .collect { if (!it.isNaN()) onIndex(it) }
+            .collect { if (!it.isNaN()) updatedOnIndex(it) }
     }
 }
 
