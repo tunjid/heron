@@ -195,7 +195,7 @@ private fun FilterableNotificationSetting(
                         },
                     )
                 },
-                onItemSelected = { include ->
+                onItemSelect = { include ->
                     val update = NotificationPreferences.Update(
                         reason = item.reason,
                         list = item.preference.list,

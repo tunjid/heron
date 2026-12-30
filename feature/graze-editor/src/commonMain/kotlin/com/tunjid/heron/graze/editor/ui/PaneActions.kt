@@ -47,22 +47,22 @@ import org.jetbrains.compose.resources.stringResource
 internal fun PaneActions(
     grazeFeed: GrazeFeed.Editable,
     enabled: Boolean,
-    onEditClicked: () -> Unit,
-    onPreviewClicked: () -> Unit,
-    onSaveClicked: () -> Unit,
-    onDeleteClicked: () -> Unit,
+    onEditClick: () -> Unit,
+    onPreviewClick: () -> Unit,
+    onSaveClick: () -> Unit,
+    onDeleteClick: () -> Unit,
 ) {
     AppBarIconButton(
         icon = HeronIcons.Regular.Preview,
         enabled = enabled && grazeFeed.filter.isValid,
         iconDescription = stringResource(Res.string.preview_feed),
-        onClick = onPreviewClicked,
+        onClick = onPreviewClick,
     )
     AppBarIconButton(
         icon = HeronIcons.Regular.Save,
         enabled = enabled && grazeFeed.filter.isValid,
         iconDescription = stringResource(CommonStrings.save),
-        onClick = onSaveClicked,
+        onClick = onSaveClick,
     )
     Box {
         var showMenu by remember { mutableStateOf(false) }
@@ -87,14 +87,14 @@ internal fun PaneActions(
                 text = { Text(stringResource(Res.string.edit_feed)) },
                 onClick = {
                     showMenu = false
-                    onEditClicked()
+                    onEditClick()
                 },
             )
             if (grazeFeed is GrazeFeed.Created) DropdownMenuItem(
                 text = { Text(stringResource(Res.string.delete_feed)) },
                 onClick = {
                     showMenu = false
-                    onDeleteClicked()
+                    onDeleteClick()
                 },
             )
         }

@@ -148,7 +148,7 @@ internal fun StandardSubscriptionScreen(
                         paneTransitionScope = paneScaffoldState,
                         sharedElementPrefix = SharedElementPrefix,
                         publication = publication,
-                        onSubscriptionToggled = { publication, _ ->
+                        onSubscriptionToggle = { publication, _ ->
                             actions(
                                 Action.RecordInteraction(
                                     interaction = PostAction.OfPublicationSubscription(

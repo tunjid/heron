@@ -76,7 +76,7 @@ internal fun SearchScreen(
         if (state.appliedFilter == null) state.searchStateHolders.size
         else state.searchStateHolders.count { it is SearchScreenStateHolders.Posts }
     }
-    val onProfileClicked: (Profile, String) -> Unit = remember(navigateTo) {
+    val onProfileClick: (Profile, String) -> Unit = remember(navigateTo) {
         { profile, sharedElementPrefix ->
             navigateTo(
                 profileDestination(
@@ -87,7 +87,7 @@ internal fun SearchScreen(
             )
         }
     }
-    val onViewerStateClicked: (ProfileWithViewerState) -> Unit =
+    val onViewerStateClick: (ProfileWithViewerState) -> Unit =
         remember(state.signedInProfile?.did) {
             { profileWithViewerState ->
                 state.signedInProfile?.did?.let {
@@ -102,7 +102,7 @@ internal fun SearchScreen(
                 }
             }
         }
-    val onLinkTargetClicked = remember(navigateTo) {
+    val onLinkTargetClick = remember(navigateTo) {
         { linkTarget: LinkTarget ->
             if (linkTarget is LinkTarget.Navigable) navigateTo(
                 pathDestination(
@@ -112,7 +112,7 @@ internal fun SearchScreen(
             )
         }
     }
-    val onPostSearchResultProfileClicked = remember(navigateTo) {
+    val onPostSearchResultProfileClick = remember(navigateTo) {
         { profile: Profile, post: Post, sharedElementPrefix: String ->
             navigateTo(
                 profileDestination(
@@ -125,7 +125,7 @@ internal fun SearchScreen(
             )
         }
     }
-    val onListMemberClicked = remember(navigateTo) {
+    val onListMemberClick = remember(navigateTo) {
         { listMember: ListMember, sharedElementPrefix: String ->
             navigateTo(
                 profileDestination(
@@ -138,7 +138,7 @@ internal fun SearchScreen(
             )
         }
     }
-    val onTrendClicked = remember(navigateTo) {
+    val onTrendClick = remember(navigateTo) {
         { trend: Trend ->
             navigateTo(
                 pathDestination(
@@ -149,7 +149,7 @@ internal fun SearchScreen(
             )
         }
     }
-    val onFeedGeneratorClicked = remember(navigateTo) {
+    val onFeedGeneratorClick = remember(navigateTo) {
         { feedGenerator: FeedGenerator, sharedElementPrefix: String ->
             navigateTo(
                 pathDestination(
@@ -161,7 +161,7 @@ internal fun SearchScreen(
             )
         }
     }
-    val onStarterPackClicked = remember(navigateTo) {
+    val onStarterPackClick = remember(navigateTo) {
         { starterPack: StarterPack, sharedElementPrefix: String ->
             navigateTo(
                 pathDestination(
@@ -173,13 +173,13 @@ internal fun SearchScreen(
             )
         }
     }
-    val onTimelineUpdateClicked = remember {
+    val onTimelineUpdateClick = remember {
         { update: Timeline.Update ->
             if (paneScaffoldState.isSignedOut) signInPopUpState.show()
             else actions(Action.UpdateFeedGeneratorStatus(update))
         }
     }
-    val onPostSearchResultClicked = remember(navigateTo) {
+    val onPostSearchResultClick = remember(navigateTo) {
         { post: Post, sharedElementPrefix: String ->
             navigateTo(
                 recordDestination(
@@ -203,7 +203,7 @@ internal fun SearchScreen(
             )
         }
     }
-    val onPostRecordClicked = remember(navigateTo) {
+    val onPostRecordClick = remember(navigateTo) {
         { record: Record, sharedElementPrefix: String ->
             navigateTo(
                 recordDestination(
@@ -214,7 +214,7 @@ internal fun SearchScreen(
             )
         }
     }
-    val onMediaClicked = remember(navigateTo) {
+    val onMediaClick = remember(navigateTo) {
         { media: Embed.Media, index: Int, post: Post, sharedElementPrefix: String ->
             navigateTo(
                 galleryDestination(
@@ -263,13 +263,13 @@ internal fun SearchScreen(
                 suggestedStarterPacks = state.suggestedStarterPacks,
                 feedGenerators = state.feedGenerators,
                 timelineRecordUrisToPinnedStatus = state.timelineRecordUrisToPinnedStatus,
-                onProfileClicked = onProfileClicked,
-                onViewerStateClicked = onViewerStateClicked,
-                onListMemberClicked = onListMemberClicked,
-                onTrendClicked = onTrendClicked,
-                onFeedGeneratorClicked = onFeedGeneratorClicked,
-                onUpdateTimelineClicked = onTimelineUpdateClicked,
-                onStarterPackClicked = onStarterPackClicked,
+                onProfileClick = onProfileClick,
+                onViewerStateClick = onViewerStateClick,
+                onListMemberClick = onListMemberClick,
+                onTrendClick = onTrendClick,
+                onFeedGeneratorClick = onFeedGeneratorClick,
+                onUpdateTimelineClick = onTimelineUpdateClick,
+                onStarterPackClick = onStarterPackClick,
             )
 
             ScreenLayout.AutoCompleteProfiles -> AutoCompleteProfileSearchResults(
@@ -278,8 +278,8 @@ internal fun SearchScreen(
                 paneTransitionScope = paneScaffoldState,
                 isRootQuery = state.query.isRoot,
                 results = state.autoCompletedProfiles,
-                onProfileClicked = onProfileClicked,
-                onViewerStateClicked = onViewerStateClicked,
+                onProfileClick = onProfileClick,
+                onViewerStateClick = onViewerStateClick,
             )
 
             ScreenLayout.GeneralSearchResults -> GeneralSearchResults(
@@ -289,23 +289,23 @@ internal fun SearchScreen(
                 pagerState = pagerState,
                 state = state,
                 paneScaffoldState = paneScaffoldState,
-                onProfileClicked = onProfileClicked,
-                onViewerStateClicked = onViewerStateClicked,
-                onLinkTargetClicked = onLinkTargetClicked,
-                onPostSearchResultProfileClicked = onPostSearchResultProfileClicked,
-                onPostSearchResultClicked = onPostSearchResultClicked,
+                onProfileClick = onProfileClick,
+                onViewerStateClick = onViewerStateClick,
+                onLinkTargetClick = onLinkTargetClick,
+                onPostSearchResultProfileClick = onPostSearchResultProfileClick,
+                onPostSearchResultClick = onPostSearchResultClick,
                 onReplyToPost = onReplyToPost,
-                onPostRecordClicked = onPostRecordClicked,
+                onPostRecordClick = onPostRecordClick,
                 onRecordInteraction = {
                     actions(Action.RecordInteraction(it))
                 },
-                onMediaClicked = onMediaClicked,
+                onMediaClick = onMediaClick,
                 onNavigate = navigateTo,
-                onFeedGeneratorClicked = onFeedGeneratorClicked,
-                onStarterPackClicked = onStarterPackClicked,
-                onListMemberClicked = onListMemberClicked,
-                onTimelineUpdateClicked = onTimelineUpdateClicked,
-                onMuteAccountClicked = { signInProfileId, profileId ->
+                onFeedGeneratorClick = onFeedGeneratorClick,
+                onStarterPackClick = onStarterPackClick,
+                onListMemberClick = onListMemberClick,
+                onTimelineUpdateClick = onTimelineUpdateClick,
+                onMuteAccountClick = { signInProfileId, profileId ->
                     actions(
                         Action.MuteAccount(
                             signedInProfileId = signInProfileId,
@@ -313,7 +313,7 @@ internal fun SearchScreen(
                         ),
                     )
                 },
-                onBlockAccountClicked = { signInProfileId, profileId ->
+                onBlockAccountClick = { signInProfileId, profileId ->
                     actions(
                         Action.BlockAccount(
                             signedInProfileId = signInProfileId,
@@ -321,10 +321,10 @@ internal fun SearchScreen(
                         ),
                     )
                 },
-                onDeletePostClicked = {
+                onDeletePostClick = {
                     actions(Action.DeleteRecord(it))
                 },
-                onPresentationSelected = {
+                onPresentationSelect = {
                     actions(Action.UpdatePresentation(it))
                 },
             )

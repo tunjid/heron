@@ -168,19 +168,19 @@ fun SocialUserListFilter(
         },
 
         additionalContent = {
-            val onItemsUpdated: (List<String>) -> Unit = {
+            val onItemsUpdate: (List<String>) -> Unit = {
                 onUpdate(
                     filter.copy(dids = it),
                 )
             }
             val profileSearchSheetState =
                 paneScaffoldState.rememberProfileSearchSheetState { profile ->
-                    onItemsUpdated((filter.dids + profile.did.id).distinct())
+                    onItemsUpdate((filter.dids + profile.did.id).distinct())
                 }
             val title = stringResource(Res.string.username)
             FilterTextChips(
                 buttonStringResource = Res.string.add_profile,
-                onItemsUpdated = onItemsUpdated,
+                onItemsUpdate = onItemsUpdate,
                 items = filter.dids,
                 itemToString = { it },
                 itemToDisplayText = { did ->
@@ -190,10 +190,10 @@ fun SocialUserListFilter(
                         ?.id
                         ?: did
                 },
-                onEditClicked = {
+                onEditClick = {
                     profileSearchSheetState.show(title)
                 },
-                onAddClicked = {
+                onAddClick = {
                     profileSearchSheetState.show(title)
                 },
             )
@@ -232,7 +232,7 @@ fun SocialStarterPackFilter(
             LabeledTextEntry(
                 label = stringResource(Res.string.url),
                 value = filter.url,
-                onValueChanged = { onUpdate(filter.copy(url = it)) },
+                onValueChange = { onUpdate(filter.copy(url = it)) },
             )
         },
     )
@@ -246,7 +246,7 @@ fun PaneScaffoldState.SocialListMemberFilter(
     modifier: Modifier = Modifier,
 ) {
     val sheetState = rememberSelectListSheetState(
-        onListSelected = { list ->
+        onListSelect = { list ->
             onUpdate(filter.copy(url = list.uri.uri))
         },
     )
@@ -331,7 +331,7 @@ fun SocialMagicAudienceFilter(
             LabeledTextEntry(
                 label = stringResource(Res.string.audience_id),
                 value = filter.audienceId,
-                onValueChanged = { onUpdate(filter.copy(audienceId = it)) },
+                onValueChange = { onUpdate(filter.copy(audienceId = it)) },
             )
         },
     )

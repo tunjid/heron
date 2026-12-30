@@ -88,7 +88,7 @@ internal fun PostVideo(
     matchHeightConstraintsFirst: Boolean,
     presentation: Timeline.Presentation,
     paneTransitionScope: PaneTransitionScope,
-    onClicked: () -> Unit,
+    onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val videoPlayerController = LocalVideoPlayerController.current
@@ -109,7 +109,7 @@ internal fun PostVideo(
             )
             .clickable {
                 videoPlayerController.play(videoId = video.playlist.uri)
-                onClicked()
+                onClick()
             },
         video = video,
         presentation = presentation,
@@ -218,7 +218,7 @@ private fun PlayerInfo(
     ) {
         Row {
             MediaOverlayBackground(
-                onClicked = {
+                onClick = {
                     videoPlayerController.pauseActiveVideo()
                 },
                 content = {
@@ -235,7 +235,7 @@ private fun PlayerInfo(
             )
             Spacer(Modifier.weight(1f))
             MediaOverlayBackground(
-                onClicked = {
+                onClick = {
                     videoPlayerController.isMuted = !videoPlayerController.isMuted
                 },
                 content = {

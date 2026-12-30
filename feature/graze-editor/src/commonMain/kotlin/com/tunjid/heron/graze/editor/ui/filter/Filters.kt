@@ -195,7 +195,7 @@ fun StandardFilter(
 fun ChipFilter(
     title: String,
     items: List<String>,
-    onItemsUpdated: (List<String>) -> Unit,
+    onItemsUpdate: (List<String>) -> Unit,
     onRemove: () -> Unit,
     startContent: @Composable () -> Unit,
     modifier: Modifier = Modifier,
@@ -213,13 +213,13 @@ fun ChipFilter(
         additionalContent = {
             val selectTextSheetState = rememberSelectTextState(
                 title = title,
-                onItemsUpdated = onItemsUpdated,
+                onItemsUpdate = onItemsUpdate,
                 items = items,
             )
             FilterTextChips(
                 selectTextSheetState = selectTextSheetState,
                 buttonStringResource = buttonStringResource,
-                onItemsUpdated = onItemsUpdated,
+                onItemsUpdate = onItemsUpdate,
                 items = items,
             )
         },
@@ -254,12 +254,12 @@ fun UnsupportedFilter(
 fun LabeledTextEntry(
     label: String,
     value: String,
-    onValueChanged: (String) -> Unit,
+    onValueChange: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val selectTextSheetState = rememberSelectTextState(
         title = label,
-        onTextConfirmed = { onValueChanged(it) },
+        onTextConfirm = { onValueChange(it) },
     )
     Column(
         modifier = modifier
@@ -294,7 +294,7 @@ fun LabeledTextEntry(
 @Composable
 fun ThresholdSlider(
     threshold: Double,
-    onThresholdChanged: (Double) -> Unit,
+    onThresholdChange: (Double) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val thresholdPercent = (threshold * 100).roundToInt()
@@ -308,7 +308,7 @@ fun ThresholdSlider(
         Slider(
             value = (threshold.toFloat() - MinThreshold) / (1f - MinThreshold),
             onValueChange = { fraction ->
-                onThresholdChanged((MinThreshold + (fraction * (1f - MinThreshold))).toDouble())
+                onThresholdChange((MinThreshold + (fraction * (1f - MinThreshold))).toDouble())
             },
             color = MaterialTheme.colorScheme.primary,
         )
@@ -318,7 +318,7 @@ fun ThresholdSlider(
 @Composable
 fun FilterTextChips(
     selectTextSheetState: SelectTextSheetState,
-    onItemsUpdated: (List<String>) -> Unit,
+    onItemsUpdate: (List<String>) -> Unit,
     items: List<String>,
     modifier: Modifier = Modifier,
     buttonStringResource: StringResource = Res.string.add_item,
@@ -326,21 +326,21 @@ fun FilterTextChips(
     FilterTextChips(
         modifier = modifier,
         buttonStringResource = buttonStringResource,
-        onItemsUpdated = onItemsUpdated,
+        onItemsUpdate = onItemsUpdate,
         items = items,
         itemToString = { it },
-        onEditClicked = selectTextSheetState::show,
-        onAddClicked = selectTextSheetState::show,
+        onEditClick = selectTextSheetState::show,
+        onAddClick = selectTextSheetState::show,
     )
 }
 
 @Composable
 fun <T> FilterTextChips(
-    onItemsUpdated: (List<T>) -> Unit,
+    onItemsUpdate: (List<T>) -> Unit,
     items: List<T>,
     itemToString: (T) -> String,
-    onEditClicked: (T) -> Unit,
-    onAddClicked: () -> Unit,
+    onEditClick: (T) -> Unit,
+    onAddClick: () -> Unit,
     modifier: Modifier = Modifier,
     buttonStringResource: StringResource = Res.string.add_item,
     itemToDisplayText: (T) -> String = itemToString,
@@ -360,13 +360,13 @@ fun <T> FilterTextChips(
                                 .animateBounds(this@LookaheadScope),
                             selected = false,
                             onClick = {
-                                onEditClicked(item)
+                                onEditClick(item)
                             },
                             trailingIcon = {
                                 Icon(
                                     modifier = Modifier
                                         .clickable {
-                                            onItemsUpdated(
+                                            onItemsUpdate(
                                                 items.filter {
                                                     itemToString(it) != text
                                                 },
@@ -385,7 +385,7 @@ fun <T> FilterTextChips(
                 Spacer(Modifier.height(16.dp))
                 key("button") {
                     FilledTonalButton(
-                        onClick = onAddClicked,
+                        onClick = onAddClick,
                         modifier = Modifier
                             .animateBounds(this@LookaheadScope)
                             .fillMaxWidth(),

@@ -69,12 +69,12 @@ fun ProfileWithViewerState(
     profile: Profile,
     viewerState: ProfileViewerState?,
     profileSharedElementKey: (Profile) -> Any,
-    onProfileClicked: (Profile) -> Unit,
-    onViewerStateClicked: (ProfileViewerState?) -> Unit,
+    onProfileClick: (Profile) -> Unit,
+    onViewerStateClick: (ProfileViewerState?) -> Unit,
     modifier: Modifier = Modifier,
 ) = with(paneTransitionScope) {
     val profileClicked = {
-        onProfileClicked(profile)
+        onProfileClick(profile)
     }
     Column(
         modifier = modifier,
@@ -145,7 +145,7 @@ fun ProfileWithViewerState(
                             viewerState = viewerState,
                             isSignedInProfile = isSignedInProfile,
                             onClick = {
-                                onViewerStateClicked(viewerState)
+                                onViewerStateClick(viewerState)
                             },
                         )
                     },

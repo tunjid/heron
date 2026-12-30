@@ -54,13 +54,13 @@ import org.jetbrains.compose.resources.stringResource
 
 @Composable
 internal expect fun PaneScaffoldState.PlatformNavigationRail(
-    onNavItemReselected: () -> Boolean,
+    onNavItemReselect: () -> Boolean,
     modifier: Modifier = Modifier,
 )
 
 @Composable
 internal fun PaneScaffoldState.CommonNavigationRail(
-    onNavItemReselected: () -> Boolean,
+    onNavItemReselect: () -> Boolean,
     modifier: Modifier = Modifier,
 ) = with(appScaffoldState.staticStates) {
     val sharedContentState = rememberSharedContentState(NavigationRailSharedElementKey)
@@ -126,7 +126,7 @@ internal fun PaneScaffoldState.CommonNavigationRail(
                         )
                     },
                     onClick = {
-                        if (item.selected && onNavItemReselected()) return@NavigationRailItem
+                        if (item.selected && onNavItemReselect()) return@NavigationRailItem
                         onNavItemSelected(item)
                     },
                 )

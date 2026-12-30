@@ -151,14 +151,14 @@ internal fun ComposeScreen(
             photos = state.photos,
             video = state.video,
             paneTransitionScope = paneScaffoldState,
-            onPostTextChanged = { actions(Action.PostTextChanged(it)) },
-            onMentionDetected = {
+            onPostTextChange = { actions(Action.PostTextChanged(it)) },
+            onMentionDetect = {
                 if (!state.isEditing) actions(Action.SearchProfiles(it))
             },
-            onRemoveUriClicked = {
+            onRemoveUriClick = {
                 actions(Action.RemoveDetectedUri(it))
             },
-            onUriDetected = { uri ->
+            onUriDetect = { uri ->
                 when (uri) {
                     state.embeddedRecord?.embeddableRecordUri?.uri -> Unit
                     state.linkPreview?.embed?.uri?.uri -> Unit
@@ -169,7 +169,7 @@ internal fun ComposeScreen(
             removeMediaItem = { item ->
                 actions(Action.EditMedia.RemoveMedia(item))
             },
-            onMediaItemUpdated = { item ->
+            onMediaItemUpdate = { item ->
                 actions(Action.EditMedia.UpdateMedia(item))
             },
         )
@@ -184,7 +184,7 @@ internal fun ComposeScreen(
         if (state.suggestedProfiles.isNotEmpty()) {
             ProfileSearchResults(
                 results = state.suggestedProfiles.take(MAX_SUGGESTED_PROFILES),
-                onProfileClicked = { profile ->
+                onProfileClick = { profile ->
                     // insert handle into text field
                     actions(
                         Action.PostTextChanged(
@@ -228,12 +228,12 @@ private fun Post(
     photos: List<RestrictedFile.Media.Photo>,
     video: RestrictedFile.Media.Video?,
     paneTransitionScope: PaneTransitionScope,
-    onPostTextChanged: (TextFieldValue) -> Unit,
-    onMentionDetected: (String) -> Unit,
-    onRemoveUriClicked: (Uri) -> Unit,
-    onUriDetected: (String) -> Unit,
+    onPostTextChange: (TextFieldValue) -> Unit,
+    onMentionDetect: (String) -> Unit,
+    onRemoveUriClick: (Uri) -> Unit,
+    onUriDetect: (String) -> Unit,
     removeMediaItem: (RestrictedFile.Media) -> Unit,
-    onMediaItemUpdated: (RestrictedFile.Media) -> Unit,
+    onMediaItemUpdate: (RestrictedFile.Media) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(
@@ -260,9 +260,9 @@ private fun Post(
                     modifier = Modifier
                         .fillMaxWidth(),
                     postText = postText,
-                    onPostTextChanged = onPostTextChanged,
-                    onMentionDetected = onMentionDetected,
-                    onUriDetected = onUriDetected,
+                    onPostTextChange = onPostTextChange,
+                    onMentionDetect = onMentionDetect,
+                    onUriDetect = onUriDetect,
                 )
             },
         )
@@ -274,7 +274,7 @@ private fun Post(
             photos = photos,
             video = video,
             removeMediaItem = removeMediaItem,
-            onMediaItemUpdated = onMediaItemUpdated,
+            onMediaItemUpdate = onMediaItemUpdate,
         )
 
         if (photos.isEmpty() && video == null) {
@@ -303,7 +303,7 @@ private fun Post(
                     )
                     FilledTonalIconButton(
                         onClick = {
-                            onRemoveUriClicked(preview.embed.uri)
+                            onRemoveUriClick(preview.embed.uri)
                         },
                         content = {
                             Icon(
@@ -353,7 +353,7 @@ private fun Post(
             }
             FilledTonalIconButton(
                 onClick = {
-                    onRemoveUriClicked(embeddedRecord.embeddableRecordUri)
+                    onRemoveUriClick(embeddedRecord.embeddableRecordUri)
                 },
                 content = {
                     Icon(
@@ -435,9 +435,9 @@ private inline fun AuthorAndPost(
 @Composable
 private fun PostComposition(
     postText: TextFieldValue,
-    onPostTextChanged: (TextFieldValue) -> Unit,
-    onMentionDetected: (String) -> Unit,
-    onUriDetected: (String) -> Unit,
+    onPostTextChange: (TextFieldValue) -> Unit,
+    onMentionDetect: (String) -> Unit,
+    onUriDetect: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val textFieldFocusRequester = remember { FocusRequester() }
@@ -455,12 +455,12 @@ private fun PostComposition(
                 text = it.text,
                 textLinks = links,
             )
-            onPostTextChanged(
+            onPostTextChange(
                 it.copy(annotatedString = annotated),
             )
             when (val target = links.detectActiveLink(it.selection)) {
-                is LinkTarget.UserHandleMention -> onMentionDetected(target.handle.id)
-                is LinkTarget.ExternalLink -> onUriDetected(target.uri.uri)
+                is LinkTarget.UserHandleMention -> onMentionDetect(target.handle.id)
+                is LinkTarget.ExternalLink -> onUriDetect(target.uri.uri)
                 is LinkTarget.Hashtag -> {
                     // TODO: Implement hashtag search
                 }
@@ -539,11 +539,11 @@ private fun EditedPostEmbed(
         sharedElementPrefix = NeverMatchedSharedElementPrefix,
         appliedLabels = AppliedLabels.Empty,
         paneTransitionScope = paneTransitionScope,
-        onUnblurClicked = {},
-        onLinkTargetClicked = { _, _ -> },
-        onPostMediaClicked = { _, _, _ -> },
-        onEmbeddedRecordClicked = { _, _ -> },
-        onQuotedProfileClicked = { _, _ -> },
+        onUnblurClick = {},
+        onLinkTargetClick = { _, _ -> },
+        onPostMediaClick = { _, _, _ -> },
+        onEmbeddedRecordClick = { _, _ -> },
+        onQuotedProfileClick = { _, _ -> },
         onRecordInteraction = {},
         presentation = Timeline.Presentation.Text.WithEmbed,
     )

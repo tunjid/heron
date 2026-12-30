@@ -232,10 +232,10 @@ private fun AtmosphereAppTabs(
         tabsState = rememberTabsState(
             tabs = tabs,
             selectedTabIndex = pagerState::tabIndex,
-            onTabSelected = {
+            onTabSelect = {
                 scope.launch { pagerState.animateScrollToPage(it) }
             },
-            onTabReselected = {},
+            onTabReselect = {},
         ),
     )
 }

@@ -68,11 +68,11 @@ import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun PaneScaffoldState.rememberDraftsSheetState(
-    onDraftSelected: (Post.Draft) -> Unit,
+    onDraftSelect: (Post.Draft) -> Unit,
 ): DraftsSheetState =
     DraftsSheetState.rememberUpdatedDraftsSheetState(
         stateHolder = retainSheetStateHolder<DraftsStateHolder>(),
-        onDraftSelected = onDraftSelected,
+        onDraftSelect = onDraftSelect,
     )
 
 @Stable
@@ -94,7 +94,7 @@ class DraftsSheetState internal constructor(
         @Composable
         fun rememberUpdatedDraftsSheetState(
             stateHolder: DraftsStateHolder,
-            onDraftSelected: (Post.Draft) -> Unit,
+            onDraftSelect: (Post.Draft) -> Unit,
         ): DraftsSheetState {
             val state = rememberBottomSheetState(
                 skipPartiallyExpanded = false,
@@ -103,7 +103,7 @@ class DraftsSheetState internal constructor(
             )
             DraftsBottomSheet(
                 state = state,
-                onDraftSelected = onDraftSelected,
+                onDraftSelect = onDraftSelect,
             )
             return state
         }
@@ -113,7 +113,7 @@ class DraftsSheetState internal constructor(
 @Composable
 private fun DraftsBottomSheet(
     state: DraftsSheetState,
-    onDraftSelected: (Post.Draft) -> Unit,
+    onDraftSelect: (Post.Draft) -> Unit,
 ) {
     state.ModalBottomSheet {
         val draftsState = state.stateHolder.produceState()
@@ -138,7 +138,7 @@ private fun DraftsBottomSheet(
                 DraftItem(
                     draft = draft,
                     onClick = {
-                        onDraftSelected(draft)
+                        onDraftSelect(draft)
                         state.hide()
                     },
                     onDelete = {

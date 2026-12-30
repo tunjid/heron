@@ -115,7 +115,7 @@ internal fun MessagesScreen(
                         paneScaffoldState = paneScaffoldState,
                         signedInProfileId = state.signedInProfile?.did,
                         conversation = conversation,
-                        onConversationClicked = {
+                        onConversationClick = {
                             actions(
                                 Action.Navigate.To(
                                     conversationDestination(
@@ -144,7 +144,7 @@ internal fun MessagesScreen(
             ConversationSearchResults(
                 paneScaffoldState = paneScaffoldState,
                 autoCompletedProfiles = state.autoCompletedProfiles,
-                onProfileClicked = {
+                onProfileClick = {
                     actions(Action.ResolveConversation(it))
                 },
             )
@@ -170,7 +170,7 @@ fun Conversation(
     paneScaffoldState: PaneScaffoldState,
     signedInProfileId: ProfileId?,
     conversation: Conversation,
-    onConversationClicked: () -> Unit,
+    onConversationClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Row(
@@ -178,7 +178,7 @@ fun Conversation(
             .fillMaxWidth()
             .heightIn(min = 68.dp)
             .shapedClickable {
-                onConversationClicked()
+                onConversationClick()
             }
             .padding(
                 horizontal = 8.dp,

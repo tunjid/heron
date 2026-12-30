@@ -113,7 +113,7 @@ internal fun QuoteThreadScreen(
     val mutedWordsSheetState = paneScaffoldState.rememberMutedWordsSheetState()
 
     val profileRestrictionDialogState = rememberProfileRestrictionDialogState(
-        onProfileRestricted = { profileRestriction ->
+        onProfileRestrict = { profileRestriction ->
             when (profileRestriction) {
                 is PostOption.Moderation.BlockAccount ->
                     actions(
@@ -134,7 +134,7 @@ internal fun QuoteThreadScreen(
         },
     )
     val postOptionsSheetState = paneScaffoldState.rememberPostOptionsSheetState(
-        onOptionClicked = { option ->
+        onOptionClick = { option ->
             when (option) {
                 is PostOption.ShareInConversation ->
                     navigateTo(

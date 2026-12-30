@@ -50,7 +50,7 @@ fun LabelSetting(
     selectedVisibility: Label.Visibility,
     visibilities: List<Label.Visibility>,
     visibilityStringResource: (Label.Visibility) -> StringResource,
-    onVisibilityChanged: (Label.Visibility) -> Unit,
+    onVisibilityChange: (Label.Visibility) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val latchedVisibilityState = rememberLatchedState(selectedVisibility)
@@ -90,7 +90,7 @@ fun LabelSetting(
                                 // A label setting cannot be unselected.
                                 if (selected) return@selectable
                                 latchedVisibilityState.latch(visibility)
-                                onVisibilityChanged(visibility)
+                                onVisibilityChange(visibility)
                             },
                         ),
                     verticalAlignment = Alignment.CenterVertically,

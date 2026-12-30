@@ -72,7 +72,7 @@ import org.jetbrains.compose.resources.stringResource
 internal fun SendDirectMessageCard(
     signedInProfileId: ProfileId,
     recentConversations: List<Conversation>,
-    onConversationClicked: (Conversation) -> Unit,
+    onConversationClick: (Conversation) -> Unit,
 ) {
     BottomSheetItemCard(
         content = {
@@ -112,7 +112,7 @@ internal fun SendDirectMessageCard(
                                 .size(56.dp)
                                 .clip(CircleShape)
                                 .clickable {
-                                    onConversationClicked(conversation)
+                                    onConversationClick(conversation)
                                 },
                         )
                     }
@@ -124,13 +124,13 @@ internal fun SendDirectMessageCard(
 
 @Composable
 internal fun ShareInPostCard(
-    onShareInPostClicked: () -> Unit,
+    onShareInPostClick: () -> Unit,
 ) {
     val shareInPostDescription = stringResource(Res.string.share_in_post)
 
     BottomSheetItemCard(
         modifier = Modifier.fillMaxWidth(),
-        onClick = onShareInPostClicked,
+        onClick = onShareInPostClick,
     ) {
         BottomSheetItemCardRow(
             modifier = Modifier

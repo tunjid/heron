@@ -192,7 +192,7 @@ internal fun Route(
         modifier = Modifier
             .fillMaxSize(),
         snackBarMessages = state.messages,
-        onSnackBarMessageConsumed = {
+        onConsumeSnackBarMessage = {
             stateHolder.accept(Action.MessageConsumed(it))
         },
         topBar = {
@@ -200,7 +200,7 @@ internal fun Route(
                 authMode = state.authMode,
                 oauthAvailable = state.isOauthAvailable,
                 selectedServer = state.selectedServer,
-                onPasswordPreferenceToggled = {
+                onPasswordPreferenceToggle = {
                     stateHolder.accept(Action.TogglePasswordPreference)
                 },
             )
@@ -250,7 +250,7 @@ private fun PaneScaffoldState.TopBar(
     authMode: AuthMode,
     oauthAvailable: Boolean,
     selectedServer: Server,
-    onPasswordPreferenceToggled: () -> Unit,
+    onPasswordPreferenceToggle: () -> Unit,
 ) {
     TopAppBar(
         navigationIcon = {
@@ -305,7 +305,7 @@ private fun PaneScaffoldState.TopBar(
                                 )
                             },
                             onClick = {
-                                onPasswordPreferenceToggled()
+                                onPasswordPreferenceToggle()
                                 expanded = false
                             },
                         )

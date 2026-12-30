@@ -196,9 +196,9 @@ private fun TaskEmbeddedRecord(
                 paneTransitionScope = paneTransitionScope,
                 sharedElementPrefix = sharedElementPrefix,
                 document = record,
-                onPublicationClicked = null,
-                onSubscriptionToggled = null,
-                onRecommendationToggled = null,
+                onPublicationClick = null,
+                onSubscriptionToggle = null,
+                onRecommendationToggle = null,
             )
         }
         is StandardPublication -> OutlinedCard {
@@ -207,7 +207,7 @@ private fun TaskEmbeddedRecord(
                 paneTransitionScope = paneTransitionScope,
                 sharedElementPrefix = sharedElementPrefix,
                 publication = record,
-                onSubscriptionToggled = { _, _ -> },
+                onSubscriptionToggle = { _, _ -> },
             )
         }
         is Event -> Unit

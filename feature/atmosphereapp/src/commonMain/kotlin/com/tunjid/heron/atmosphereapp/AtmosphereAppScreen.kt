@@ -175,7 +175,7 @@ internal fun AtmosphereAppScreen(
                                     sharedElementPrefix = stateHolder.sharedElementPrefix(event),
                                     event = event,
                                     isBlurred = false,
-                                    onRsvpClicked = { event, status ->
+                                    onRsvpClick = { event, status ->
                                         actions(
                                             Action.RecordInteraction(
                                                 interaction = PostAction.OfRsvp(
@@ -208,7 +208,7 @@ internal fun AtmosphereAppScreen(
                                     paneTransitionScope = paneScaffoldState,
                                     sharedElementPrefix = stateHolder.sharedElementPrefix(document),
                                     document = document,
-                                    onPublicationClicked = {
+                                    onPublicationClick = {
                                         actions(
                                             Action.Navigate.To(
                                                 standardPublicationDestination(
@@ -218,7 +218,7 @@ internal fun AtmosphereAppScreen(
                                             ),
                                         )
                                     },
-                                    onSubscriptionToggled = { publication, _ ->
+                                    onSubscriptionToggle = { publication, _ ->
                                         actions(
                                             Action.RecordInteraction(
                                                 interaction = PostAction.OfPublicationSubscription(
@@ -227,7 +227,7 @@ internal fun AtmosphereAppScreen(
                                             ),
                                         )
                                     },
-                                    onRecommendationToggled = {
+                                    onRecommendationToggle = {
                                         actions(
                                             Action.RecordInteraction(
                                                 interaction = PostAction.OfDocumentRecommendation(
@@ -264,7 +264,7 @@ internal fun AtmosphereAppScreen(
                                     paneTransitionScope = paneScaffoldState,
                                     sharedElementPrefix = stateHolder.sharedElementPrefix(publication),
                                     publication = publication,
-                                    onSubscriptionToggled = { publication, _ ->
+                                    onSubscriptionToggle = { publication, _ ->
                                         actions(
                                             Action.RecordInteraction(
                                                 interaction = PostAction.OfPublicationSubscription(
@@ -295,7 +295,7 @@ internal fun AtmosphereAppScreen(
                                     paneTransitionScope = paneScaffoldState,
                                     sharedElementPrefix = stateHolder.sharedElementPrefix(album),
                                     album = album,
-                                    onMusicServiceLinkClicked = { url ->
+                                    onMusicServiceLinkClick = { url ->
                                         runCatching {
                                             uriHandler.openUri(url)
                                         }

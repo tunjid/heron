@@ -141,13 +141,13 @@ object ProfileAvatarBindings {
                 topBar = {
                     PoppableDestinationTopAppBar(
                         transparencyFactor = ::fullAppbarTransparency,
-                        onBackPressed = { stateHolder.accept(Action.Navigate.Pop) },
+                        onBackPress = { stateHolder.accept(Action.Navigate.Pop) },
                     )
                 },
                 navigationRail = {
                     PaneNavigationRail()
                 },
-                onSnackBarMessageConsumed = {
+                onConsumeSnackBarMessage = {
                     stateHolder.accept(Action.SnackbarDismissed(it))
                 },
                 content = {

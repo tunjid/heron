@@ -78,7 +78,7 @@ fun AppearanceSection(
         ),
         items = DarkThemeConfig.entries,
         itemStringResource = DarkThemeConfig::darkThemeConfigStringResource,
-        onItemClicked = { config -> setDarkThemeConfigOrdinal(config.ordinal) },
+        onItemClick = { config -> setDarkThemeConfigOrdinal(config.ordinal) },
     )
 
     HorizontalDivider(
@@ -94,7 +94,7 @@ fun AppearanceSection(
         ),
         items = availableThemes,
         itemStringResource = Theme::themeStringResource,
-        onItemClicked = { theme -> setCurrentThemeOrdinal(theme.ordinal) },
+        onItemClick = { theme -> setCurrentThemeOrdinal(theme.ordinal) },
     )
 
     HorizontalDivider(
@@ -110,7 +110,7 @@ fun AppearanceSection(
         ),
         items = BottomNavConfig.entries,
         itemStringResource = BottomNavConfig::bottomNavConfigStringResource,
-        onItemClicked = { config ->
+        onItemClick = { config ->
             setBottomNavConfigOrdinal(config.ordinal)
         },
     )

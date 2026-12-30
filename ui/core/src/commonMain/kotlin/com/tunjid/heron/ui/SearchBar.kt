@@ -50,10 +50,10 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 fun SearchBar(
     searchQuery: String,
-    onQueryChanged: (String) -> Unit,
+    onQueryChange: (String) -> Unit,
     searchHint: String = stringResource(Res.string.search),
     focusRequester: FocusRequester? = null,
-    onQueryConfirmed: () -> Unit,
+    onQueryConfirm: () -> Unit,
 ) {
     Box(
         modifier = Modifier
@@ -70,7 +70,7 @@ fun SearchBar(
                 .fillMaxWidth(),
             value = searchQuery,
             onValueChange = {
-                onQueryChanged(it)
+                onQueryChange(it)
             },
             suffix = {
                 AnimatedVisibility(
@@ -83,7 +83,7 @@ fun SearchBar(
                         modifier = Modifier
                             .clip(CircleShape)
                             .clickable {
-                                onQueryChanged("")
+                                onQueryChange("")
                             },
                         imageVector = HeronIcons.Regular.Cancel,
                         contentDescription = stringResource(Res.string.clear_search),
@@ -97,7 +97,7 @@ fun SearchBar(
                 imeAction = ImeAction.Search,
             ),
             keyboardActions = KeyboardActions {
-                onQueryConfirmed()
+                onQueryConfirm()
             },
         )
         AnimatedVisibility(

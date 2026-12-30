@@ -48,8 +48,8 @@ fun JoinedStarterPackRow(
     now: Instant,
     item: NotificationItem,
     signedInProfileId: ProfileId?,
-    onProfileClicked: (NotificationItem, Profile) -> Unit,
-    onViewerStateClicked: (ProfileWithViewerState) -> Unit,
+    onProfileClick: (NotificationItem, Profile) -> Unit,
+    onViewerStateClick: (ProfileWithViewerState) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     NotificationAggregateScaffold(
@@ -59,14 +59,14 @@ fun JoinedStarterPackRow(
                 item.actors
                     .firstOrNull()
                     ?.let { actor ->
-                        onProfileClicked(item, actor.profile)
+                        onProfileClick(item, actor.profile)
                     }
             },
         item = item,
         profiles = item.actors,
         signedInProfileId = signedInProfileId,
-        onProfileClicked = onProfileClicked,
-        onViewerStateClicked = onViewerStateClicked,
+        onProfileClick = onProfileClick,
+        onViewerStateClick = onViewerStateClick,
         icon = {
             Icon(
                 painter = rememberVectorPainter(HeronIcons.Regular.Person),

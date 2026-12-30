@@ -75,9 +75,9 @@ fun Document(
     paneTransitionScope: PaneTransitionScope,
     sharedElementPrefix: String,
     document: StandardDocument,
-    onPublicationClicked: ((StandardPublication) -> Unit)?,
-    onSubscriptionToggled: ((StandardPublication, StandardSubscription?) -> Unit)?,
-    onRecommendationToggled: ((StandardDocument) -> Unit)?,
+    onPublicationClick: ((StandardPublication) -> Unit)?,
+    onSubscriptionToggle: ((StandardPublication, StandardSubscription?) -> Unit)?,
+    onRecommendationToggle: ((StandardDocument) -> Unit)?,
     modifier: Modifier = Modifier,
 ) = with(paneTransitionScope) {
     Column(
@@ -132,7 +132,7 @@ fun Document(
                 }
                 Spacer(Modifier.height(2.dp))
 
-                if (onPublicationClicked != null) document.publication?.let { publication ->
+                if (onPublicationClick != null) document.publication?.let { publication ->
                     val publisherDescription = stringResource(
                         Res.string.standard_site_published_in,
                         publication.name,
@@ -186,7 +186,7 @@ fun Document(
                             }
                         },
                         onClick = {
-                            onPublicationClicked(publication)
+                            onPublicationClick(publication)
                         },
                     )
                 }
@@ -213,8 +213,8 @@ fun Document(
         ) {
             DocumentLabels(
                 document = document,
-                onSubscriptionToggled = onSubscriptionToggled,
-                onRecommendationToggled = onRecommendationToggled,
+                onSubscriptionToggle = onSubscriptionToggle,
+                onRecommendationToggle = onRecommendationToggle,
             )
         }
     }
@@ -223,8 +223,8 @@ fun Document(
 @Composable
 private fun DocumentLabels(
     document: StandardDocument,
-    onSubscriptionToggled: ((StandardPublication, StandardSubscription?) -> Unit)?,
-    onRecommendationToggled: ((StandardDocument) -> Unit)?,
+    onSubscriptionToggle: ((StandardPublication, StandardSubscription?) -> Unit)?,
+    onRecommendationToggle: ((StandardDocument) -> Unit)?,
 ) {
     LabelFlowRow {
         RecordBlurb(
@@ -247,14 +247,14 @@ private fun DocumentLabels(
                 )
             }
 
-        if (onRecommendationToggled != null) RecommendButton(
+        if (onRecommendationToggle != null) RecommendButton(
             document = document,
-            onRecommendationToggled = onRecommendationToggled,
+            onRecommendationToggle = onRecommendationToggle,
         )
 
-        if (onSubscriptionToggled != null) SubscribeButton(
+        if (onSubscriptionToggle != null) SubscribeButton(
             document = document,
-            onSubscriptionToggled = onSubscriptionToggled,
+            onSubscriptionToggle = onSubscriptionToggle,
         )
     }
 }
@@ -278,7 +278,7 @@ private fun PaneTransitionScope.DocumentSharedElement(
 @Composable
 private fun SubscribeButton(
     document: StandardDocument,
-    onSubscriptionToggled: (StandardPublication, StandardSubscription?) -> Unit,
+    onSubscriptionToggle: (StandardPublication, StandardSubscription?) -> Unit,
 ) {
     document.publication?.let { publication ->
         val subscribed = publication.subscription != null
@@ -299,7 +299,7 @@ private fun SubscribeButton(
             description = {},
             onClick = {
                 latchedSubscribedState.latch(!subscribed)
-                onSubscriptionToggled(
+                onSubscriptionToggle(
                     publication,
                     publication.subscription,
                 )
@@ -311,7 +311,7 @@ private fun SubscribeButton(
 @Composable
 private fun RecommendButton(
     document: StandardDocument,
-    onRecommendationToggled: (StandardDocument) -> Unit,
+    onRecommendationToggle: (StandardDocument) -> Unit,
 ) {
     val recommended = document.recommendation != null
     val latchedRecommendedState = rememberLatchedState(recommended)
@@ -349,7 +349,7 @@ private fun RecommendButton(
         },
         onClick = {
             latchedRecommendedState.latch(!recommended)
-            onRecommendationToggled(document)
+            onRecommendationToggle(document)
         },
     )
 }

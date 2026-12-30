@@ -44,7 +44,7 @@ internal fun PaneScaffoldState.PaneActions(
     actions: (Action) -> Unit,
 ) {
     val draftsSheetState = rememberDraftsSheetState(
-        onDraftSelected = { actions(Action.LoadDraft(it)) },
+        onDraftSelect = { actions(Action.LoadDraft(it)) },
     )
     if (state.canDraft) AppBarIconButton(
         modifier = Modifier

@@ -243,7 +243,7 @@ internal fun Route(
         modifier = Modifier
             .fillMaxSize(),
         snackBarMessages = state.messages,
-        onSnackBarMessageConsumed = {
+        onConsumeSnackBarMessage = {
             stateHolder.accept(Action.SnackbarDismissed(it))
         },
         topBar = {
@@ -267,7 +267,7 @@ internal fun Route(
                         timeline = state.timelineState?.timeline,
                         sharedElementPrefix = state.sharedElementPrefix,
                         hasUpdates = state.timelineState?.hasUpdates == true,
-                        onPresentationSelected = { timeline, presentation ->
+                        onPresentationSelect = { timeline, presentation ->
                             state.timelineStateHolder
                                 ?.accept
                                 ?.invoke(
@@ -286,7 +286,7 @@ internal fun Route(
                     )
                 },
                 transparencyFactor = paneScaffoldState::topAppBarTransparencyFactor,
-                onBackPressed = { stateHolder.accept(Action.Navigate.Pop) },
+                onBackPress = { stateHolder.accept(Action.Navigate.Pop) },
             )
         },
         floatingActionButton = {

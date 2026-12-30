@@ -73,18 +73,18 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 fun LinkEditor(
     links: List<EditableLink>,
-    onLinksChanged: (List<EditableLink>) -> Unit,
+    onLinksChange: (List<EditableLink>) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val sheetState = rememberProfileLinkSheetState(
-        onLinkSaved = { original, saved ->
-            onLinksChanged(
+        onLinkSave = { original, saved ->
+            onLinksChange(
                 if (original == null) links + saved
                 else links.map { if (it == original) saved else it },
             )
         },
-        onLinkRemoved = { removed ->
-            onLinksChanged(links - removed)
+        onLinkRemove = { removed ->
+            onLinksChange(links - removed)
         },
     )
     val dragAndDropState = remember(links) {
@@ -94,11 +94,11 @@ fun LinkEditor(
             selected = { true },
         )
     }
-    val updatedOnLinksChanged by rememberUpdatedState(onLinksChanged)
+    val updatedOnLinksChange by rememberUpdatedState(onLinksChange)
     LaunchedEffect(dragAndDropState) {
         snapshotFlow { dragAndDropState.items.toList() }
             .filter { it != links }
-            .collect { updatedOnLinksChanged(it) }
+            .collect { updatedOnLinksChange(it) }
     }
 
     Column(
@@ -137,7 +137,7 @@ fun LinkEditor(
                                 )
                             },
                             onRemove = {
-                                onLinksChanged(links - link)
+                                onLinksChange(links - link)
                             },
                         )
                     }

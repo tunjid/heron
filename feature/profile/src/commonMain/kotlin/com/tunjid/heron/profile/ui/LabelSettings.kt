@@ -71,7 +71,7 @@ fun LabelerSettings(
                         selectedVisibility = labelSetting.visibility,
                         visibilities = Label.Visibility.all,
                         visibilityStringResource = Label.Visibility::stringRes,
-                        onVisibilityChanged = {
+                        onVisibilityChange = {
                             stateHolder.accept(labelSetting.copy(visibility = it))
                         },
                     )

@@ -165,13 +165,13 @@ internal fun ConversationScreen(
                     isOlderMessageByAuthor = isOlderMessageByAuthor,
                     paneScaffoldState = paneScaffoldState,
                     actions = actions,
-                    onMessageLongPressed = { item ->
+                    onMessageLongPress = { item ->
                         when (item) {
                             is MessageItem.Pending -> Unit
                             is MessageItem.Sent -> emojiPickerSheetState.showSheet(item.message)
                         }
                     },
-                    onLinkTargetClicked = { linkTarget ->
+                    onLinkTargetClick = { linkTarget ->
                         if (linkTarget is LinkTarget.Navigable) actions(
                             Action.Navigate.To(
                                 pathDestination(
@@ -188,7 +188,7 @@ internal fun ConversationScreen(
 
     EmojiPickerBottomSheet(
         state = emojiPickerSheetState,
-        onEmojiSelected = { message, emoji ->
+        onEmojiSelect = { message, emoji ->
             actions(
                 Action.UpdateMessageReaction(
                     when {
@@ -265,8 +265,8 @@ private fun Message(
     isOlderMessageByAuthor: Boolean,
     paneScaffoldState: PaneScaffoldState,
     actions: (Action) -> Unit,
-    onMessageLongPressed: (MessageItem) -> Unit,
-    onLinkTargetClicked: (LinkTarget) -> Unit,
+    onMessageLongPress: (MessageItem) -> Unit,
+    onLinkTargetClick: (LinkTarget) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     MessageRow(
@@ -279,7 +279,7 @@ private fun Message(
             lookaheadScope = paneScaffoldState,
             boundsTransform = paneScaffoldState.childBoundsTransform,
         ),
-        onAvatarClicked = {
+        onAvatarClick = {
             item.sender?.let { profile ->
                 actions(
                     Action.Navigate.To(
@@ -292,8 +292,8 @@ private fun Message(
                 )
             }
         },
-        onMessageLongPressed = onMessageLongPressed,
-        onLinkTargetClicked = onLinkTargetClicked,
+        onMessageLongPress = onMessageLongPress,
+        onLinkTargetClick = onLinkTargetClick,
         record = {
             when (item) {
                 is MessageItem.Pending -> Unit
@@ -331,9 +331,9 @@ internal fun MessageRow(
     isOlderMessageByAuthor: Boolean,
     modifier: Modifier = Modifier,
     reactionModifier: Modifier = Modifier,
-    onAvatarClicked: () -> Unit = {},
-    onMessageLongPressed: (MessageItem) -> Unit = {},
-    onLinkTargetClicked: (LinkTarget) -> Unit = {},
+    onAvatarClick: () -> Unit = {},
+    onMessageLongPress: (MessageItem) -> Unit = {},
+    onLinkTargetClick: (LinkTarget) -> Unit = {},
     record: @Composable () -> Unit = {},
     avatar: @Composable BoxScope.() -> Unit,
 ) {
@@ -360,7 +360,7 @@ internal fun MessageRow(
                     .border(3.dp, MaterialTheme.colorScheme.surface, CircleShape)
                     .clip(CircleShape)
                     .align(Alignment.Top)
-                    .clickable(onClick = onAvatarClicked),
+                    .clickable(onClick = onAvatarClick),
                 content = avatar,
             )
         }
@@ -378,9 +378,9 @@ internal fun MessageRow(
                 side = side,
                 isOlderMessageByAuthor = isOlderMessageByAuthor,
                 modifier = Modifier,
-                onMessageLongPressed = onMessageLongPressed,
+                onMessageLongPress = onMessageLongPress,
                 reactionModifier = reactionModifier,
-                onLinkTargetClicked = onLinkTargetClicked,
+                onLinkTargetClick = onLinkTargetClick,
             )
 
             record()
@@ -423,8 +423,8 @@ internal fun AuthorAndTextMessage(
     item: MessageItem,
     side: Side,
     isOlderMessageByAuthor: Boolean,
-    onMessageLongPressed: (MessageItem) -> Unit,
-    onLinkTargetClicked: (LinkTarget) -> Unit,
+    onMessageLongPress: (MessageItem) -> Unit,
+    onLinkTargetClick: (LinkTarget) -> Unit,
     modifier: Modifier = Modifier,
     reactionModifier: Modifier = Modifier,
 ) {
@@ -440,14 +440,14 @@ internal fun AuthorAndTextMessage(
                 .pointerInput(Unit) {
                     detectTapGestures(
                         onLongPress = {
-                            onMessageLongPressed(item)
+                            onMessageLongPress(item)
                         },
                     )
                 },
             message = item,
             side = side,
             reactionModifier = reactionModifier,
-            onLinkTargetClicked = onLinkTargetClicked,
+            onLinkTargetClick = onLinkTargetClick,
         )
     }
 }
@@ -484,7 +484,7 @@ private fun AuthorNameTimestamp(
 private fun ChatItemBubble(
     message: MessageItem,
     side: Side,
-    onLinkTargetClicked: (LinkTarget) -> Unit,
+    onLinkTargetClick: (LinkTarget) -> Unit,
     modifier: Modifier = Modifier,
     reactionModifier: Modifier = Modifier,
 ) {
@@ -504,7 +504,7 @@ private fun ChatItemBubble(
                 text = message.text,
                 links = message.links,
                 linkStyles = side.rememberTextLinkStyle(),
-                onLinkTargetClicked = onLinkTargetClicked,
+                onLinkTargetClick = onLinkTargetClick,
                 modifier = Modifier.padding(
                     vertical = 8.dp,
                     horizontal = 16.dp,

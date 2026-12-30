@@ -80,7 +80,7 @@ fun AccountSwitchingItem(
     activeProfileId: ProfileId?,
     sessionSummaries: List<SessionSummary>,
     onAddAccountClick: () -> Unit,
-    onAccountSelected: (SessionSummary) -> Unit,
+    onAccountSelect: (SessionSummary) -> Unit,
     switchingSession: SessionSummary?,
     modifier: Modifier = Modifier,
 ) {
@@ -117,8 +117,8 @@ fun AccountSwitchingItem(
                     animatedVisibilityScope = this,
                     accountSwitchState = state,
                     onAddAccountClick = onAddAccountClick,
-                    onAccountSelected = onAccountSelected,
-                    onExpansionToggled = state::toggleExpansion,
+                    onAccountSelect = onAccountSelect,
+                    onExpansionToggle = state::toggleExpansion,
                 )
                 else AccountSwitchingTransitionLayer(
                     modifier = Modifier
@@ -139,8 +139,8 @@ private fun MultiSessionLayout(
     animatedVisibilityScope: AnimatedVisibilityScope,
     accountSwitchState: AccountSwitchState,
     onAddAccountClick: () -> Unit,
-    onAccountSelected: (SessionSummary) -> Unit,
-    onExpansionToggled: () -> Unit,
+    onAccountSelect: (SessionSummary) -> Unit,
+    onExpansionToggle: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(
@@ -170,8 +170,8 @@ private fun MultiSessionLayout(
                 SessionSummaries(
                     animatedVisibilityScope = scope,
                     accountSwitchState = state,
-                    onAccountSelected = onAccountSelected,
-                    onExpansionToggled = onExpansionToggled,
+                    onAccountSelect = onAccountSelect,
+                    onExpansionToggle = onExpansionToggle,
                 )
             }
         }
@@ -315,8 +315,8 @@ private fun PaneTransitionScope.ExpandButton(
 private fun PaneTransitionScope.SessionSummaries(
     animatedVisibilityScope: AnimatedVisibilityScope,
     accountSwitchState: AccountSwitchState,
-    onAccountSelected: (SessionSummary) -> Unit,
-    onExpansionToggled: () -> Unit,
+    onAccountSelect: (SessionSummary) -> Unit,
+    onExpansionToggle: () -> Unit,
 ) {
     accountSwitchState.sessionSummaries.forEach { summary ->
         Row(
@@ -326,8 +326,8 @@ private fun PaneTransitionScope.SessionSummaries(
                     boundsTransform = childBoundsTransform,
                 )
                 .shapedClickable {
-                    if (accountSwitchState.isExpanded) onAccountSelected(summary)
-                    else onExpansionToggled()
+                    if (accountSwitchState.isExpanded) onAccountSelect(summary)
+                    else onExpansionToggle()
                 }
                 .ifTrue(accountSwitchState.isExpanded) {
                     settingsItemPaddingAndMinHeight()

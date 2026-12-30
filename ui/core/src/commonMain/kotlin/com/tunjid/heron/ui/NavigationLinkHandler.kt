@@ -7,16 +7,16 @@ import com.tunjid.heron.data.core.models.LinkTarget
 
 @Composable
 fun navigableLinkTargetHandler(
-    onNavigableLinkTargetClicked: (LinkTarget.Navigable) -> Unit,
+    onNavigableLinkTargetClick: (LinkTarget.Navigable) -> Unit,
 ): (LinkTarget) -> Unit {
     val uriHandler = LocalUriHandler.current
-    return remember(onNavigableLinkTargetClicked) {
+    return remember(onNavigableLinkTargetClick) {
         { linkTarget ->
             when (linkTarget) {
                 is LinkTarget.ExternalLink -> runCatching {
                     uriHandler.openUri(linkTarget.uri.uri)
                 }
-                is LinkTarget.Navigable -> onNavigableLinkTargetClicked(
+                is LinkTarget.Navigable -> onNavigableLinkTargetClick(
                     linkTarget,
                 )
             }

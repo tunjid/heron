@@ -195,7 +195,7 @@ internal fun MediaActions(
     media: GalleryItem.Media,
     imageDownloadState: ImageDownloadState,
     videoPlayerController: VideoPlayerController,
-    onCloseClicked: () -> Unit,
+    onCloseClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(
@@ -208,7 +208,7 @@ internal fun MediaActions(
                 .size(OverlayIconSize)
                 .shapedClickable(
                     shape = CircleShape,
-                    onClick = onCloseClicked,
+                    onClick = onCloseClick,
                 ),
             imageVector = HeronIcons.Regular.Close,
             tint = OverlayIconTint,
@@ -241,7 +241,7 @@ internal fun MediaCreatorAndDescription(
             viewerState = item.viewerState,
             sharedElementPrefix = item.posterSharedElementPrefix,
             paneScaffoldState = paneScaffoldState,
-            onProfileClicked = { post ->
+            onProfileClick = { post ->
                 actions(
                     Action.Navigate.To(
                         profileDestination(
@@ -254,7 +254,7 @@ internal fun MediaCreatorAndDescription(
                     ),
                 )
             },
-            onViewerStateToggled = remember(signedInProfileId, viewedProfileId) {
+            onViewerStateToggle = remember(signedInProfileId, viewedProfileId) {
                 { viewerState ->
                     signedInProfileId?.let {
                         actions(
@@ -273,7 +273,7 @@ internal fun MediaCreatorAndDescription(
             post = item.post,
             paneScaffoldState = paneScaffoldState,
             onClick = {},
-            onLinkTargetClicked = { _, target ->
+            onLinkTargetClick = { _, target ->
                 if (target is LinkTarget.Navigable) actions(
                     Action.Navigate.To(
                         pathDestination(
@@ -395,8 +395,8 @@ internal fun MediaPoster(
     viewerState: ProfileViewerState?,
     sharedElementPrefix: String,
     paneScaffoldState: PaneScaffoldState,
-    onProfileClicked: (Post) -> Unit,
-    onViewerStateToggled: (ProfileViewerState?) -> Unit,
+    onProfileClick: (Post) -> Unit,
+    onViewerStateToggle: (ProfileViewerState?) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     if (post == null) return
@@ -410,10 +410,10 @@ internal fun MediaPoster(
         profileSharedElementKey = {
             post.avatarSharedElementKey(sharedElementPrefix)
         },
-        onProfileClicked = {
-            onProfileClicked(post)
+        onProfileClick = {
+            onProfileClick(post)
         },
-        onViewerStateClicked = onViewerStateToggled,
+        onViewerStateClick = onViewerStateToggle,
     )
 }
 
@@ -422,7 +422,7 @@ private fun GalleryText(
     post: Post?,
     paneScaffoldState: PaneScaffoldState,
     onClick: () -> Unit,
-    onLinkTargetClicked: (Post, LinkTarget) -> Unit,
+    onLinkTargetClick: (Post, LinkTarget) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     if (post == null) return
@@ -434,7 +434,7 @@ private fun GalleryText(
         paneTransitionScope = paneScaffoldState,
         maxLines = 3,
         onClick = onClick,
-        onLinkTargetClicked = onLinkTargetClicked,
+        onLinkTargetClick = onLinkTargetClick,
     )
 }
 
@@ -463,7 +463,7 @@ internal fun MediaInteractions(
         media = media,
         imageDownloadState = imageDownloadState,
         videoPlayerController = videoPlayerController,
-        onCloseClicked = {
+        onCloseClick = {
             actions(Action.Navigate.Pop)
         },
     )

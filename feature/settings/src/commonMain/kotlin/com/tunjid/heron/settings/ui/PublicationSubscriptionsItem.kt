@@ -12,14 +12,14 @@ import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun PublicationSubscriptionsItem(
-    onPublicationSubscriptionsClicked: () -> Unit,
+    onPublicationSubscriptionsClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     SettingsItem(
         modifier = modifier
             .fillMaxWidth()
             .clickable {
-                onPublicationSubscriptionsClicked()
+                onPublicationSubscriptionsClick()
             }
             .settingsItemPaddingAndMinHeight(),
         title = stringResource(Res.string.publication_subscriptions),

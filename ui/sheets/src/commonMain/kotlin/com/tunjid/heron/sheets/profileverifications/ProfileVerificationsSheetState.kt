@@ -95,7 +95,7 @@ class ProfileVerificationsSheetState internal constructor(
         @Composable
         internal fun rememberUpdatedProfileVerificationsSheetState(
             stateHolder: ProfileVerificationsStateHolder,
-            onProfileClicked: (Profile) -> Unit,
+            onProfileClick: (Profile) -> Unit,
         ): ProfileVerificationsSheetState {
             val state = rememberBottomSheetState(
                 stateHolder = stateHolder,
@@ -103,7 +103,7 @@ class ProfileVerificationsSheetState internal constructor(
             )
             ProfileVerificationsBottomSheet(
                 sheetState = state,
-                onProfileClicked = onProfileClicked,
+                onProfileClick = onProfileClick,
             )
             return state
         }
@@ -113,7 +113,7 @@ class ProfileVerificationsSheetState internal constructor(
 @Composable
 private fun ProfileVerificationsBottomSheet(
     sheetState: ProfileVerificationsSheetState,
-    onProfileClicked: (Profile) -> Unit,
+    onProfileClick: (Profile) -> Unit,
 ) {
     sheetState.ModalBottomSheet {
         val state = sheetState.stateHolder.produceState()
@@ -170,7 +170,7 @@ private fun ProfileVerificationsBottomSheet(
                         VerificationItem(
                             verification = verification,
                             onClick = {
-                                onProfileClicked(verification.issuer)
+                                onProfileClick(verification.issuer)
                                 sheetState.hide()
                             },
                         )

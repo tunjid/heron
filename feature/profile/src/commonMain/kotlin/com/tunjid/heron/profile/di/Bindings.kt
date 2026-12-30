@@ -178,7 +178,7 @@ internal fun Route(
         topBar = {
             PoppableDestinationTopAppBar(
                 transparencyFactor = ::fullAppbarTransparency,
-                onBackPressed = { stateHolder.accept(Action.Navigate.Pop) },
+                onBackPress = { stateHolder.accept(Action.Navigate.Pop) },
             )
         },
         snackBarHost = {
@@ -197,7 +197,7 @@ internal fun Route(
                     },
                 fabExpanded = isBottomNavOffsetNearOrigin,
                 state = profileFabState(state),
-                onStateClicked = { fabState ->
+                onStateClick = { fabState ->
                     stateHolder.accept(
                         Action.Navigate.To(
                             when (fabState) {
@@ -229,7 +229,7 @@ internal fun Route(
             PaneNavigationRail()
         },
         snackBarMessages = state.messages,
-        onSnackBarMessageConsumed = {
+        onConsumeSnackBarMessage = {
             stateHolder.accept(Action.SnackbarDismissed(it))
         },
         content = {

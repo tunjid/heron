@@ -46,7 +46,7 @@ import com.tunjid.heron.ui.shapes.Circle
 @Composable
 fun ProfileSearchResults(
     results: List<Profile>,
-    onProfileClicked: (Profile) -> Unit,
+    onProfileClick: (Profile) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     LookaheadScope {
@@ -64,7 +64,7 @@ fun ProfileSearchResults(
                     key(profile.did.id) {
                         ProfileResultItem(
                             profile = profile,
-                            onProfileClicked = onProfileClicked,
+                            onProfileClick = onProfileClick,
                             modifier = Modifier
                                 .animateBounds(this@LookaheadScope)
                                 .padding(horizontal = 12.dp, vertical = 8.dp),
@@ -91,13 +91,13 @@ fun ProfileSearchResults(
 @Composable
 private fun ProfileResultItem(
     profile: Profile,
-    onProfileClicked: (Profile) -> Unit,
+    onProfileClick: (Profile) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     AttributionLayout(
         modifier = modifier
             .fillMaxWidth()
-            .clickable { onProfileClicked(profile) },
+            .clickable { onProfileClick(profile) },
         avatar = {
             AsyncImage(
                 args = remember(profile.avatar) {

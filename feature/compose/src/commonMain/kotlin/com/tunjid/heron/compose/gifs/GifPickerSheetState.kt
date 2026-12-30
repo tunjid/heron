@@ -88,11 +88,11 @@ import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun PaneScaffoldState.rememberGifPickerSheetState(
-    onGifSelected: (Gif) -> Unit,
+    onGifSelect: (Gif) -> Unit,
 ): GifPickerSheetState =
     GifPickerSheetState.rememberUpdatedGifPickerSheetState(
         stateHolder = retainSheetStateHolder<GifPickerStateHolder>(),
-        onGifSelected = onGifSelected,
+        onGifSelect = onGifSelect,
     )
 
 @Stable
@@ -113,7 +113,7 @@ class GifPickerSheetState internal constructor(
         @Composable
         fun rememberUpdatedGifPickerSheetState(
             stateHolder: GifPickerStateHolder,
-            onGifSelected: (Gif) -> Unit,
+            onGifSelect: (Gif) -> Unit,
         ): GifPickerSheetState {
             val state = rememberBottomSheetState(
                 stateHolder = stateHolder,
@@ -121,7 +121,7 @@ class GifPickerSheetState internal constructor(
             )
             GifPickerBottomSheet(
                 state = state,
-                onGifSelected = onGifSelected,
+                onGifSelect = onGifSelect,
             )
             return state
         }
@@ -131,7 +131,7 @@ class GifPickerSheetState internal constructor(
 @Composable
 private fun GifPickerBottomSheet(
     state: GifPickerSheetState,
-    onGifSelected: (Gif) -> Unit,
+    onGifSelect: (Gif) -> Unit,
 ) {
     state.ModalBottomSheet {
         val pickerState = state.stateHolder.produceState()
@@ -169,7 +169,7 @@ private fun GifPickerBottomSheet(
 
             GifCategories(
                 selectedCategory = pickerState.selectedCategory,
-                onCategorySelected = { category ->
+                onCategorySelect = { category ->
                     focusManager.clearFocus()
                     state.stateHolder(GifPickerAction.SelectCategory(category))
                 },
@@ -180,8 +180,8 @@ private fun GifPickerBottomSheet(
                     .weight(1f),
                 pickerState = pickerState,
                 onAction = state.stateHolder.accept,
-                onGifClicked = { gif ->
-                    onGifSelected(gif)
+                onGifClick = { gif ->
+                    onGifSelect(gif)
                     state.hide()
                 },
             )
@@ -192,7 +192,7 @@ private fun GifPickerBottomSheet(
 @Composable
 private fun GifCategories(
     selectedCategory: GifCategory?,
-    onCategorySelected: (GifCategory) -> Unit,
+    onCategorySelect: (GifCategory) -> Unit,
 ) {
     Row(
         modifier = Modifier
@@ -203,7 +203,7 @@ private fun GifCategories(
             FilledTonalIconToggleButton(
                 checked = category == selectedCategory,
                 onCheckedChange = {
-                    onCategorySelected(category)
+                    onCategorySelect(category)
                 },
             ) {
                 Icon(
@@ -219,7 +219,7 @@ private fun GifCategories(
 private fun GifGrid(
     pickerState: GifPickerState,
     onAction: (GifPickerAction) -> Unit,
-    onGifClicked: (Gif) -> Unit,
+    onGifClick: (Gif) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val gridState = rememberLazyStaggeredGridState()
@@ -258,7 +258,7 @@ private fun GifGrid(
                     .animateItem(),
                 gif = gif,
                 onClick = {
-                    onGifClicked(gif)
+                    onGifClick(gif)
                 },
             )
         }

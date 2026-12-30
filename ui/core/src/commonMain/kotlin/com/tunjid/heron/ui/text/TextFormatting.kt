@@ -52,9 +52,9 @@ fun rememberFormattedTextPost(
     text: String,
     textLinks: List<Link> = emptyList(),
     textLinkStyles: TextLinkStyles? = null,
-    onLinkTargetClicked: (LinkTarget) -> Unit = NoOpLinkTargetHandler,
+    onLinkTargetClick: (LinkTarget) -> Unit = NoOpLinkTargetHandler,
 ): AnnotatedString {
-    val updatedOnLinkTargetClicked by rememberUpdatedState(onLinkTargetClicked)
+    val updatedOnLinkTargetClick by rememberUpdatedState(onLinkTargetClick)
     val linkColor = MaterialTheme.colorScheme.primary
     val linkStyles = textLinkStyles ?: remember(linkColor) {
         TextLinkStyles(
@@ -69,8 +69,8 @@ fun rememberFormattedTextPost(
             text = text,
             textLinks = textLinks,
             textLinkStyles = linkStyles,
-            onLinkTargetClicked = {
-                updatedOnLinkTargetClicked(it)
+            onLinkTargetClick = {
+                updatedOnLinkTargetClick(it)
             },
         )
     }
@@ -80,7 +80,7 @@ fun rememberFormattedTextPost(
 fun MultilineStyledText(
     text: String,
     links: List<Link>,
-    onLinkTargetClicked: (LinkTarget) -> Unit,
+    onLinkTargetClick: (LinkTarget) -> Unit,
     modifier: Modifier = Modifier,
     linkStyles: TextLinkStyles? = null,
     maxLines: Int = Int.MAX_VALUE,
@@ -91,7 +91,7 @@ fun MultilineStyledText(
             text = text,
             textLinks = links,
             textLinkStyles = linkStyles,
-            onLinkTargetClicked = onLinkTargetClicked,
+            onLinkTargetClick = onLinkTargetClick,
         ),
         maxLines = maxLines,
     )
@@ -163,7 +163,7 @@ fun TextFieldValue.withFormattedTextPost(
         text = text,
         textLinks = annotatedString.links(),
         textLinkStyles = textLinkStyles,
-        onLinkTargetClicked = NoOpLinkTargetHandler,
+        onLinkTargetClick = NoOpLinkTargetHandler,
     ),
 )
 
@@ -171,7 +171,7 @@ fun formatTextPost(
     text: String,
     textLinks: List<Link> = emptyList(),
     textLinkStyles: TextLinkStyles? = null,
-    onLinkTargetClicked: (LinkTarget) -> Unit = NoOpLinkTargetHandler,
+    onLinkTargetClick: (LinkTarget) -> Unit = NoOpLinkTargetHandler,
 ): AnnotatedString = buildAnnotatedString {
     append(text)
 
@@ -207,7 +207,7 @@ fun formatTextPost(
                             tag = target.tag,
                             styles = linkStyles,
                         ) {
-                            onLinkTargetClicked(target)
+                            onLinkTargetClick(target)
                         },
                         start = start,
                         end = end,
@@ -220,7 +220,7 @@ fun formatTextPost(
                             tag = target.did.id,
                             styles = linkStyles,
                         ) {
-                            onLinkTargetClicked(target)
+                            onLinkTargetClick(target)
                         },
                         start = start,
                         end = end,
@@ -233,7 +233,7 @@ fun formatTextPost(
                             tag = target.handle.id,
                             styles = linkStyles,
                         ) {
-                            onLinkTargetClicked(target)
+                            onLinkTargetClick(target)
                         },
                         start = start,
                         end = end,

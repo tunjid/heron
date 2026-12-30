@@ -184,9 +184,9 @@ internal fun Documents(
                     paneTransitionScope = paneScaffoldState,
                     sharedElementPrefix = StandardPublicationSharedElementPrefix,
                     document = document,
-                    onPublicationClicked = null,
-                    onSubscriptionToggled = null,
-                    onRecommendationToggled = {
+                    onPublicationClick = null,
+                    onSubscriptionToggle = null,
+                    onRecommendationToggle = {
                         actions(
                             Action.RecordInteraction(
                                 interaction = PostAction.OfDocumentRecommendation(
@@ -214,7 +214,7 @@ internal fun Documents(
 @Composable
 fun SubscribeButton(
     publication: StandardPublication,
-    onSubscriptionToggled: (StandardPublication, StandardSubscription?) -> Unit,
+    onSubscriptionToggle: (StandardPublication, StandardSubscription?) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val subscribed = publication.subscription != null
@@ -224,7 +224,7 @@ fun SubscribeButton(
         modifier = modifier,
         onClick = {
             latchedSubscribedState.latch(!subscribed)
-            onSubscriptionToggled(
+            onSubscriptionToggle(
                 publication,
                 publication.subscription,
             )

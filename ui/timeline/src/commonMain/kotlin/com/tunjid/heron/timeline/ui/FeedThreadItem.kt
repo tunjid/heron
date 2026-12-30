@@ -45,8 +45,8 @@ import kotlin.time.Instant
 fun FeedThreadItem(
     now: Instant,
     post: Post,
-    onProfileClicked: Post?.(Profile) -> Unit,
-    onPostMediaClicked: (Post, Embed.Media, Int) -> Unit,
+    onProfileClick: Post?.(Profile) -> Unit,
+    onPostMediaClick: (Post, Embed.Media, Int) -> Unit,
     onOpenPost: (Post) -> Unit,
     onReplyToPost: (Post) -> Unit,
     modifier: Modifier = Modifier,
@@ -75,14 +75,14 @@ fun FeedThreadItem(
                     verticalArrangement = spacedBy(8.dp),
                 ) {
                     CompositionLocalProvider(LocalTextStyle provides MaterialTheme.typography.headlineSmall) {
-//                        PostText(post, {}, onProfileClicked)
+//                        PostText(post, {}, onProfileClick)
                     }
 //                    PostEmbed(
 //                        now = now,
 //                        embed = post.embed,
 //                        quote = post.quote,
-//                        onPostMediaClicked = onPostMediaClicked,
-//                        onPostClicked = onOpenPost,
+//                        onPostMediaClick = onPostMediaClick,
+//                        onPostClick = onOpenPost,
 //                    )
 //                    post.record?.let {
 //                        PostDate(it.createdAt)

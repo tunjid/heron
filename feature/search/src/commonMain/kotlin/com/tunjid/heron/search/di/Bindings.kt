@@ -197,10 +197,10 @@ internal fun Route(
     val searchFilterSheetState = paneScaffoldState.rememberUpdatedSearchFilterSheetState(
         queryText = state.searchBarText,
         filter = state.draftFilter,
-        onQueryTextChanged = { query ->
+        onQueryTextChange = { query ->
             stateHolder.accept(Action.Search.OnSearchQueryChanged(query))
         },
-        onFilterChanged = { filter ->
+        onFilterChange = { filter ->
             stateHolder.accept(Action.Filter.Edit(filter))
         },
         onClear = {
@@ -220,7 +220,7 @@ internal fun Route(
         modifier = Modifier
             .fillMaxSize(),
         snackBarMessages = state.messages,
-        onSnackBarMessageConsumed = {
+        onConsumeSnackBarMessage = {
             stateHolder.accept(Action.SnackbarDismissed(it))
         },
         topBar = {
@@ -246,12 +246,12 @@ internal fun Route(
                         searchQuery = state.searchBarText,
                         searchHint = searchHint,
                         focusRequester = searchFocusRequester,
-                        onQueryChanged = { query ->
+                        onQueryChange = { query ->
                             stateHolder.accept(
                                 Action.Search.OnSearchQueryChanged(query),
                             )
                         },
-                        onQueryConfirmed = {
+                        onQueryConfirm = {
                             focusManager.clearFocus()
                             stateHolder.accept(
                                 Action.Search.OnSearchQueryConfirmed(isLocalOnly = false),
@@ -267,7 +267,7 @@ internal fun Route(
                     )
                 },
                 transparencyFactor = paneScaffoldState::topAppBarTransparencyFactor,
-                onSignedInProfileClicked = { profile, sharedElementKey ->
+                onSignedInProfileClick = { profile, sharedElementKey ->
                     stateHolder.accept(
                         Action.Navigate.To(
                             profileDestination(
@@ -278,7 +278,7 @@ internal fun Route(
                         ),
                     )
                 },
-                onLogoClicked = {
+                onLogoClick = {
                     stateHolder.accept(Action.Navigate.Home)
                 },
             )
@@ -288,12 +288,12 @@ internal fun Route(
                         searchQuery = state.searchBarText,
                         searchHint = searchHint,
                         focusRequester = searchFocusRequester,
-                        onQueryChanged = { query ->
+                        onQueryChange = { query ->
                             stateHolder.accept(
                                 Action.Search.OnSearchQueryChanged(query),
                             )
                         },
-                        onQueryConfirmed = {
+                        onQueryConfirm = {
                             stateHolder.accept(
                                 Action.Search.OnSearchQueryConfirmed(isLocalOnly = false),
                             )
@@ -312,7 +312,7 @@ internal fun Route(
                     )
                 },
                 transparencyFactor = paneScaffoldState::topAppBarTransparencyFactor,
-                onBackPressed = {
+                onBackPress = {
                     stateHolder.accept(Action.Navigate.Pop)
                 },
             )
@@ -357,7 +357,7 @@ internal fun Route(
                     .offset {
                         bottomNavOffset()
                     },
-                onNavItemReselected = {
+                onNavItemReselect = {
                     searchFocusRequester.requestFocus()
                     keyboard?.show()
                     true
@@ -366,7 +366,7 @@ internal fun Route(
         },
         navigationRail = {
             PaneNavigationRail(
-                onNavItemReselected = {
+                onNavItemReselect = {
                     searchFocusRequester.requestFocus()
                     keyboard?.show()
                     true

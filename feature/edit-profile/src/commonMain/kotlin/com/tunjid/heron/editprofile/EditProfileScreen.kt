@@ -215,7 +215,7 @@ internal fun EditProfileScreen(
                                         modifier = Modifier
                                             .screenHorizontalPadding(),
                                         links = state.links,
-                                        onLinksChanged = {
+                                        onLinksChange = {
                                             actions(Action.UpdateLinks(it))
                                         },
                                     )
@@ -225,7 +225,7 @@ internal fun EditProfileScreen(
                                         editableTabs = state.editableTabs,
                                         currentTabs = state.currentProfileTabs,
                                         feedUrisToFeeds = state.feedUrisToFeeds,
-                                        onPinnedTabsChanged = {
+                                        onPinnedTabsChange = {
                                             actions(Action.UpdateTabsToSave(it))
                                         },
                                     )
@@ -254,7 +254,7 @@ internal fun EditProfileScreen(
                                                     sharedElementPrefix = "",
                                                     feedGenerator = feedGenerator,
                                                     status = null,
-                                                    onFeedGeneratorStatusUpdated = {
+                                                    onFeedGeneratorStatusUpdate = {
                                                         // No-op status is always null
                                                     },
                                                 )

@@ -115,7 +115,7 @@ class PostOptionsSheetState(
         @Composable
         fun rememberUpdatedPostOptionsSheetState(
             stateHolder: PostOptionsStateHolder,
-            onOptionClicked: (PostOption) -> Unit,
+            onOptionClick: (PostOption) -> Unit,
         ): PostOptionsSheetState {
             val state = rememberBottomSheetState(
                 stateHolder = stateHolder,
@@ -124,7 +124,7 @@ class PostOptionsSheetState(
 
             PostOptionsBottomSheet(
                 state = state,
-                onOptionClicked = onOptionClicked,
+                onOptionClick = onOptionClick,
             )
 
             return state
@@ -135,7 +135,7 @@ class PostOptionsSheetState(
 @Composable
 private fun PostOptionsBottomSheet(
     state: PostOptionsSheetState,
-    onOptionClicked: (PostOption) -> Unit,
+    onOptionClick: (PostOption) -> Unit,
 ) {
     state.ModalBottomSheet {
         val postOptionsState = state.stateHolder.produceState()
@@ -149,10 +149,10 @@ private fun PostOptionsBottomSheet(
             if (signedInProfileId != null) SendDirectMessageCard(
                 signedInProfileId = signedInProfileId,
                 recentConversations = postOptionsState.recentConversations,
-                onConversationClicked = { conversation ->
+                onConversationClick = { conversation ->
                     val currentPost = state.currentPost
                     if (currentPost != null) {
-                        onOptionClicked(
+                        onOptionClick(
                             PostOption.ShareInConversation(
                                 post = currentPost,
                                 conversation = conversation,
@@ -178,9 +178,9 @@ private fun PostOptionsBottomSheet(
                 if (signedInProfileId != null && !isOwnPost) PostModerationMenuSection(
                     signedInProfileId = signedInProfileId,
                     post = post,
-                    onOptionClicked = { option ->
+                    onOptionClick = { option ->
                         state.hide()
-                        onOptionClicked(option)
+                        onOptionClick(option)
                     },
                 )
 
@@ -188,7 +188,7 @@ private fun PostOptionsBottomSheet(
                     state = state,
                     signedInProfileId = signedInProfileId,
                     post = post,
-                    onOptionClicked = onOptionClicked,
+                    onOptionClick = onOptionClick,
                 )
             }
         }
@@ -199,7 +199,7 @@ private fun PostOptionsBottomSheet(
 internal fun PostModerationMenuSection(
     signedInProfileId: ProfileId,
     post: Post,
-    onOptionClicked: (PostOption) -> Unit,
+    onOptionClick: (PostOption) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     BottomSheetItemCard(modifier) {
@@ -223,7 +223,7 @@ internal fun PostModerationMenuSection(
                             post = post,
                         )
                     }
-                    onOptionClicked(option)
+                    onOptionClick(option)
                 },
             )
             if (!isLast) {
@@ -295,7 +295,7 @@ private fun PostManagementMenuSection(
     state: PostOptionsSheetState,
     signedInProfileId: ProfileId?,
     post: Post,
-    onOptionClicked: (PostOption) -> Unit,
+    onOptionClick: (PostOption) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     BottomSheetItemCard(
@@ -308,7 +308,7 @@ private fun PostManagementMenuSection(
                 icon = HeronIcons.Regular.EditAttributes,
                 text = stringResource(Res.string.thread_gate_post_reply_settings),
                 onClick = {
-                    onOptionClicked(PostOption.ThreadGate(post.uri))
+                    onOptionClick(PostOption.ThreadGate(post.uri))
                 },
             )
             ItemHorizontalDivider()
@@ -391,7 +391,7 @@ private fun PostManagementMenuSection(
             EditPostRow(
                 post = post,
                 onClick = {
-                    onOptionClicked(PostOption.Edit(post))
+                    onOptionClick(PostOption.Edit(post))
                     state.hide()
                 },
             )
@@ -424,7 +424,7 @@ private fun PostManagementMenuSection(
                     DestructiveDialogButton(
                         text = stringResource(CommonStrings.yes),
                         onClick = {
-                            onOptionClicked(PostOption.Delete(post.uri))
+                            onOptionClick(PostOption.Delete(post.uri))
                             deletePostDialogState.hide()
                             state.hide()
                         },

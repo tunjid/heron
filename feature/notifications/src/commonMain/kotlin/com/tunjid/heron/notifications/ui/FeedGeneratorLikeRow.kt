@@ -53,22 +53,22 @@ fun FeedGeneratorLikeRow(
     item: NotificationItem,
     feedGenerator: FeedGenerator,
     signedInProfileId: ProfileId?,
-    onProfileClicked: (NotificationItem, Profile) -> Unit,
-    onViewerStateClicked: (ProfileWithViewerState) -> Unit,
-    onFeedGeneratorClicked: (FeedGenerator) -> Unit,
+    onProfileClick: (NotificationItem, Profile) -> Unit,
+    onViewerStateClick: (ProfileWithViewerState) -> Unit,
+    onFeedGeneratorClick: (FeedGenerator) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     NotificationAggregateScaffold(
         paneTransitionScope = paneTransitionScope,
         modifier = modifier
             .rootShapedClickable {
-                onFeedGeneratorClicked(feedGenerator)
+                onFeedGeneratorClick(feedGenerator)
             },
         item = item,
         profiles = item.actors,
         signedInProfileId = signedInProfileId,
-        onProfileClicked = onProfileClicked,
-        onViewerStateClicked = onViewerStateClicked,
+        onProfileClick = onProfileClick,
+        onViewerStateClick = onViewerStateClick,
         icon = {
             Icon(
                 painter = rememberVectorPainter(HeronIcons.Regular.Favorite),

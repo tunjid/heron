@@ -177,7 +177,7 @@ fun Comments(
     postOptionsSheetState: PostOptionsSheetState,
     comments: List<TimelineItem>,
     inputText: TextFieldValue,
-    onTextChanged: (TextFieldValue) -> Unit,
+    onTextChange: (TextFieldValue) -> Unit,
     onSendReply: () -> Unit,
     modifier: Modifier = Modifier,
     actions: (Action) -> Unit,
@@ -379,7 +379,7 @@ fun Comments(
                     .navigationBarsPadding(),
                 paneScaffoldState = paneScaffoldState,
                 inputText = inputText,
-                onTextChanged = onTextChanged,
+                onTextChange = onTextChange,
                 onSendReply = onSendReply,
             )
         }
@@ -390,7 +390,7 @@ fun Comments(
 private fun CommentReplyInput(
     paneScaffoldState: PaneScaffoldState,
     inputText: TextFieldValue,
-    onTextChanged: (TextFieldValue) -> Unit,
+    onTextChange: (TextFieldValue) -> Unit,
     onSendReply: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -414,7 +414,7 @@ private fun CommentReplyInput(
             var lastFocusState by remember { mutableStateOf(false) }
             BasicTextField(
                 value = inputText,
-                onValueChange = { onTextChanged(it.withFormattedTextPost()) },
+                onValueChange = { onTextChange(it.withFormattedTextPost()) },
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp)

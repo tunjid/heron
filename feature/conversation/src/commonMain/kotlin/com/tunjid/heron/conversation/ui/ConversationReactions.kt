@@ -86,12 +86,12 @@ class EmojiPickerSheetState(
 /**
  * The main composable for the emoji picker.
  *
- * @param onEmojiSelected A callback function that is invoked with the selected emoji string.
+ * @param onEmojiSelect A callback function that is invoked with the selected emoji string.
  */
 @Composable
 fun EmojiPickerBottomSheet(
     state: EmojiPickerSheetState,
-    onEmojiSelected: (message: Message, emoji: String) -> Unit,
+    onEmojiSelect: (message: Message, emoji: String) -> Unit,
 ) {
     // Extract category titles and remember them
     val categories = remember { emojiCategories.keys.toList() }
@@ -121,12 +121,12 @@ fun EmojiPickerBottomSheet(
                         )
                     },
                     selectedTabIndex = pagerState::tabIndex,
-                    onTabSelected = {
+                    onTabSelect = {
                         scope.launch {
                             pagerState.animateScrollToPage(it)
                         }
                     },
-                    onTabReselected = { },
+                    onTabReselect = { },
                 ),
             )
 
@@ -156,7 +156,7 @@ fun EmojiPickerBottomSheet(
                                 },
                             ),
                             onClick = {
-                                onEmojiSelected(messageToReactTo, emoji)
+                                onEmojiSelect(messageToReactTo, emoji)
                                 state.hide()
                             },
                             content = {

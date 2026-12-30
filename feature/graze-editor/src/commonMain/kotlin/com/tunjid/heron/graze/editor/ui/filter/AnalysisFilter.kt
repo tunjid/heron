@@ -274,7 +274,7 @@ fun AnalysisFilter(
         additionalContent = {
             ThresholdSlider(
                 threshold = filter.threshold,
-                onThresholdChanged = { threshold ->
+                onThresholdChange = { threshold ->
                     onUpdate(
                         when (filter) {
                             is Filter.Analysis.Language -> filter.copy(threshold = threshold)
@@ -445,11 +445,11 @@ private fun AnalysisArbitraryFilter(
             LabeledTextEntry(
                 label = stringResource(Res.string.tag),
                 value = filter.arbitraryTag,
-                onValueChanged = { onUpdate(filter.withArbitraryTag(it)) },
+                onValueChange = { onUpdate(filter.withArbitraryTag(it)) },
             )
             ThresholdSlider(
                 threshold = filter.threshold,
-                onThresholdChanged = { onUpdate(filter.withArbitraryThreshold(it)) },
+                onThresholdChange = { onUpdate(filter.withArbitraryThreshold(it)) },
                 modifier = Modifier
                     .fillMaxWidth(),
             )

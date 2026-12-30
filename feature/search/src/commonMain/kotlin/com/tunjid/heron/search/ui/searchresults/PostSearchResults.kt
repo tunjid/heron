@@ -80,17 +80,17 @@ internal fun PostSearchResults(
     isActivePage: () -> Boolean,
     showEngagementMetrics: Boolean,
     paneScaffoldState: PaneScaffoldState,
-    onLinkTargetClicked: (LinkTarget) -> Unit,
-    onPostSearchResultProfileClicked: (profile: Profile, post: Post, sharedElementPrefix: String) -> Unit,
-    onPostSearchResultClicked: (post: Post, sharedElementPrefix: String) -> Unit,
+    onLinkTargetClick: (LinkTarget) -> Unit,
+    onPostSearchResultProfileClick: (profile: Profile, post: Post, sharedElementPrefix: String) -> Unit,
+    onPostSearchResultClick: (post: Post, sharedElementPrefix: String) -> Unit,
     onReplyToPost: (post: Post, sharedElementPrefix: String) -> Unit,
-    onPostRecordClicked: (record: Record, sharedElementPrefix: String) -> Unit,
+    onPostRecordClick: (record: Record, sharedElementPrefix: String) -> Unit,
     onRecordInteraction: (PostAction.RecordInteraction) -> Unit,
-    onMediaClicked: (media: Embed.Media, index: Int, post: Post, sharedElementPrefix: String) -> Unit,
+    onMediaClick: (media: Embed.Media, index: Int, post: Post, sharedElementPrefix: String) -> Unit,
     onNavigate: (NavigationAction.Destination) -> Unit,
-    onMuteAccountClicked: (signedInProfileId: ProfileId, profileId: ProfileId) -> Unit,
-    onBlockAccountClicked: (signedInProfileId: ProfileId, profileId: ProfileId) -> Unit,
-    onDeletePostClicked: (RecordUri) -> Unit,
+    onMuteAccountClick: (signedInProfileId: ProfileId, profileId: ProfileId) -> Unit,
+    onBlockAccountClick: (signedInProfileId: ProfileId, profileId: ProfileId) -> Unit,
+    onDeletePostClick: (RecordUri) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val timelineState = timelineStateHolder.produceStateWithLifecycle()
@@ -107,16 +107,16 @@ internal fun PostSearchResults(
     val mutedWordsSheetState = paneScaffoldState.rememberMutedWordsSheetState()
 
     val profileRestrictionDialogState = rememberProfileRestrictionDialogState(
-        onProfileRestricted = { profileRestriction ->
+        onProfileRestrict = { profileRestriction ->
             when (profileRestriction) {
                 is PostOption.Moderation.BlockAccount ->
-                    onBlockAccountClicked(
+                    onBlockAccountClick(
                         profileRestriction.signedInProfileId,
                         profileRestriction.post.author.did,
                     )
 
                 is PostOption.Moderation.MuteAccount ->
-                    onMuteAccountClicked(
+                    onMuteAccountClick(
                         profileRestriction.signedInProfileId,
                         profileRestriction.post.author.did,
                     )
@@ -124,7 +124,7 @@ internal fun PostSearchResults(
         },
     )
     val postOptionsSheetState = paneScaffoldState.rememberPostOptionsSheetState(
-        onOptionClicked = { option ->
+        onOptionClick = { option ->
             when (option) {
                 is PostOption.ShareInConversation ->
                     onNavigate(
@@ -154,36 +154,36 @@ internal fun PostSearchResults(
                             post = option.post,
                         ),
                     )
-                is PostOption.Delete -> onDeletePostClicked(option.postUri)
+                is PostOption.Delete -> onDeletePostClick(option.postUri)
             }
         },
     )
     val postActions = remember(
         sharedElementPrefix,
-        onLinkTargetClicked,
-        onPostSearchResultClicked,
-        onPostSearchResultProfileClicked,
-        onPostRecordClicked,
+        onLinkTargetClick,
+        onPostSearchResultClick,
+        onPostSearchResultProfileClick,
+        onPostRecordClick,
         onRecordInteraction,
-        onMediaClicked,
+        onMediaClick,
         onReplyToPost,
     ) {
         PostActions { action ->
             when (action) {
-                is PostAction.OfLinkTarget -> onLinkTargetClicked(action.linkTarget)
+                is PostAction.OfLinkTarget -> onLinkTargetClick(action.linkTarget)
 
-                is PostAction.OfPost -> onPostSearchResultClicked(
+                is PostAction.OfPost -> onPostSearchResultClick(
                     action.post,
                     sharedElementPrefix,
                 )
 
-                is PostAction.OfProfile -> onPostSearchResultProfileClicked(
+                is PostAction.OfProfile -> onPostSearchResultProfileClick(
                     action.profile,
                     action.post,
                     sharedElementPrefix.withEmbeddingPostUriPrefix(action.quotingPostUri),
                 )
 
-                is PostAction.OfRecord -> onPostRecordClicked(
+                is PostAction.OfRecord -> onPostRecordClick(
                     action.record,
                     action.sharedElementPrefix(
                         prefix = sharedElementPrefix,
@@ -192,7 +192,7 @@ internal fun PostSearchResults(
 
                 is PostAction.RecordInteraction -> onRecordInteraction(action)
 
-                is PostAction.OfMedia -> onMediaClicked(
+                is PostAction.OfMedia -> onMediaClick(
                     action.media,
                     action.index,
                     action.post,

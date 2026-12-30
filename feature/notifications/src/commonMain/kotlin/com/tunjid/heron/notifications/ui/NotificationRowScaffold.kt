@@ -87,14 +87,14 @@ fun NotificationAggregateScaffold(
     item: NotificationItem,
     profiles: List<ProfileWithViewerState>,
     signedInProfileId: ProfileId?,
-    onProfileClicked: (NotificationItem, Profile) -> Unit,
-    onViewerStateClicked: (ProfileWithViewerState) -> Unit,
+    onProfileClick: (NotificationItem, Profile) -> Unit,
+    onViewerStateClick: (ProfileWithViewerState) -> Unit,
     icon: @Composable () -> Unit,
     modifier: Modifier = Modifier,
-    onPostMediaClicked: (NotificationItem.OfPost, Embed.Media, Int, Post?) -> Unit = { _, _, _, _ -> },
-    onLinkTargetClicked: (NotificationItem, LinkTarget) -> Unit = { _, _ -> },
-    onEmbeddedRecordClicked: (NotificationItem.OfPost, Record, Post?) -> Unit = { _, _, _ -> },
-    onQuotedProfileClicked: (NotificationItem.OfPost, Post, Profile) -> Unit = { _, _, _ -> },
+    onPostMediaClick: (NotificationItem.OfPost, Embed.Media, Int, Post?) -> Unit = { _, _, _, _ -> },
+    onLinkTargetClick: (NotificationItem, LinkTarget) -> Unit = { _, _ -> },
+    onEmbeddedRecordClick: (NotificationItem.OfPost, Record, Post?) -> Unit = { _, _, _ -> },
+    onQuotedProfileClick: (NotificationItem.OfPost, Post, Profile) -> Unit = { _, _, _ -> },
     content: @Composable () -> Unit,
 ) {
     Row(
@@ -125,7 +125,7 @@ fun NotificationAggregateScaffold(
                     skip = expansionCountDown::lapsed,
                 )
             }
-            val onExpansionToggled: (Boolean) -> Unit = { expanded ->
+            val onExpansionToggle: (Boolean) -> Unit = { expanded ->
                 expansionCountDown.reset()
                 isExpanded = expanded
             }
@@ -141,13 +141,13 @@ fun NotificationAggregateScaffold(
                     ExpandButton(
                         isExpanded = expanded,
                         boundsTransform = boundsTransform,
-                        onExpansionToggled = onExpansionToggled,
+                        onExpansionToggle = onExpansionToggle,
                     )
                 }
             }
             // The movable content below is remembered once, so read these through state.
             val currentSignedInProfileId by rememberUpdatedState(signedInProfileId)
-            val currentOnViewerStateClicked by rememberUpdatedState(onViewerStateClicked)
+            val currentOnViewerStateClick by rememberUpdatedState(onViewerStateClick)
             val items = remember {
                 movableContentWithReceiverOf<
                     PaneTransitionScope,
@@ -162,8 +162,8 @@ fun NotificationAggregateScaffold(
                         renderedProfiles = renderedProfiles,
                         boundsTransform = boundsTransform,
                         signedInProfileId = currentSignedInProfileId,
-                        onProfileClicked = onProfileClicked,
-                        onViewerStateClicked = currentOnViewerStateClicked,
+                        onProfileClick = onProfileClick,
+                        onViewerStateClick = currentOnViewerStateClick,
                     )
                 }
             }
@@ -179,7 +179,7 @@ fun NotificationAggregateScaffold(
                     if (isExpanded) Column(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clickable { onExpansionToggled(!isExpanded) },
+                            .clickable { onExpansionToggle(!isExpanded) },
                         verticalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
                         if (renderedProfiles.size > 1) expandButton(isExpanded)
@@ -188,7 +188,7 @@ fun NotificationAggregateScaffold(
                     else Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clickable { onExpansionToggled(!isExpanded) },
+                            .clickable { onExpansionToggle(!isExpanded) },
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
                         items(isExpanded, item, renderedProfiles)
@@ -209,10 +209,10 @@ fun NotificationAggregateScaffold(
                     NotificationEmbed(
                         item = item,
                         paneTransitionScope = paneTransitionScope,
-                        onLinkTargetClicked = onLinkTargetClicked,
-                        onPostMediaClicked = onPostMediaClicked,
-                        onEmbeddedRecordClicked = onEmbeddedRecordClicked,
-                        onQuotedProfileClicked = onQuotedProfileClicked,
+                        onLinkTargetClick = onLinkTargetClick,
+                        onPostMediaClick = onPostMediaClick,
+                        onEmbeddedRecordClick = onEmbeddedRecordClick,
+                        onQuotedProfileClick = onQuotedProfileClick,
                     )
                 }
             }
@@ -224,7 +224,7 @@ fun NotificationAggregateScaffold(
 private fun PaneTransitionScope.ExpandButton(
     isExpanded: Boolean,
     boundsTransform: BoundsTransform,
-    onExpansionToggled: (Boolean) -> Unit,
+    onExpansionToggle: (Boolean) -> Unit,
 ) {
     val rotationState = animateFloatAsState(if (isExpanded) 180f else 0f)
     IconButton(
@@ -238,7 +238,7 @@ private fun PaneTransitionScope.ExpandButton(
                 rotationZ = rotationState.value
             },
         onClick = {
-            onExpansionToggled(!isExpanded)
+            onExpansionToggle(!isExpanded)
         },
         content = {
             Icon(
@@ -256,8 +256,8 @@ private fun PaneTransitionScope.ExpandableProfiles(
     renderedProfiles: List<ProfileWithViewerState>,
     boundsTransform: BoundsTransform,
     signedInProfileId: ProfileId?,
-    onProfileClicked: (NotificationItem, Profile) -> Unit,
-    onViewerStateClicked: (ProfileWithViewerState) -> Unit,
+    onProfileClick: (NotificationItem, Profile) -> Unit,
+    onViewerStateClick: (ProfileWithViewerState) -> Unit,
 ) {
     renderedProfiles.forEach { profileWithViewerState ->
         val profile = profileWithViewerState.profile
@@ -275,7 +275,7 @@ private fun PaneTransitionScope.ExpandableProfiles(
                     .size(ExpandableAvatarSize)
                     .clip(CircleShape)
                     .shapedClickable(CircleShape) {
-                        onProfileClicked(item, profile)
+                        onProfileClick(item, profile)
                     },
                 sharedContentState = rememberSharedContentState(
                     key = item.avatarSharedElementKey(profile),
@@ -315,7 +315,7 @@ private fun PaneTransitionScope.ExpandableProfiles(
                             append(profileText)
                             addLink(
                                 clickable = LinkAnnotation.Clickable(profileText) {
-                                    onProfileClicked(item, profile)
+                                    onProfileClick(item, profile)
                                 },
                                 start = 0,
                                 end = profileText.length,
@@ -337,7 +337,7 @@ private fun PaneTransitionScope.ExpandableProfiles(
                     viewerState = viewerState,
                     isSignedInProfile = false,
                     onClick = {
-                        onViewerStateClicked(profileWithViewerState)
+                        onViewerStateClick(profileWithViewerState)
                     },
                 )
             }

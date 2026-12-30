@@ -70,9 +70,9 @@ class EmbeddableRecordOptionsSheetState(
         fun rememberUpdatedEmbeddableRecordOptionsState(
             stateHolder: EmbeddableRecordOptionsStateHolder,
             editTitle: String?,
-            onEditClicked: (EmbeddableRecordUri) -> Unit,
-            onShareInConversationClicked: (EmbeddableRecordUri, Conversation) -> Unit,
-            onShareInPostClicked: (EmbeddableRecordUri) -> Unit,
+            onEditClick: (EmbeddableRecordUri) -> Unit,
+            onShareInConversationClick: (EmbeddableRecordUri, Conversation) -> Unit,
+            onShareInPostClick: (EmbeddableRecordUri) -> Unit,
         ): EmbeddableRecordOptionsSheetState {
             val state = rememberBottomSheetState(
                 stateHolder = stateHolder,
@@ -84,9 +84,9 @@ class EmbeddableRecordOptionsSheetState(
 
             EmbeddableRecordOptionsBottomSheet(
                 state = state,
-                onEditClicked = onEditClicked,
-                onShareInConversationClicked = onShareInConversationClicked,
-                onShareInPostClicked = onShareInPostClicked,
+                onEditClick = onEditClick,
+                onShareInConversationClick = onShareInConversationClick,
+                onShareInPostClick = onShareInPostClick,
             )
 
             return state
@@ -97,9 +97,9 @@ class EmbeddableRecordOptionsSheetState(
 @Composable
 private fun EmbeddableRecordOptionsBottomSheet(
     state: EmbeddableRecordOptionsSheetState,
-    onEditClicked: (EmbeddableRecordUri) -> Unit,
-    onShareInConversationClicked: (EmbeddableRecordUri, Conversation) -> Unit,
-    onShareInPostClicked: (EmbeddableRecordUri) -> Unit,
+    onEditClick: (EmbeddableRecordUri) -> Unit,
+    onShareInConversationClick: (EmbeddableRecordUri, Conversation) -> Unit,
+    onShareInPostClick: (EmbeddableRecordUri) -> Unit,
 ) {
     state.ModalBottomSheet {
         val embeddableState = state.stateHolder.produceState()
@@ -115,9 +115,9 @@ private fun EmbeddableRecordOptionsBottomSheet(
                 SendDirectMessageCard(
                     signedInProfileId = signedInProfileId,
                     recentConversations = embeddableState.recentConversations,
-                    onConversationClicked = { conversation ->
+                    onConversationClick = { conversation ->
                         state.currentRecordUri?.let { uri ->
-                            onShareInConversationClicked(uri, conversation)
+                            onShareInConversationClick(uri, conversation)
                         }
                         state.hide()
                     },
@@ -127,7 +127,7 @@ private fun EmbeddableRecordOptionsBottomSheet(
                 BottomSheetItemCard(
                     modifier = Modifier.fillMaxWidth(),
                     onClick = {
-                        state.currentRecordUri?.let(onEditClicked)
+                        state.currentRecordUri?.let(onEditClick)
                         state.hide()
                     },
                 ) {
@@ -142,7 +142,7 @@ private fun EmbeddableRecordOptionsBottomSheet(
             }
             ShareInPostCard {
                 state.currentRecordUri?.let { uri ->
-                    onShareInPostClicked(uri)
+                    onShareInPostClick(uri)
                 }
                 state.hide()
             }

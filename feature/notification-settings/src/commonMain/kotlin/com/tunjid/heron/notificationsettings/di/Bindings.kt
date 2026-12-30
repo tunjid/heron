@@ -148,7 +148,7 @@ internal fun Route(
         modifier = Modifier
             .fillMaxSize(),
         snackBarMessages = state.messages,
-        onSnackBarMessageConsumed = {
+        onConsumeSnackBarMessage = {
             stateHolder.accept(Action.SnackbarDismissed(it))
         },
         topBar = {
@@ -157,7 +157,7 @@ internal fun Route(
                     AppBarTitle(title = stringResource(CommonStrings.notification_settings))
                 },
                 transparencyFactor = paneScaffoldState::topAppBarTransparencyFactor,
-                onBackPressed = { stateHolder.accept(Action.Navigate.Pop) },
+                onBackPress = { stateHolder.accept(Action.Navigate.Pop) },
             )
         },
         floatingActionButton = {

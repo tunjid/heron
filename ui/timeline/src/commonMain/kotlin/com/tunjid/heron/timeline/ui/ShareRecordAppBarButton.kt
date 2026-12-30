@@ -11,11 +11,11 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 fun ShareRecordAppBarButton(
     contentDescription: String,
-    onShareClicked: () -> Unit,
+    onShareClick: () -> Unit,
 ) {
     AppBarIconButton(
         icon = HeronIcons.Regular.ArrowCircleUp,
         iconDescription = contentDescription,
-        onClick = onShareClicked,
+        onClick = onShareClick,
     )
 }

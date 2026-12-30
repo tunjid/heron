@@ -68,7 +68,7 @@ sealed class Title {
 fun Title(
     title: Title,
     paneScaffoldState: PaneScaffoldState,
-    onTitleClicked: () -> Unit,
+    onTitleClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     AnimatedContent(
@@ -77,7 +77,7 @@ fun Title(
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = ripple(bounded = false),
-                onClick = onTitleClicked,
+                onClick = onTitleClick,
             ),
         targetState = title,
         transitionSpec = {
@@ -107,7 +107,7 @@ fun Title(
                 },
                 sharedElementPrefix = currentTitle.sharedElementPrefix,
                 hasUpdates = false,
-                onPresentationSelected = { _, _ -> },
+                onPresentationSelect = { _, _ -> },
             )
             is Title.Pending -> Column(
                 modifier = Modifier

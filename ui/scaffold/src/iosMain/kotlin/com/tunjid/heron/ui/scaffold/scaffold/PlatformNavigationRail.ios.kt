@@ -75,20 +75,20 @@ import platform.objc.sel_registerName
 
 @Composable
 internal actual fun PaneScaffoldState.PlatformNavigationRail(
-    onNavItemReselected: () -> Boolean,
+    onNavItemReselect: () -> Boolean,
     modifier: Modifier,
 ) {
     if (!isIos26OrLater()) {
         CommonNavigationRail(
             modifier = modifier,
-            onNavItemReselected = onNavItemReselected,
+            onNavItemReselect = onNavItemReselect,
         )
         return
     }
     with(appScaffoldState.staticStates) {
         val onSelect by rememberUpdatedState<(Int) -> Unit> select@{ index ->
             val item = navItems.getOrNull(index) ?: return@select
-            if (item.selected && onNavItemReselected()) return@select
+            if (item.selected && onNavItemReselect()) return@select
             onNavItemSelected(item)
         }
         val selectedColor = MaterialTheme.colorScheme.primary

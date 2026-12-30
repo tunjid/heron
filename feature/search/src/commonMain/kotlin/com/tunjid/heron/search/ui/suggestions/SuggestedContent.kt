@@ -105,13 +105,13 @@ internal fun SuggestedContent(
     suggestedStarterPacks: List<StarterPack>,
     feedGenerators: List<FeedGenerator>,
     timelineRecordUrisToPinnedStatus: Map<RecordUri?, Boolean>,
-    onTrendClicked: (Trend) -> Unit,
-    onProfileClicked: (Profile, String) -> Unit,
-    onViewerStateClicked: (ProfileWithViewerState) -> Unit,
-    onListMemberClicked: (ListMember, String) -> Unit,
-    onStarterPackClicked: (StarterPack, String) -> Unit,
-    onFeedGeneratorClicked: (FeedGenerator, String) -> Unit,
-    onUpdateTimelineClicked: (Timeline.Update) -> Unit,
+    onTrendClick: (Trend) -> Unit,
+    onProfileClick: (Profile, String) -> Unit,
+    onViewerStateClick: (ProfileWithViewerState) -> Unit,
+    onListMemberClick: (ListMember, String) -> Unit,
+    onStarterPackClick: (StarterPack, String) -> Unit,
+    onFeedGeneratorClick: (FeedGenerator, String) -> Unit,
+    onUpdateTimelineClick: (Timeline.Update) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val now = remember { Clock.System.now() }
@@ -153,13 +153,13 @@ internal fun SuggestedContent(
                 Trend(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .shapedClickable { onTrendClicked(trend) }
+                        .shapedClickable { onTrendClick(trend) }
                         .suggestedContentPadding()
                         .animateItem(),
                     index = index,
                     now = now,
                     trend = trend,
-                    onTrendClicked = onTrendClicked,
+                    onTrendClick = onTrendClick,
                 )
             },
         )
@@ -185,7 +185,7 @@ internal fun SuggestedContent(
                 ProfileWithViewerState(
                     modifier = Modifier
                         .shapedClickable {
-                            onProfileClicked(
+                            onProfileClick(
                                 profileWithViewerState.profile,
                                 SuggestedProfilesSharedElementPrefix,
                             )
@@ -199,13 +199,13 @@ internal fun SuggestedContent(
                     profileSharedElementKey = { profile ->
                         profile.avatarSharedElementKey(SuggestedProfilesSharedElementPrefix)
                     },
-                    onProfileClicked = { profile ->
-                        onProfileClicked(
+                    onProfileClick = { profile ->
+                        onProfileClick(
                             profile,
                             SuggestedProfilesSharedElementPrefix,
                         )
                     },
-                    onViewerStateClicked = { onViewerStateClicked(profileWithViewerState) },
+                    onViewerStateClick = { onViewerStateClick(profileWithViewerState) },
                 )
             },
         )
@@ -236,14 +236,14 @@ internal fun SuggestedContent(
                     paneTransitionScope = paneScaffoldState,
                     starterPack = starterPack,
                     sharedElementPrefix = SuggestedStarterPacksSharedElementPrefix,
-                    onListMemberClicked = { clickedListMember ->
-                        onListMemberClicked(
+                    onListMemberClick = { clickedListMember ->
+                        onListMemberClick(
                             clickedListMember,
                             SuggestedStarterPacksSharedElementPrefix,
                         )
                     },
-                    onStarterPackClicked = { clickedStarterPack ->
-                        onStarterPackClicked(
+                    onStarterPackClick = { clickedStarterPack ->
+                        onStarterPackClick(
                             clickedStarterPack,
                             SuggestedStarterPacksSharedElementPrefix,
                         )
@@ -279,7 +279,7 @@ internal fun SuggestedContent(
                         modifier = Modifier
                             .fillMaxSize()
                             .shapedClickable {
-                                onFeedGeneratorClicked(
+                                onFeedGeneratorClick(
                                     feedGenerator,
                                     SuggestedFeedsSharedElementPrefix,
                                 )
@@ -297,7 +297,7 @@ internal fun SuggestedContent(
                             false -> Timeline.Home.Status.Saved
                             null -> Timeline.Home.Status.None
                         },
-                        onFeedGeneratorStatusUpdated = onUpdateTimelineClicked,
+                        onFeedGeneratorStatusUpdate = onUpdateTimelineClick,
                     )
                 }
             },
@@ -353,7 +353,7 @@ internal fun Trend(
     index: Int,
     now: Instant,
     trend: Trend,
-    onTrendClicked: (Trend) -> Unit,
+    onTrendClick: (Trend) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Row(
@@ -403,7 +403,7 @@ internal fun Trend(
             selected = false,
             shape = CircleShape,
             contentPadding = TrendAgePadding,
-            onClick = { onTrendClicked(trend) },
+            onClick = { onTrendClick(trend) },
             leadingIcon = {
                 when (trend.status) {
                     Trend.Status.Hot -> Icon(

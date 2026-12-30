@@ -73,7 +73,7 @@ internal fun ProfilesScreen(
             items = state.tiledItems,
             key = { it.profile.did.id },
             itemContent = { item ->
-                val onProfileClicked = { profile: Profile ->
+                val onProfileClick = { profile: Profile ->
                     actions(
                         Action.Navigate.To(
                             profileDestination(
@@ -90,7 +90,7 @@ internal fun ProfilesScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .shapedClickable {
-                            onProfileClicked(item.profile)
+                            onProfileClick(item.profile)
                         }
                         .padding(horizontal = 4.dp)
                         .animateItem(),
@@ -99,8 +99,8 @@ internal fun ProfilesScreen(
                     profile = item.profile,
                     viewerState = item.viewerState,
                     profileSharedElementKey = Profile::profileWithRelationshipAvatarSharedElementKey,
-                    onProfileClicked = onProfileClicked,
-                    onViewerStateClicked = { viewerState ->
+                    onProfileClick = onProfileClick,
+                    onViewerStateClick = { viewerState ->
                         state.signedInProfileId?.let {
                             actions(
                                 Action.ToggleViewerState(

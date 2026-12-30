@@ -77,7 +77,7 @@ fun ServerSelection(
     selectedServer: Server,
     availableServers: List<Server>,
     isSignUpAvailable: Boolean,
-    onServerSelected: (Server) -> Unit,
+    onServerSelect: (Server) -> Unit,
     onSignUp: (Server) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -94,7 +94,7 @@ fun ServerSelection(
             icon = Server::logo,
             iconSize = 30.dp,
             stringResource = Server::stringResource,
-            onItemSelected = onServerSelected,
+            onItemSelect = onServerSelect,
         )
         NoAccountButton(
             modifier = Modifier
@@ -123,7 +123,7 @@ class ServerSelectionSheetState private constructor(
     companion object {
         @Composable
         fun rememberUpdatedServerSelectionState(
-            onServerConfirmed: (Server) -> Unit,
+            onServerConfirm: (Server) -> Unit,
         ): ServerSelectionSheetState {
             val state = rememberBottomSheetState {
                 ServerSelectionSheetState(
@@ -133,7 +133,7 @@ class ServerSelectionSheetState private constructor(
 
             ServerSelectionBottomSheet(
                 state = state,
-                onServerConfirmed = onServerConfirmed,
+                onServerConfirm = onServerConfirm,
             )
 
             return state
@@ -144,7 +144,7 @@ class ServerSelectionSheetState private constructor(
 @Composable
 private fun ServerSelectionBottomSheet(
     state: ServerSelectionSheetState,
-    onServerConfirmed: (Server) -> Unit,
+    onServerConfirm: (Server) -> Unit,
 ) {
     LaunchedEffect(state.currentServer) {
         val server = state.currentServer
@@ -155,7 +155,7 @@ private fun ServerSelectionBottomSheet(
             Server.EuroSky.endpoint,
             Server.Pckt.endpoint,
             -> {
-                onServerConfirmed(server)
+                onServerConfirm(server)
                 state.currentServer = null
             }
 
@@ -177,7 +177,7 @@ private fun ServerSelectionBottomSheet(
             val maybeSelectServer = {
                 customServerFormField = customServerFormField.validated()
                 if (customServerFormField.isValid) {
-                    onServerConfirmed(customServerFormField.asServer())
+                    onServerConfirm(customServerFormField.asServer())
                     state.hide()
                 }
             }

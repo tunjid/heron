@@ -98,7 +98,7 @@ private fun LibrariesHorizontalGrid(
             itemContent = { library ->
                 Library(
                     library = library,
-                    onLibraryClicked = selectedLibrary::value::set,
+                    onLibraryClick = selectedLibrary::value::set,
                 )
             },
         )
@@ -118,14 +118,14 @@ private fun LibrariesHorizontalGrid(
 @Composable
 private fun Library(
     library: Library,
-    onLibraryClicked: (Library) -> Unit,
+    onLibraryClick: (Library) -> Unit,
 ) {
     Column(
         modifier = Modifier
             .clip(LibraryShape)
             .clickable {
                 if (library.licenses.none { it.htmlReadyLicenseContent.isNullOrBlank() }) {
-                    onLibraryClicked(library)
+                    onLibraryClick(library)
                 }
             }
             .padding(horizontal = 8.dp),

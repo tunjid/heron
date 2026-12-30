@@ -48,8 +48,8 @@ internal fun FeedSearchResults(
     listState: LazyListState,
     paneScaffoldState: PaneScaffoldState,
     timelineRecordUrisToPinnedStatus: Map<RecordUri?, Boolean>,
-    onFeedGeneratorClicked: (FeedGenerator, String) -> Unit,
-    onTimelineUpdateClicked: (Timeline.Update) -> Unit,
+    onFeedGeneratorClick: (FeedGenerator, String) -> Unit,
+    onTimelineUpdateClick: (Timeline.Update) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val state = stateHolder.produceStateWithLifecycle() as SearchState.OfFeedGenerators
@@ -70,7 +70,7 @@ internal fun FeedSearchResults(
                     modifier = Modifier
                         .clip(FeedSearchResultShape)
                         .clickable {
-                            onFeedGeneratorClicked(
+                            onFeedGeneratorClick(
                                 result.feedGenerator,
                                 state.sharedElementPrefix,
                             )
@@ -85,7 +85,7 @@ internal fun FeedSearchResults(
                         false -> Timeline.Home.Status.Saved
                         null -> Timeline.Home.Status.None
                     },
-                    onFeedGeneratorStatusUpdated = onTimelineUpdateClicked,
+                    onFeedGeneratorStatusUpdate = onTimelineUpdateClick,
                 )
             },
         )

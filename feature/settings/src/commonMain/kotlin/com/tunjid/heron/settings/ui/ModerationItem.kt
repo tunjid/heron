@@ -28,14 +28,14 @@ import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun ModerationItem(
-    onModerationSettingsClicked: () -> Unit,
+    onModerationSettingsClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     SettingsItem(
         modifier = modifier
             .fillMaxWidth()
             .clickable {
-                onModerationSettingsClicked()
+                onModerationSettingsClick()
             }
             .settingsItemPaddingAndMinHeight(),
         title = stringResource(Res.string.moderation),

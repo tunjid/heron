@@ -239,7 +239,7 @@ private fun PostsTimeline(
     val mutedWordsSheetState = paneScaffoldState.rememberMutedWordsSheetState()
 
     val profileRestrictionDialogState = rememberProfileRestrictionDialogState(
-        onProfileRestricted = { profileRestriction ->
+        onProfileRestrict = { profileRestriction ->
             when (profileRestriction) {
                 is PostOption.Moderation.BlockAccount ->
                     actions(
@@ -260,7 +260,7 @@ private fun PostsTimeline(
         },
     )
     val postOptionsSheetState = paneScaffoldState.rememberPostOptionsSheetState(
-        onOptionClicked = { option ->
+        onOptionClick = { option ->
             when (option) {
                 is PostOption.ShareInConversation ->
                     actions(
@@ -516,12 +516,12 @@ private fun PostsTabs(
         tabsState = rememberTabsState(
             tabs = tabs,
             selectedTabIndex = pagerState::tabIndex,
-            onTabSelected = { page ->
+            onTabSelect = { page ->
                 scope.launch {
                     pagerState.animateScrollToPage(page)
                 }
             },
-            onTabReselected = { index ->
+            onTabReselect = { index ->
                 stateHolders.getOrNull(index = index)
                     ?.refresh()
             },

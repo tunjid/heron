@@ -152,7 +152,7 @@ internal fun Route(
         modifier = Modifier
             .fillMaxSize(),
         snackBarMessages = state.messages,
-        onSnackBarMessageConsumed = {
+        onConsumeSnackBarMessage = {
             stateHolder.accept(Action.SnackbarDismissed(it))
         },
         topBar = {
@@ -172,7 +172,7 @@ internal fun Route(
                                 .fillMaxWidth(),
                             sharedTransitionScope = paneScaffoldState,
                             trends = state.trends,
-                            onTrendClicked = { trend ->
+                            onTrendClick = { trend ->
                                 stateHolder.accept(
                                     Action.Navigate.To(
                                         pathDestination(
@@ -186,7 +186,7 @@ internal fun Route(
                         )
                     }
                 },
-                onSignedInProfileClicked = { profile, sharedElementKey ->
+                onSignedInProfileClick = { profile, sharedElementKey ->
                     stateHolder.accept(
                         Action.Navigate.To(
                             profileDestination(
@@ -197,7 +197,7 @@ internal fun Route(
                         ),
                     )
                 },
-                onLogoClicked = {
+                onLogoClick = {
                     stateHolder.accept(
                         Action.SetTabLayout(
                             layout = if (state.tabLayout is TabLayout.Overlaid) {
@@ -263,7 +263,7 @@ internal fun Route(
                     .offset {
                         bottomNavOffset()
                     },
-                onNavItemReselected = {
+                onNavItemReselect = {
                     stateHolder.accept(Action.RefreshCurrentTab)
                     true
                 },
@@ -271,11 +271,11 @@ internal fun Route(
         },
         navigationRail = {
             PaneNavigationRail(
-                onNavItemReselected = {
+                onNavItemReselect = {
                     stateHolder.accept(Action.RefreshCurrentTab)
                     true
                 },
-                onNavigationIconClicked = {
+                onNavigationIconClick = {
                     stateHolder.accept(
                         Action.SetTabLayout(
                             layout = if (state.tabLayout is TabLayout.Overlaid) {
@@ -299,6 +299,6 @@ internal fun Route(
 
     TabsExpansionEffect(
         isExpanded = state.tabLayout is TabLayout.Overlaid,
-        onDisplaced = paneScaffoldState::offsetTopAppBarBy,
+        onDisplace = paneScaffoldState::offsetTopAppBarBy,
     )
 }

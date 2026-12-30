@@ -91,11 +91,11 @@ class GifPickerViewModel(
                         )
                         is GifPickerAction.Search -> action.flow.launchSearchMutations(
                             state = state,
-                            onQueryChanged = queryChanges::emit,
+                            onQueryChange = queryChanges::emit,
                         )
                         is GifPickerAction.SelectCategory -> action.flow.launchSelectCategoryMutations(
                             state = state,
-                            onQueryChanged = queryChanges::emit,
+                            onQueryChange = queryChanges::emit,
                         )
                     }
                 }
@@ -122,7 +122,7 @@ private fun Flow<TilingState.Action>.launchGifTilingMutations(
 context(productionScope: CoroutineScope)
 private fun Flow<GifPickerAction.Search>.launchSearchMutations(
     state: GifPickerState.Mutable,
-    onQueryChanged: suspend (TilingState.Action) -> Unit,
+    onQueryChange: suspend (TilingState.Action) -> Unit,
 ) {
     val shared = shareIn(
         scope = productionScope,
@@ -141,7 +141,7 @@ private fun Flow<GifPickerAction.Search>.launchSearchMutations(
         .launchedCollectLatest { action ->
             // A category was picked while this search was debouncing.
             if (action.text != state.searchText) return@launchedCollectLatest
-            onQueryChanged(
+            onQueryChange(
                 TilingState.Action.LoadAround(
                     query = gifQuery(
                         searchText = action.text,
@@ -155,11 +155,11 @@ private fun Flow<GifPickerAction.Search>.launchSearchMutations(
 context(productionScope: CoroutineScope)
 private fun Flow<GifPickerAction.SelectCategory>.launchSelectCategoryMutations(
     state: GifPickerState.Mutable,
-    onQueryChanged: suspend (TilingState.Action) -> Unit,
+    onQueryChange: suspend (TilingState.Action) -> Unit,
 ) = launchedCollect { action ->
     state.searchText = ""
     state.selectedCategory = action.category
-    onQueryChanged(
+    onQueryChange(
         TilingState.Action.LoadAround(
             query = gifQuery(
                 searchText = "",

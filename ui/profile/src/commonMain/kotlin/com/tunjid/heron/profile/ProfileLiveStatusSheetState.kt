@@ -278,7 +278,7 @@ private fun GoLiveContent(
                         StreamLinkCard(link = link, platform = platform)
                         DurationSelector(
                             selected = selectedDuration,
-                            onSelected = { selectedDuration = it },
+                            onSelect = { selectedDuration = it },
                         )
                     }
                 }
@@ -598,7 +598,7 @@ private fun StreamLinkCard(
 @Composable
 private fun DurationSelector(
     selected: LiveDuration,
-    onSelected: (LiveDuration) -> Unit,
+    onSelect: (LiveDuration) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     var expanded by remember { mutableStateOf(false) }
@@ -678,7 +678,7 @@ private fun DurationSelector(
                         }
                     },
                     onClick = {
-                        onSelected(duration)
+                        onSelect(duration)
                         expanded = false
                     },
                     contentPadding = ExposedDropdownMenuDefaults.ItemContentPadding,

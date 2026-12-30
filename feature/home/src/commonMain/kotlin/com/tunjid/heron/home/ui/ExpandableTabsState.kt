@@ -119,7 +119,7 @@ class ExpandableTabsState(
         @Composable
         fun rememberExpandableTabsState(
             tabLayout: TabLayout,
-            onTabLayoutChanged: (TabLayout) -> Unit,
+            onTabLayoutChange: (TabLayout) -> Unit,
         ): ExpandableTabsState {
             val seekingState = remember { SeekableTransitionState(tabLayout.isExpanded) }
             val transition = rememberTransition(seekingState)
@@ -156,11 +156,11 @@ class ExpandableTabsState(
                     .collectLatest(state::onOffsetChanged)
             }
 
-            val updatedOnTabLayoutChanged = rememberUpdatedState(onTabLayoutChanged)
+            val updatedOnTabLayoutChange = rememberUpdatedState(onTabLayoutChange)
             LaunchedEffect(state) {
                 snapshotFlow { state.draggableState.settledValue }
                     .collectLatest { isExpanded ->
-                        updatedOnTabLayoutChanged.value(
+                        updatedOnTabLayoutChange.value(
                             if (isExpanded) TabLayout.Overlaid
                             else TabLayout.Standard.Expanded,
                         )

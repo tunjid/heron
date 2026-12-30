@@ -85,7 +85,7 @@ fun TimelineItem(
                             bottom = 4.dp,
                         ),
                         item = item,
-                        onProfileClicked = { post, profile ->
+                        onProfileClick = { post, profile ->
                             postActions.onPostAction(
                                 PostAction.OfProfile(
                                     profile = profile,

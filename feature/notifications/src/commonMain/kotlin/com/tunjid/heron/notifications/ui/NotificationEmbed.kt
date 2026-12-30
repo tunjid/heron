@@ -42,10 +42,10 @@ import kotlin.time.Clock
 fun NotificationEmbed(
     item: NotificationItem.OfPost,
     paneTransitionScope: PaneTransitionScope,
-    onPostMediaClicked: (NotificationItem.OfPost, Embed.Media, Int, Post?) -> Unit,
-    onLinkTargetClicked: (NotificationItem, LinkTarget) -> Unit,
-    onEmbeddedRecordClicked: (NotificationItem.OfPost, Record, Post?) -> Unit,
-    onQuotedProfileClicked: (NotificationItem.OfPost, Post, Profile) -> Unit,
+    onPostMediaClick: (NotificationItem.OfPost, Embed.Media, Int, Post?) -> Unit,
+    onLinkTargetClick: (NotificationItem, LinkTarget) -> Unit,
+    onEmbeddedRecordClick: (NotificationItem.OfPost, Record, Post?) -> Unit,
+    onQuotedProfileClick: (NotificationItem.OfPost, Post, Profile) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val post = item.post
@@ -69,30 +69,30 @@ fun NotificationEmbed(
         sharedElementPrefix = item.sharedElementPrefix(),
         appliedLabels = AppliedLabels.Empty,
         paneTransitionScope = paneTransitionScope,
-        onUnblurClicked = { },
-        onLinkTargetClicked = { _, linkTarget ->
-            onLinkTargetClicked(
+        onUnblurClick = { },
+        onLinkTargetClick = { _, linkTarget ->
+            onLinkTargetClick(
                 item,
                 linkTarget,
             )
         },
-        onPostMediaClicked = { media, index, quote ->
-            onPostMediaClicked(
+        onPostMediaClick = { media, index, quote ->
+            onPostMediaClick(
                 item,
                 media,
                 index,
                 quote,
             )
         },
-        onEmbeddedRecordClicked = { record, quote ->
-            onEmbeddedRecordClicked(
+        onEmbeddedRecordClick = { record, quote ->
+            onEmbeddedRecordClick(
                 item,
                 record,
                 quote,
             )
         },
-        onQuotedProfileClicked = { quotedPost, profile ->
-            onQuotedProfileClicked(
+        onQuotedProfileClick = { quotedPost, profile ->
+            onQuotedProfileClick(
                 item,
                 quotedPost,
                 profile,

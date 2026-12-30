@@ -62,7 +62,7 @@ import org.jetbrains.compose.resources.stringResource
 internal fun ConversationSearchResults(
     paneScaffoldState: PaneScaffoldState,
     autoCompletedProfiles: List<ProfileWithViewerState>,
-    onProfileClicked: (Profile) -> Unit,
+    onProfileClick: (Profile) -> Unit,
     modifier: Modifier = Modifier,
 ) = with(paneScaffoldState) {
     val topClearance = UiTokens.statusBarHeight + UiTokens.toolbarHeight + 8.dp
@@ -90,7 +90,7 @@ internal fun ConversationSearchResults(
                         .fillMaxWidth()
                         .alpha(if (canMessage) 1f else 0.6f)
                         .clickable(enabled = canMessage) {
-                            onProfileClicked(profile)
+                            onProfileClick(profile)
                         }
                         .padding(16.dp),
                     avatar = {

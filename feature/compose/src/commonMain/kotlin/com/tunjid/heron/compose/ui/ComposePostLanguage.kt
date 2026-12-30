@@ -62,12 +62,12 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 internal fun ComposePostLanguage(
     languages: List<String>,
-    onLanguagesChanged: (List<String>) -> Unit,
+    onLanguagesChange: (List<String>) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val sheetState = PostLanguageSheetState.rememberPostLanguageSheetState(
         selected = languages,
-        onLanguagesChanged = onLanguagesChanged,
+        onLanguagesChange = onLanguagesChange,
     )
 
     ElevatedCard(
@@ -108,7 +108,7 @@ class PostLanguageSheetState internal constructor(
         @Composable
         fun rememberPostLanguageSheetState(
             selected: List<String>,
-            onLanguagesChanged: (List<String>) -> Unit,
+            onLanguagesChange: (List<String>) -> Unit,
         ): PostLanguageSheetState {
             val state = rememberBottomSheetState(
                 block = ::PostLanguageSheetState,
@@ -116,7 +116,7 @@ class PostLanguageSheetState internal constructor(
             PostLanguageBottomSheet(
                 state = state,
                 selected = selected,
-                onLanguagesChanged = onLanguagesChanged,
+                onLanguagesChange = onLanguagesChange,
             )
             return state
         }
@@ -127,7 +127,7 @@ class PostLanguageSheetState internal constructor(
 private fun PostLanguageBottomSheet(
     state: PostLanguageSheetState,
     selected: List<String>,
-    onLanguagesChanged: (List<String>) -> Unit,
+    onLanguagesChange: (List<String>) -> Unit,
 ) {
     state.ModalBottomSheet {
         val options = rememberLanguageOptions()
@@ -170,7 +170,7 @@ private fun PostLanguageBottomSheet(
                 ListItem(
                     modifier = Modifier
                         .clickable(enabled = !atLimit) {
-                            onLanguagesChanged(selected.toggled(option.tag))
+                            onLanguagesChange(selected.toggled(option.tag))
                         }
                         .alpha(if (atLimit) 0.4f else 1f),
                     headlineContent = {

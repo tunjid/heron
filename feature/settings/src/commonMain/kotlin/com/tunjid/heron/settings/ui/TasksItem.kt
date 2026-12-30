@@ -12,14 +12,14 @@ import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun TasksItem(
-    onTasksClicked: () -> Unit,
+    onTasksClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     SettingsItem(
         modifier = modifier
             .fillMaxWidth()
             .clickable {
-                onTasksClicked()
+                onTasksClick()
             }
             .settingsItemPaddingAndMinHeight(),
         title = stringResource(Res.string.tasks),

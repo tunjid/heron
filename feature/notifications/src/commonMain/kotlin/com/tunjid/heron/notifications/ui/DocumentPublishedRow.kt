@@ -56,8 +56,8 @@ fun DocumentPublishedRow(
     item: NotificationItem,
     document: StandardDocument,
     signedInProfileId: ProfileId?,
-    onProfileClicked: (NotificationItem, Profile) -> Unit,
-    onViewerStateClicked: (ProfileWithViewerState) -> Unit,
+    onProfileClick: (NotificationItem, Profile) -> Unit,
+    onViewerStateClick: (ProfileWithViewerState) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val uriHandler = LocalUriHandler.current
@@ -74,8 +74,8 @@ fun DocumentPublishedRow(
         item = item,
         profiles = item.actors,
         signedInProfileId = signedInProfileId,
-        onProfileClicked = onProfileClicked,
-        onViewerStateClicked = onViewerStateClicked,
+        onProfileClick = onProfileClick,
+        onViewerStateClick = onViewerStateClick,
         icon = {
             Icon(
                 painter = rememberVectorPainter(HeronIcons.Regular.Description),

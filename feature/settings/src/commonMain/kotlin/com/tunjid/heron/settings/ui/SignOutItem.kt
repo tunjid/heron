@@ -40,7 +40,7 @@ import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun SignOutItem(
-    onSignOutClicked: () -> Unit,
+    onSignOutClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     var showSignOutDialog by rememberSaveable { mutableStateOf(false) }
@@ -62,7 +62,7 @@ fun SignOutItem(
         onDismiss = { showSignOutDialog = false },
         onConfirmSignOut = {
             showSignOutDialog = false
-            onSignOutClicked()
+            onSignOutClick()
         },
     )
 }

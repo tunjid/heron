@@ -138,7 +138,7 @@ internal fun Route(
         modifier = Modifier
             .fillMaxSize(),
         snackBarMessages = state.messages,
-        onSnackBarMessageConsumed = {
+        onConsumeSnackBarMessage = {
             stateHolder.accept(Action.SnackbarDismissed(it))
         },
         topBar = {
@@ -152,7 +152,7 @@ internal fun Route(
                     )
                 },
                 transparencyFactor = paneScaffoldState::topAppBarTransparencyFactor,
-                onSignedInProfileClicked = { profile, sharedElementKey ->
+                onSignedInProfileClick = { profile, sharedElementKey ->
                     stateHolder.accept(
                         Action.Navigate.To(
                             profileDestination(
@@ -169,7 +169,7 @@ internal fun Route(
                         actions = stateHolder.accept,
                     )
                 },
-                onLogoClicked = {
+                onLogoClick = {
                     stateHolder.accept(Action.Navigate.Home)
                 },
             )
@@ -202,7 +202,7 @@ internal fun Route(
                     .offset {
                         bottomNavOffset()
                     },
-                onNavItemReselected = {
+                onNavItemReselect = {
                     stateHolder.accept(Action.RefreshCurrentTab)
                     true
                 },
@@ -210,7 +210,7 @@ internal fun Route(
         },
         navigationRail = {
             PaneNavigationRail(
-                onNavItemReselected = {
+                onNavItemReselect = {
                     stateHolder.accept(Action.RefreshCurrentTab)
                     true
                 },

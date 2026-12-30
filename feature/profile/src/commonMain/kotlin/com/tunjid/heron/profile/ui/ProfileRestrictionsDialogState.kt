@@ -46,7 +46,7 @@ class ProfileRestrictionsDialogState internal constructor() {
     companion object {
         @Composable
         fun rememberProfileRestrictionsDialogState(
-            onApproved: (Action.Moderation) -> Unit,
+            onApprove: (Action.Moderation) -> Unit,
         ): ProfileRestrictionsDialogState {
             val state = remember { ProfileRestrictionsDialogState() }
 
@@ -54,8 +54,8 @@ class ProfileRestrictionsDialogState internal constructor() {
                 ProfileRestrictionsDialog(
                     moderation = moderation,
                     onDismiss = state::hide,
-                    onApproved = {
-                        onApproved(moderation)
+                    onApprove = {
+                        onApprove(moderation)
                         state.hide()
                     },
                 )
@@ -70,7 +70,7 @@ class ProfileRestrictionsDialogState internal constructor() {
 private fun ProfileRestrictionsDialog(
     moderation: Action.Moderation,
     onDismiss: () -> Unit,
-    onApproved: () -> Unit,
+    onApprove: () -> Unit,
 ) {
     val (title, description, confirmText) = when (moderation) {
         is Action.Block.Add -> Triple(
@@ -105,7 +105,7 @@ private fun ProfileRestrictionsDialog(
         confirmButton = {
             DestructiveDialogButton(
                 text = confirmText,
-                onClick = onApproved,
+                onClick = onApprove,
             )
         },
         dismissButton = {

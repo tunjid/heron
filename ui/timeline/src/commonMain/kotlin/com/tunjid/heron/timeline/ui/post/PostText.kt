@@ -58,7 +58,7 @@ fun PostText(
     sharedElementPrefix: String,
     paneTransitionScope: PaneTransitionScope,
     onClick: () -> Unit,
-    onLinkTargetClicked: (Post, LinkTarget) -> Unit,
+    onLinkTargetClick: (Post, LinkTarget) -> Unit,
     modifier: Modifier = Modifier,
     maxLines: Int = Int.MAX_VALUE,
 ) = with(paneTransitionScope) {
@@ -90,7 +90,7 @@ fun PostText(
         val formattedText = rememberFormattedTextPost(
             text = text,
             textLinks = post.record?.links ?: emptyList(),
-            onLinkTargetClicked = { onLinkTargetClicked(post, it) },
+            onLinkTargetClick = { onLinkTargetClick(post, it) },
         )
         val threadPositionLabel = threadDetails?.let {
             stringResource(

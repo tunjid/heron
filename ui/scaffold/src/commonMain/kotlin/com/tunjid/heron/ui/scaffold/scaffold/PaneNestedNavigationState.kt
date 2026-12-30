@@ -72,7 +72,7 @@ fun <T : PaneScaffoldState.NestedNavigationKey> PaneScaffoldState.NestedNavigati
 
 @Composable
 fun PaneScaffoldState.NestedNavigationEventHandler(
-    onBackCompleted: () -> Unit,
+    onBackComplete: () -> Unit,
 ) {
     NavigationBackHandler(
         state = rememberNavigationEventState(
@@ -81,7 +81,7 @@ fun PaneScaffoldState.NestedNavigationEventHandler(
             },
         ),
         isBackEnabled = nestedNavigationState.key?.isRoot == false,
-        onBackCompleted = onBackCompleted,
+        onBackCompleted = onBackComplete,
     )
 }
 

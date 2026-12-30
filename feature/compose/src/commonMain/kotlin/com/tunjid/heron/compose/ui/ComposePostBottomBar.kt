@@ -65,9 +65,9 @@ internal fun ComposePostBottomBar(
     canAddMedia: Boolean,
     canAddGif: Boolean,
     canAddEvent: Boolean,
-    onMediaEdited: (Action.EditMedia) -> Unit,
-    onGifClicked: () -> Unit,
-    onEventClicked: () -> Unit,
+    onMediaEdit: (Action.EditMedia) -> Unit,
+    onGifClick: () -> Unit,
+    onEventClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Row(
@@ -87,7 +87,7 @@ internal fun ComposePostBottomBar(
             images
                 .filterIsInstance<RestrictedFile.Media.Photo>()
                 .let(Action.EditMedia::AddPhotos)
-                .let(onMediaEdited)
+                .let(onMediaEdit)
         }
 
         val videoPickerLauncher = rememberMediaPicker(
@@ -98,7 +98,7 @@ internal fun ComposePostBottomBar(
                 .filterIsInstance<RestrictedFile.Media.Video>()
                 .firstOrNull()
                 ?.let(Action.EditMedia::AddVideo)
-                ?.let(onMediaEdited)
+                ?.let(onMediaEdit)
         }
 
         TabIcons.forEachIndexed { index, imageVector ->
@@ -129,7 +129,7 @@ internal fun ComposePostBottomBar(
         }
         IconButton(
             enabled = canAddGif,
-            onClick = onGifClicked,
+            onClick = onGifClick,
             content = {
                 Icon(
                     modifier = Modifier
@@ -144,7 +144,7 @@ internal fun ComposePostBottomBar(
         )
         IconButton(
             enabled = canAddEvent,
-            onClick = onEventClicked,
+            onClick = onEventClick,
             content = {
                 Icon(
                     modifier = Modifier

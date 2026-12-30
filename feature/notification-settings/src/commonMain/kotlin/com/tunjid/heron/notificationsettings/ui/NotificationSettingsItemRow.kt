@@ -88,7 +88,7 @@ internal fun <T> NotificationSettingsSelector(
     selectedItem: T,
     items: List<T>,
     itemText: @Composable (T) -> String,
-    onItemSelected: (T) -> Unit,
+    onItemSelect: (T) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Selector(
@@ -98,8 +98,8 @@ internal fun <T> NotificationSettingsSelector(
             selectedItem = selectedItem,
             items = items,
         ),
-        onItemSelected = { item ->
-            if (item != selectedItem) onItemSelected(item)
+        onItemSelect = { item ->
+            if (item != selectedItem) onItemSelect(item)
         },
     ) { item ->
         Row(
@@ -108,7 +108,7 @@ internal fun <T> NotificationSettingsSelector(
                 .selectable(
                     selected = item == selectedItem,
                     onClick = {
-                        if (item != selectedItem) onItemSelected(item)
+                        if (item != selectedItem) onItemSelect(item)
                     },
                     role = Role.RadioButton,
                 )

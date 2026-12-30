@@ -21,9 +21,9 @@ import androidx.compose.ui.Modifier
 
 @Composable
 internal actual fun PaneScaffoldState.PlatformNavigationRail(
-    onNavItemReselected: () -> Boolean,
+    onNavItemReselect: () -> Boolean,
     modifier: Modifier,
 ) = CommonNavigationRail(
     modifier = modifier,
-    onNavItemReselected = onNavItemReselected,
+    onNavItemReselect = onNavItemReselect,
 )

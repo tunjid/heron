@@ -56,30 +56,30 @@ fun SubscribedRow(
     now: Instant,
     item: NotificationItem.OfPost,
     signedInProfileId: ProfileId?,
-    onProfileClicked: (NotificationItem, Profile) -> Unit,
-    onViewerStateClicked: (ProfileWithViewerState) -> Unit,
-    onPostClicked: (NotificationItem.OfPost) -> Unit,
-    onPostMediaClicked: (NotificationItem.OfPost, Embed.Media, Int, Post?) -> Unit,
-    onEmbeddedRecordClicked: (NotificationItem.OfPost, Record, Post?) -> Unit,
-    onQuotedProfileClicked: (NotificationItem.OfPost, Post, Profile) -> Unit,
-    onLinkTargetClicked: (NotificationItem, LinkTarget) -> Unit,
+    onProfileClick: (NotificationItem, Profile) -> Unit,
+    onViewerStateClick: (ProfileWithViewerState) -> Unit,
+    onPostClick: (NotificationItem.OfPost) -> Unit,
+    onPostMediaClick: (NotificationItem.OfPost, Embed.Media, Int, Post?) -> Unit,
+    onEmbeddedRecordClick: (NotificationItem.OfPost, Record, Post?) -> Unit,
+    onQuotedProfileClick: (NotificationItem.OfPost, Post, Profile) -> Unit,
+    onLinkTargetClick: (NotificationItem, LinkTarget) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     NotificationAggregateScaffold(
         paneTransitionScope = paneTransitionScope,
         modifier = modifier
             .rootShapedClickable {
-                onPostClicked(item)
+                onPostClick(item)
             },
         item = item,
         profiles = item.actors,
         signedInProfileId = signedInProfileId,
-        onProfileClicked = onProfileClicked,
-        onViewerStateClicked = onViewerStateClicked,
-        onPostMediaClicked = onPostMediaClicked,
-        onEmbeddedRecordClicked = onEmbeddedRecordClicked,
-        onQuotedProfileClicked = onQuotedProfileClicked,
-        onLinkTargetClicked = onLinkTargetClicked,
+        onProfileClick = onProfileClick,
+        onViewerStateClick = onViewerStateClick,
+        onPostMediaClick = onPostMediaClick,
+        onEmbeddedRecordClick = onEmbeddedRecordClick,
+        onQuotedProfileClick = onQuotedProfileClick,
+        onLinkTargetClick = onLinkTargetClick,
         icon = {
             Icon(
                 painter = rememberVectorPainter(HeronIcons.Regular.FiberNew),

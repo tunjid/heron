@@ -32,7 +32,7 @@ sealed interface MediaType {
 fun rememberMediaPicker(
     mediaType: MediaType,
     maxItems: Int?,
-    onItemsPicked: (List<RestrictedFile.Media>) -> Unit,
+    onItemsPick: (List<RestrictedFile.Media>) -> Unit,
 ): () -> Unit {
     val fileKitType = when (mediaType) {
         MediaType.Photo -> FileKitType.Image
@@ -44,7 +44,7 @@ fun rememberMediaPicker(
             type = fileKitType,
             mode = FileKitMode.Single,
         ) { file ->
-            onItemsPicked(
+            onItemsPick(
                 when (mediaType) {
                     MediaType.Photo -> file?.let(RestrictedFile::photo)
                     MediaType.Video -> file?.let(RestrictedFile::video)
@@ -59,7 +59,7 @@ fun rememberMediaPicker(
                 maxItems = maxItems,
             ),
         ) { files ->
-            onItemsPicked(
+            onItemsPick(
                 when (mediaType) {
                     MediaType.Photo -> files?.map(RestrictedFile::photo)
                     MediaType.Video -> files?.map(RestrictedFile::video)

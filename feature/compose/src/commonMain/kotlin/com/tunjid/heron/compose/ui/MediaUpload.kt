@@ -71,11 +71,11 @@ internal fun MediaUploadItems(
     photos: List<RestrictedFile.Media.Photo>,
     video: RestrictedFile.Media.Video?,
     removeMediaItem: (RestrictedFile.Media) -> Unit,
-    onMediaItemUpdated: (RestrictedFile.Media) -> Unit,
+    onMediaItemUpdate: (RestrictedFile.Media) -> Unit,
     modifier: Modifier = Modifier,
 ) = LookaheadScope {
     val altTextSheetState = rememberMediaAltTextSheetState(
-        onMediaItemUpdated = onMediaItemUpdated,
+        onMediaItemUpdate = onMediaItemUpdate,
     )
     Box(modifier = modifier) {
         val itemSum = photos.size + if (video == null) 0 else 1
@@ -85,7 +85,7 @@ internal fun MediaUploadItems(
                 .aspectRatio(1f),
             video = video,
             removeMediaItem = removeMediaItem,
-            onAltClicked = { altTextSheetState.editAltText(video) },
+            onAltClick = { altTextSheetState.editAltText(video) },
         )
         else FlowRow(
             modifier = Modifier
@@ -107,7 +107,7 @@ internal fun MediaUploadItems(
                             ),
                         photo = it,
                         removeMediaItem = removeMediaItem,
-                        onAltClicked = { altTextSheetState.editAltText(it) },
+                        onAltClick = { altTextSheetState.editAltText(it) },
                     )
                 }
             }
@@ -130,14 +130,14 @@ internal fun MediaUploadItems(
 private fun ImageUpload(
     photo: RestrictedFile.Media.Photo,
     removeMediaItem: (RestrictedFile.Media) -> Unit,
-    onAltClicked: () -> Unit,
+    onAltClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     MediaUpload(
         modifier = modifier,
         media = photo,
         removeMediaItem = removeMediaItem,
-        onAltClicked = onAltClicked,
+        onAltClick = onAltClick,
         content = {
             AsyncImage(
                 modifier = Modifier
@@ -157,14 +157,14 @@ private fun ImageUpload(
 private fun VideoUpload(
     video: RestrictedFile.Media.Video,
     removeMediaItem: (RestrictedFile.Media) -> Unit,
-    onAltClicked: () -> Unit,
+    onAltClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     MediaUpload(
         modifier = modifier,
         media = video,
         removeMediaItem = removeMediaItem,
-        onAltClicked = onAltClicked,
+        onAltClick = onAltClick,
         content = {
             video.path?.let { videoPath ->
                 val videoPlayerController = LocalVideoPlayerController.current
@@ -194,7 +194,7 @@ private fun VideoUpload(
 private fun MediaUpload(
     media: RestrictedFile.Media,
     removeMediaItem: (RestrictedFile.Media) -> Unit,
-    onAltClicked: () -> Unit,
+    onAltClick: () -> Unit,
     modifier: Modifier = Modifier,
     content: @Composable BoxScope.() -> Unit,
 ) {
@@ -229,7 +229,7 @@ private fun MediaUpload(
                 .height(32.dp)
                 .clip(CircleShape)
                 .semantics { contentDescription = addAltTextContentDescription }
-                .clickable { onAltClicked() },
+                .clickable { onAltClick() },
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(1.dp),
         ) {

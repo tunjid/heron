@@ -34,7 +34,7 @@ import org.jetbrains.compose.resources.StringResource
 @Composable
 fun ThreadPreferencesSection(
     threadViewPreference: ThreadViewPreference?,
-    onPreferenceUpdated: (ThreadViewPreference) -> Unit,
+    onPreferenceUpdate: (ThreadViewPreference) -> Unit,
 ) {
     SettingsRadioButtons(
         modifier = Modifier
@@ -44,8 +44,8 @@ fun ThreadPreferencesSection(
         selectedItem = threadViewPreference.order(),
         items = TimelineItem.Threaded.Order.entries,
         itemStringResource = TimelineItem.Threaded.Order::stringResource,
-        onItemClicked = {
-            onPreferenceUpdated(ThreadViewPreference(sort = it.value))
+        onItemClick = {
+            onPreferenceUpdate(ThreadViewPreference(sort = it.value))
         },
     )
 }

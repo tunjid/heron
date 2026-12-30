@@ -51,8 +51,8 @@ internal fun PaneScaffoldState.PaneActions(
 ) {
     val recordOptionsSheetState = rememberEmbeddableRecordOptionsSheetState(
         editTitle = null,
-        onEditClicked = {},
-        onShareInConversationClicked = { recordUri, conversation ->
+        onEditClick = {},
+        onShareInConversationClick = { recordUri, conversation ->
             actions(
                 Action.Navigate.To(
                     conversationDestination(
@@ -65,7 +65,7 @@ internal fun PaneScaffoldState.PaneActions(
                 ),
             )
         },
-        onShareInPostClicked = { recordUri ->
+        onShareInPostClick = { recordUri ->
             actions(
                 Action.Navigate.To(
                     composePostDestination(
@@ -81,7 +81,7 @@ internal fun PaneScaffoldState.PaneActions(
         FeedListStatus(
             status = state.listStatus,
             uri = feedList.uri,
-            onListStatusUpdated = {
+            onListStatusUpdate = {
                 actions(Action.UpdateFeedListStatus(it))
             },
         )
@@ -110,7 +110,7 @@ internal fun PaneScaffoldState.PaneActions(
                 else CommonStrings.record_list,
             ),
         ),
-        onShareClicked = {
+        onShareClick = {
             state.timelineState?.timeline?.uri
                 ?.asEmbeddableRecordUriOrNull()
                 ?.let { recordUri ->

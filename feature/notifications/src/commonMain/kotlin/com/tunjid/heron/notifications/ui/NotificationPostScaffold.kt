@@ -62,12 +62,12 @@ internal fun NotificationPostScaffold(
     now: Instant,
     showEngagementMetrics: Boolean,
     item: NotificationItem.OfPost,
-    onProfileClicked: (NotificationItem.OfPost, Profile) -> Unit,
-    onPostClicked: (NotificationItem.OfPost) -> Unit,
-    onPostMediaClicked: (NotificationItem.OfPost, Embed.Media, Int, Post?) -> Unit,
-    onLinkTargetClicked: (NotificationItem, LinkTarget) -> Unit,
-    onEmbeddedRecordClicked: (NotificationItem.OfPost, Record, Post?) -> Unit,
-    onQuotedProfileClicked: (NotificationItem.OfPost, Post, Profile) -> Unit,
+    onProfileClick: (NotificationItem.OfPost, Profile) -> Unit,
+    onPostClick: (NotificationItem.OfPost) -> Unit,
+    onPostMediaClick: (NotificationItem.OfPost, Embed.Media, Int, Post?) -> Unit,
+    onLinkTargetClick: (NotificationItem, LinkTarget) -> Unit,
+    onEmbeddedRecordClick: (NotificationItem.OfPost, Record, Post?) -> Unit,
+    onQuotedProfileClick: (NotificationItem.OfPost, Post, Profile) -> Unit,
     onPostInteraction: (NotificationItem.OfPost, PostAction.Options) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -75,14 +75,14 @@ internal fun NotificationPostScaffold(
     Column(
         modifier = modifier
             .rootShapedClickable {
-                onPostClicked(item)
+                onPostClick(item)
             },
     ) {
         PostAttribution(
             paneTransitionScope = paneTransitionScope,
             avatarShape = PolygonShape.Circle,
-            onPostClicked = onPostClicked,
-            onProfileClicked = onProfileClicked,
+            onPostClick = onPostClick,
+            onProfileClick = onProfileClick,
             item = item,
             sharedElementPrefix = item.sharedElementPrefix(),
             now = now,
@@ -115,18 +115,18 @@ internal fun NotificationPostScaffold(
                     paneTransitionScope = paneTransitionScope,
                     modifier = Modifier
                         .fillMaxWidth(),
-                    onClick = { onPostClicked(item) },
-                    onLinkTargetClicked = { _, linkTarget ->
-                        onLinkTargetClicked(item, linkTarget)
+                    onClick = { onPostClick(item) },
+                    onLinkTargetClick = { _, linkTarget ->
+                        onLinkTargetClick(item, linkTarget)
                     },
                 )
                 NotificationEmbed(
                     item = item,
                     paneTransitionScope = paneTransitionScope,
-                    onLinkTargetClicked = onLinkTargetClicked,
-                    onPostMediaClicked = onPostMediaClicked,
-                    onEmbeddedRecordClicked = onEmbeddedRecordClicked,
-                    onQuotedProfileClicked = onQuotedProfileClicked,
+                    onLinkTargetClick = onLinkTargetClick,
+                    onPostMediaClick = onPostMediaClick,
+                    onEmbeddedRecordClick = onEmbeddedRecordClick,
+                    onQuotedProfileClick = onQuotedProfileClick,
                 )
 
                 PostInteractions(
@@ -148,8 +148,8 @@ internal fun NotificationPostScaffold(
 private fun PostAttribution(
     paneTransitionScope: PaneTransitionScope,
     avatarShape: PolygonShape,
-    onPostClicked: (NotificationItem.OfPost) -> Unit,
-    onProfileClicked: (NotificationItem.OfPost, Profile) -> Unit,
+    onPostClick: (NotificationItem.OfPost) -> Unit,
+    onProfileClick: (NotificationItem.OfPost, Profile) -> Unit,
     item: NotificationItem.OfPost,
     sharedElementPrefix: String,
     now: Instant,
@@ -162,7 +162,7 @@ private fun PostAttribution(
                 boundsTransform = sharedElementBoundsTransform,
                 modifier = Modifier
                     .size(UiTokens.avatarSize)
-                    .shapedClickable(avatarShape) { onProfileClicked(item, post.author) },
+                    .shapedClickable(avatarShape) { onProfileClick(item, post.author) },
                 sharedContentState = with(paneTransitionScope) {
                     rememberSharedContentState(
                         key = post.avatarSharedElementKey(sharedElementPrefix),
@@ -193,16 +193,16 @@ private fun PostAttribution(
                 postId = post.cid,
                 sharedElementPrefix = sharedElementPrefix,
                 paneTransitionScope = paneTransitionScope,
-                onPostClicked = {
-                    onPostClicked(item)
+                onPostClick = {
+                    onPostClick(item)
                 },
-                onAuthorClicked = {
-                    onProfileClicked(item, post.author)
+                onAuthorClick = {
+                    onProfileClick(item, post.author)
                 },
             )
         },
     )
 //    if (item is TimelineItem.Reply) {
-//                    PostReplyLine(item.parentPost.author, onProfileClicked)
+//                    PostReplyLine(item.parentPost.author, onProfileClick)
 //                }
 }

@@ -85,7 +85,7 @@ class MediaAltTextSheetState(
     companion object {
         @Composable
         fun rememberMediaAltTextSheetState(
-            onMediaItemUpdated: (RestrictedFile.Media) -> Unit,
+            onMediaItemUpdate: (RestrictedFile.Media) -> Unit,
         ): MediaAltTextSheetState {
             val state = rememberBottomSheetState {
                 MediaAltTextSheetState(
@@ -95,7 +95,7 @@ class MediaAltTextSheetState(
 
             MediaAltTextBottomSheet(
                 state = state,
-                onMediaItemUpdated = onMediaItemUpdated,
+                onMediaItemUpdate = onMediaItemUpdate,
             )
 
             return state
@@ -106,7 +106,7 @@ class MediaAltTextSheetState(
 @Composable
 private fun MediaAltTextBottomSheet(
     state: MediaAltTextSheetState,
-    onMediaItemUpdated: (RestrictedFile.Media) -> Unit,
+    onMediaItemUpdate: (RestrictedFile.Media) -> Unit,
 ) {
     val media = state.media
     if (media != null) state.ModalBottomSheet {
@@ -203,7 +203,7 @@ private fun MediaAltTextBottomSheet(
                 modifier = Modifier
                     .fillMaxWidth(),
                 onClick = {
-                    onMediaItemUpdated(media.withAltText(altText))
+                    onMediaItemUpdate(media.withAltText(altText))
                     state.hide()
                 },
             ) {

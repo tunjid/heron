@@ -189,12 +189,12 @@ internal fun ExternalRecordScreen(
                             )
                         },
                         selectedTabIndex = pagerState::tabIndex,
-                        onTabSelected = { page ->
+                        onTabSelect = { page ->
                             scope.launch {
                                 pagerState.animateScrollToPage(page)
                             }
                         },
-                        onTabReselected = { page ->
+                        onTabReselect = { page ->
                             state.stateHolders.getOrNull(page)
                                 ?.refresh()
                         },
@@ -296,7 +296,7 @@ internal fun RecordDescription(
     val annotatedText = rememberFormattedTextPost(
         text = description,
         textLinks = textLinks,
-        onLinkTargetClicked = navigableLinkTargetHandler { navigable ->
+        onLinkTargetClick = navigableLinkTargetHandler { navigable ->
             fullDescriptionDialogState.hide()
             actions(
                 Action.Navigate.To(

@@ -207,19 +207,19 @@ class AppScaffoldState internal constructor(
             get() = uiStateHolder.state
 
         internal val movableNavigationBar =
-            movableContentWithReceiverOf<PaneScaffoldState, Modifier, BottomNavStatus, () -> Boolean> { modifier, status, onNavItemReselected ->
+            movableContentWithReceiverOf<PaneScaffoldState, Modifier, BottomNavStatus, () -> Boolean> { modifier, status, onNavItemReselect ->
                 PlatformNavigationBar(
                     modifier = modifier,
                     status = status,
-                    onNavItemReselected = onNavItemReselected,
+                    onNavItemReselect = onNavItemReselect,
                 )
             }
 
         internal val movableNavigationRail =
-            movableContentWithReceiverOf<PaneScaffoldState, Modifier, () -> Boolean> { modifier, onNavItemReselected ->
+            movableContentWithReceiverOf<PaneScaffoldState, Modifier, () -> Boolean> { modifier, onNavItemReselect ->
                 PlatformNavigationRail(
                     modifier = modifier,
-                    onNavItemReselected = onNavItemReselected,
+                    onNavItemReselect = onNavItemReselect,
                 )
             }
 

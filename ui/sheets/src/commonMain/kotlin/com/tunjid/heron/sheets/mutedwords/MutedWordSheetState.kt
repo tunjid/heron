@@ -273,7 +273,7 @@ private fun MutedWordsContent(
                             DurationChip(
                                 option = option,
                                 isSelected = state.newWordDuration == option.expiresAt,
-                                onSelected = {
+                                onSelect = {
                                     actions(MutedWordsAction.UpdateDuration(option.expiresAt))
                                 },
                             )
@@ -304,7 +304,7 @@ private fun MutedWordsContent(
                                 isSelected =
                                 state.newWordTargets.containsAll(target.targets) &&
                                     target.targets.containsAll(state.newWordTargets),
-                                onSelected = {
+                                onSelect = {
                                     actions(MutedWordsAction.UpdateTargets(target.targets))
                                 },
                             )
@@ -408,7 +408,7 @@ private fun MutedWordsContent(
 private fun DurationChip(
     option: DurationOption,
     isSelected: Boolean,
-    onSelected: () -> Unit,
+    onSelect: () -> Unit,
 ) {
     val containerColor = if (isSelected) {
         MaterialTheme.colorScheme.primaryContainer
@@ -430,7 +430,7 @@ private fun DurationChip(
             if (isSelected) MaterialTheme.colorScheme.primary
             else MaterialTheme.colorScheme.outlineVariant,
         ),
-        onClick = onSelected,
+        onClick = onSelect,
     ) {
         Row(
             modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
@@ -457,7 +457,7 @@ private fun DurationChip(
 private fun MuteTargetChip(
     target: MuteTargetOption,
     isSelected: Boolean,
-    onSelected: () -> Unit,
+    onSelect: () -> Unit,
 ) {
     val containerColor = if (isSelected) {
         MaterialTheme.colorScheme.secondaryContainer
@@ -481,7 +481,7 @@ private fun MuteTargetChip(
             else
                 MaterialTheme.colorScheme.outlineVariant,
         ),
-        onClick = onSelected,
+        onClick = onSelect,
     ) {
         Row(
             modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
