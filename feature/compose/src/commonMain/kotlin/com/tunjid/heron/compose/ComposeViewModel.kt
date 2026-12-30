@@ -455,9 +455,9 @@ private fun Flow<Action.CreatePost>.launchCreatePostMutations(
                 linkPreview = action.linkPreview,
                 allowed = action.interactionPreference?.threadGateAllowed,
                 event = action.event,
+                origin = action.sourceDraftId?.let(Post.Create.Origin::Draft),
                 fileManager = fileManager,
             ),
-            sourceDraftId = action.sourceDraftId,
         )
     }
 
@@ -508,6 +508,7 @@ private fun Flow<Action.SaveDraft>.launchSaveDraftMutations(
                         allowed = state.interactionsPreference?.threadGateAllowed,
                         // Drafts only restore their text, so an attached event is not kept.
                         event = null,
+                        origin = null,
                         fileManager = fileManager,
                     ),
                 ),
@@ -565,6 +566,7 @@ private suspend fun composeRequest(
     linkPreview: LinkPreview?,
     allowed: ThreadGate.Allowed?,
     event: Event.Put?,
+    origin: Post.Create.Origin?,
     fileManager: FileManager,
 ): Post.Create.Request = Post.Create.Request(
     authorId = authorId,
@@ -583,6 +585,7 @@ private suspend fun composeRequest(
         linkPreview = linkPreview,
         langs = langs,
         event = event,
+        origin = origin,
     ),
 )
 

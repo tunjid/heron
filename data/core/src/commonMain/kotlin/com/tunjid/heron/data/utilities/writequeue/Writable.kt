@@ -108,23 +108,41 @@ sealed interface Writable {
     @Serializable
     data class Create(
         val request: Post.Create.Request,
-        // When set, the draft this post was composed from; deleted once the post is created.
+        @Deprecated("Use Post.Create.Metadata.origin")
         @ProtoNumber(2)
         val sourceDraftId: DraftId? = null,
     ) : Writable {
 
         override val queueId: String
-            get() = "create-post-$request"
+            get() = when (request.metadata.origin) {
+                // Drop the trailing origin so the id matches the ones queued
+                // before Post.Create.Metadata.origin existed.
+                null -> "create-post-$request".removeSuffix(NullOriginSuffix) + "))"
+                else -> "create-post-$request"
+            }
 
         override val shouldBeProcessedInBackground: Boolean
             get() = request.metadata.embeddedMedia.isNotEmpty() ||
                 request.metadata.event?.thumbnail != null
 
         override suspend fun WriteQueue.write(): Outcome =
-            postRepository.createPost(
-                request = request,
-                sourceDraftId = sourceDraftId,
+            postRepository.putPost(
+                request = requestWithOrigin(),
             )
+
+        // Writes queued before Post.Create.Metadata.origin existed carry their draft here.
+        @Suppress("DEPRECATION")
+        private fun requestWithOrigin(): Post.Create.Request {
+            val legacyDraftId = sourceDraftId
+            if (legacyDraftId == null || request.metadata.origin != null) return request
+            return request.copy(
+                metadata = request.metadata.copy(
+                    origin = Post.Create.Origin.Draft(
+                        id = legacyDraftId,
+                    ),
+                ),
+            )
+        }
     }
 
     @Serializable
@@ -456,3 +474,4 @@ data class FailedWrite(
 }
 
 private const val NullLocalIdSuffix = ", localId=null)"
+private const val NullOriginSuffix = ", origin=null))"
