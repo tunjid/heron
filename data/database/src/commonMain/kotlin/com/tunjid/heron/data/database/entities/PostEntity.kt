@@ -31,6 +31,7 @@ import com.tunjid.heron.data.core.models.Post
 import com.tunjid.heron.data.core.models.Record
 import com.tunjid.heron.data.core.models.fromBase64EncodedUrl
 import com.tunjid.heron.data.core.types.EmbeddableRecordUri
+import com.tunjid.heron.data.core.types.GenericId
 import com.tunjid.heron.data.core.types.PostId
 import com.tunjid.heron.data.core.types.PostUri
 import com.tunjid.heron.data.core.types.ProfileId
@@ -81,6 +82,8 @@ data class PostEntity(
     val indexedAt: Instant,
     @Embedded
     val record: RecordData?,
+    @ColumnInfo(defaultValue = "NULL")
+    val editedAt: Instant?,
 ) {
     data class UriWithEmbeddedRecordUri(
         val uri: PostUri,
@@ -108,6 +111,7 @@ data class PostEntity(
         val indexedAt: Instant,
         @Embedded
         val record: RecordData?,
+        val editedAt: Instant?,
     )
 
     data class RecordData(
@@ -117,6 +121,8 @@ data class PostEntity(
         val createdAt: Instant,
         @ColumnInfo(defaultValue = "NULL")
         val via: String?,
+        @ColumnInfo(defaultValue = "NULL")
+        val embeddedRecordCid: GenericId?,
     )
 }
 
@@ -130,6 +136,7 @@ fun PostEntity.partial() = PostEntity.Partial(
     quoteCount = quoteCount,
     indexedAt = indexedAt,
     record = record,
+    editedAt = editedAt,
 )
 
 fun stubPostEntity(
@@ -147,6 +154,7 @@ fun stubPostEntity(
     indexedAt = Clock.System.now(),
     hasThreadGate = null,
     record = null,
+    editedAt = null,
 )
 
 data class PopulatedPostEntity(
@@ -283,6 +291,7 @@ fun PopulatedPostEntity.asExternalModel(
     labels = labelEntities.asActiveExternalModels(),
     embeddedRecords = embeddedRecords,
     threadDetails = threadDetails?.asExternalModel(),
+    editedAt = entity.editedAt,
 )
 
 fun PostViewerStatisticsEntity.asExternalModel() =
@@ -299,6 +308,16 @@ fun PostViewerStatisticsEntity.asExternalModel() =
 fun PostEntity.RecordData.asExternalModel(): Post.Record? =
     base64EncodedRecord
         ?.fromBase64EncodedUrl<Post.Record>()
+        ?.copy(
+            embeddedRecordReference = embeddedRecordUri?.let { uri ->
+                embeddedRecordCid?.let { cid ->
+                    Record.Reference(
+                        id = cid,
+                        uri = uri,
+                    )
+                }
+            },
+        )
 
 private fun PostEmbed.sortIndex(): Int =
     when (this) {

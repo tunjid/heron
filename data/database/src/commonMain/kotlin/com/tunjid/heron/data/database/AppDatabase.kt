@@ -123,7 +123,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 
 @Database(
-    version = 59,
+    version = 60,
     entities = [
         BookmarkEntity::class,
         PostDraftEntity::class,
@@ -309,6 +309,8 @@ import kotlinx.coroutines.IO
         ),
         // Add notificationGroups and notificationGroupRecords for grouped notifications
         AutoMigration(from = 58, to = 59),
+        // Add post edit timestamps and embedded record CIDs
+        AutoMigration(from = 59, to = 60),
     ],
     exportSchema = true,
 )

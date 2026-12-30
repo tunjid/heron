@@ -55,6 +55,7 @@ data class Post(
     val viewerState: ProfileViewerState? = null,
     val embeddedRecords: List<com.tunjid.heron.data.core.models.Record.Embeddable> = emptyList(),
     val threadDetails: ThreadDetails? = null,
+    val editedAt: Instant? = null,
 ) : UrlEncodableModel,
     Record,
     Record.Embeddable.Native {
@@ -75,6 +76,8 @@ data class Post(
         val links: List<Link> = emptyList(),
         val replyRef: ReplyRef? = null,
         val via: String? = null,
+        val embeddedRecordReference: com.tunjid.heron.data.core.models.Record.Reference? = null,
+        val langs: List<String> = emptyList(),
     ) : UrlEncodableModel
 
     @Serializable

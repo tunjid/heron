@@ -22,6 +22,7 @@ import app.bsky.bookmark.GetBookmarksQueryParams
 import app.bsky.bookmark.GetBookmarksResponse
 import app.bsky.feed.GetLikesQueryParams
 import app.bsky.feed.GetLikesResponse
+import app.bsky.feed.GetPostVersionsQueryParams
 import app.bsky.feed.GetPostsQueryParams
 import app.bsky.feed.GetQuotesQueryParams
 import app.bsky.feed.GetQuotesResponse
@@ -84,6 +85,7 @@ import com.tunjid.heron.data.di.IODispatcher
 import com.tunjid.heron.data.files.FileManager
 import com.tunjid.heron.data.network.NetworkService
 import com.tunjid.heron.data.network.VideoUploadService
+import com.tunjid.heron.data.network.models.post
 import com.tunjid.heron.data.network.models.toNetworkRecord
 import com.tunjid.heron.data.platform.Platform
 import com.tunjid.heron.data.platform.current
@@ -185,6 +187,10 @@ interface PostRepository {
     fun post(
         uri: PostUri,
     ): Flow<Post>
+
+    fun postVersions(
+        uri: PostUri,
+    ): Flow<List<Post>>
 
     fun drafts(
         query: CursorQuery,
@@ -485,6 +491,33 @@ internal class OfflinePostRepository(
         }
             .flowOn(ioDispatcher)
 
+    override fun postVersions(
+        uri: PostUri,
+    ): Flow<List<Post>> =
+        savedStateDataSource.singleSessionFlow { signedInProfileId ->
+            flow {
+                val versions = networkService.runCatchingWithMonitoredNetworkRetry {
+                    getPostVersions(
+                        params = GetPostVersionsQueryParams(
+                            uri = uri.uri.let(::AtUri),
+                        ),
+                    )
+                }
+                    .getOrNull()
+                    ?.versions
+                    ?: return@flow
+
+                emit(
+                    versions.map { postView ->
+                        postView.post(
+                            viewingProfileId = signedInProfileId,
+                        )
+                    },
+                )
+            }
+        }
+            .flowOn(ioDispatcher)
+
     override fun drafts(
         query: CursorQuery,
         cursor: Cursor,
@@ -531,9 +564,13 @@ internal class OfflinePostRepository(
             profileId = post.author.did,
         ).asFailureOutcome()
 
-        // The AppView ignores late edits, but the PDS would still take them and drift from it.
+        // The AppView ignores late or repeat edits, but the PDS would still take them and drift
+        // from it.
         if (Clock.System.now() >= edit.closesAt) return@currentSession IllegalStateException(
             "The edit window for ${post.uri} has closed",
+        ).asFailureOutcome()
+        if (post.editedAt != null) return@currentSession IllegalStateException(
+            "${post.uri} has already been edited",
         ).asFailureOutcome()
 
         val facets = profileLookup.resolveProfileHandleLinks(

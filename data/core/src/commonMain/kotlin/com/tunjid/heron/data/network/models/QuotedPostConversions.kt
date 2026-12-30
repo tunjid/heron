@@ -157,5 +157,6 @@ private fun RecordViewRecordUnion.postEntity() =
                 indexedAt = value.indexedAt,
                 hasThreadGate = null,
                 record = value.value.asPostEntityRecordData(),
+                editedAt = value.editedAt,
             )
     }
