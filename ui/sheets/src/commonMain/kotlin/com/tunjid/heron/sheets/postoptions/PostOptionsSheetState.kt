@@ -8,6 +8,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -37,6 +38,7 @@ import com.tunjid.heron.ui.SimpleDialogTitle
 import com.tunjid.heron.ui.icons.HeronIcons
 import com.tunjid.heron.ui.icons.automirrored.VolumeOff
 import com.tunjid.heron.ui.icons.regular.Delete
+import com.tunjid.heron.ui.icons.regular.Edit
 import com.tunjid.heron.ui.icons.regular.EditAttributes
 import com.tunjid.heron.ui.icons.regular.FilterAlt
 import com.tunjid.heron.ui.icons.regular.Link
@@ -62,6 +64,7 @@ import heron.ui.timeline.generated.resources.attach_post_to_event_overwrite_prom
 import heron.ui.timeline.generated.resources.delete_post
 import heron.ui.timeline.generated.resources.delete_post_prompt
 import heron.ui.timeline.generated.resources.detach_post_from_event
+import heron.ui.timeline.generated.resources.edit_post_time_left
 import heron.ui.timeline.generated.resources.feed_interaction_show_less
 import heron.ui.timeline.generated.resources.feed_interaction_show_more
 import heron.ui.timeline.generated.resources.link_document_to_post
@@ -69,6 +72,10 @@ import heron.ui.timeline.generated.resources.link_document_to_post_overwrite_pro
 import heron.ui.timeline.generated.resources.mute_words_tags
 import heron.ui.timeline.generated.resources.thread_gate_post_reply_settings
 import heron.ui.timeline.generated.resources.unlink_document_from_post
+import kotlin.time.Clock
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.seconds
+import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -381,6 +388,14 @@ private fun PostManagementMenuSection(
                 ItemHorizontalDivider()
             }
 
+            EditPostRow(
+                post = post,
+                onClick = {
+                    onOptionClicked(PostOption.Edit(post))
+                    state.hide()
+                },
+            )
+
             val deletePostDialogState = rememberSimpleDialogState()
             BottomSheetItemCardRow(
                 modifier = Modifier
@@ -426,6 +441,39 @@ private fun PostManagementMenuSection(
     )
 }
 
+@Composable
+private fun EditPostRow(
+    post: Post,
+    onClick: () -> Unit,
+) {
+    if (post.editedAt != null) return
+    val closesAt = post.indexedAt + Post.Create.Edit.Window
+    val timeLeft by produceState(
+        initialValue = closesAt - Clock.System.now(),
+        key1 = closesAt,
+    ) {
+        while (value > Duration.ZERO) {
+            delay(1.seconds)
+            value = closesAt - Clock.System.now()
+        }
+    }
+    if (timeLeft <= Duration.ZERO) return
+
+    BottomSheetItemCardRow(
+        modifier = Modifier
+            .fillMaxWidth(),
+        icon = HeronIcons.Regular.Edit,
+        text = stringResource(
+            Res.string.edit_post_time_left,
+            timeLeft.toComponents { minutes, seconds, _ ->
+                "$minutes:${seconds.toString().padStart(2, '0')}"
+            },
+        ),
+        onClick = onClick,
+    )
+    ItemHorizontalDivider()
+}
+
 sealed class PostOption {
     data class ShareInConversation(
         val post: Post,
@@ -434,6 +482,10 @@ sealed class PostOption {
 
     data class ThreadGate(
         val postUri: PostUri,
+    ) : PostOption()
+
+    data class Edit(
+        val post: Post,
     ) : PostOption()
 
     data class Delete(

@@ -107,6 +107,7 @@ import com.tunjid.heron.ui.modifiers.chipBackground
 import com.tunjid.heron.ui.scaffold.navigation.NavigationAction
 import com.tunjid.heron.ui.scaffold.navigation.composePostDestination
 import com.tunjid.heron.ui.scaffold.navigation.conversationDestination
+import com.tunjid.heron.ui.scaffold.navigation.editPostDestination
 import com.tunjid.heron.ui.scaffold.navigation.galleryDestination
 import com.tunjid.heron.ui.scaffold.navigation.pathDestination
 import com.tunjid.heron.ui.scaffold.navigation.profileDestination
@@ -195,6 +196,14 @@ internal fun NotificationsScreen(
                     profileRestrictionDialogState.show(option)
 
                 is PostOption.Moderation.MuteWords -> mutedWordsSheetState.show()
+                is PostOption.Edit ->
+                    actions(
+                        Action.Navigate.To(
+                            editPostDestination(
+                                post = option.post,
+                            ),
+                        ),
+                    )
                 is PostOption.Delete -> actions(Action.DeleteRecord(option.postUri))
             }
         },
