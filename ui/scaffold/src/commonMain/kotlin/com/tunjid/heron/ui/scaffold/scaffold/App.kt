@@ -14,6 +14,9 @@
  *    limitations under the License.
  */
 
+// This rule checks whole files, so it ignores a suppression on the function itself.
+@file:Suppress("ktlint:compose:content-emitter-returning-values-check")
+
 package com.tunjid.heron.ui.scaffold.scaffold
 
 import androidx.compose.animation.SharedTransitionLayout

@@ -35,6 +35,7 @@ import heron.ui.timeline.generated.resources.label_source
 import heron.ui.timeline.generated.resources.view_labeler
 import org.jetbrains.compose.resources.stringResource
 
+@Suppress("ktlint:compose:modifier-missing-check")
 @Composable
 fun AppliedLabelDialog(
     languageTag: String,

@@ -85,6 +85,8 @@ import kotlin.math.min
 import kotlin.math.roundToInt
 import kotlinx.coroutines.launch
 
+// The modifier carries caller offsets and shared element animations, so it's applied inside AnimatedVisibility.
+@Suppress("ktlint:compose:modifier-not-used-at-root")
 @Composable
 fun PaneScaffoldState.PaneFab(
     text: String,

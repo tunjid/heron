@@ -56,7 +56,12 @@ allprojects {
             )
             targetExclude("**/build/**")
             ktlint(rootProject.libs.ktlint.get().version)
-                .customRuleSets(listOf("com.tunjid.heron:ktlint-rules:1.0"))
+                .customRuleSets(
+                    listOf(
+                        "com.tunjid.heron:ktlint-rules:1.0",
+                        rootProject.libs.composeRulesKtlint.get().toString(),
+                    ),
+                )
         }
     }
     // Spotless neither builds the rule set's jar nor treats it as an input, so without this,

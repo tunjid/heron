@@ -326,6 +326,7 @@ private fun LazyListScope.moderationToolsMenuSection(
     )
 }
 
+@Suppress("ktlint:compose:content-slot-reused")
 @Composable
 private fun ElevatedItem(
     shape: Shape,

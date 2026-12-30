@@ -142,6 +142,8 @@ internal fun SensitiveContentBox(
     )
 }
 
+// The padding after clickable keeps the tap target larger than the visible circle.
+@Suppress("ktlint:compose:modifier-clickable-order")
 @Composable
 internal fun MediaOverlayBackground(
     modifier: Modifier = Modifier,
