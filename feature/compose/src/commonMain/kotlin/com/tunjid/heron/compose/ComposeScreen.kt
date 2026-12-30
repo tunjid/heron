@@ -41,6 +41,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.snapshotFlow
@@ -64,7 +66,10 @@ import com.tunjid.heron.data.core.models.Post
 import com.tunjid.heron.data.core.models.Profile
 import com.tunjid.heron.data.core.models.Record
 import com.tunjid.heron.data.core.models.StarterPack
+import com.tunjid.heron.data.core.models.Timeline
 import com.tunjid.heron.data.core.models.contentDescription
+import com.tunjid.heron.data.core.models.externalEmbeddedRecord
+import com.tunjid.heron.data.core.models.nativeEmbeddedRecord
 import com.tunjid.heron.data.core.models.primaryRecord
 import com.tunjid.heron.data.core.types.Uri
 import com.tunjid.heron.data.files.RestrictedFile
@@ -72,6 +77,7 @@ import com.tunjid.heron.media.images.AsyncImage
 import com.tunjid.heron.media.images.ImageArgs
 import com.tunjid.heron.timeline.ui.PostActions
 import com.tunjid.heron.timeline.ui.post.ExternalEmbedPreview
+import com.tunjid.heron.timeline.ui.post.PostEmbed
 import com.tunjid.heron.timeline.ui.profile.ProfileName
 import com.tunjid.heron.timeline.ui.profile.ProfileSearchResults
 import com.tunjid.heron.timeline.utilities.EmbeddedRecord
@@ -90,6 +96,8 @@ import com.tunjid.heron.ui.text.insertMention
 import com.tunjid.heron.ui.text.links
 import com.tunjid.treenav.compose.UpdatedMovableStickySharedElementOf
 import heron.feature.compose.generated.resources.Res
+import heron.feature.compose.generated.resources.edit_time_left
+import heron.feature.compose.generated.resources.edit_window_closed
 import heron.feature.compose.generated.resources.remove_link_preview
 import heron.feature.compose.generated.resources.remove_quoted_post
 import heron.feature.compose.generated.resources.remove_shared_record
@@ -97,8 +105,13 @@ import heron.ui.core.generated.resources.record_feed
 import heron.ui.core.generated.resources.record_labeler
 import heron.ui.core.generated.resources.record_list
 import heron.ui.core.generated.resources.record_starter_pack
+import kotlin.time.Clock
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.seconds
+import kotlin.time.Instant
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 
@@ -121,6 +134,13 @@ internal fun ComposeScreen(
             type = state.postType,
             sharedElementPrefix = state.sharedElementPrefix,
         )
+        (state.postType as? Post.Create.Edit)?.let { edit ->
+            EditTimeLeft(
+                modifier = Modifier
+                    .padding(horizontal = 16.dp),
+                closesAt = edit.closesAt,
+            )
+        }
         Post(
             paneScaffoldState = paneScaffoldState,
             signedInProfile = state.signedInProfile,
@@ -133,7 +153,7 @@ internal fun ComposeScreen(
             paneTransitionScope = paneScaffoldState,
             onPostTextChanged = { actions(Action.PostTextChanged(it)) },
             onMentionDetected = {
-                actions(Action.SearchProfiles(it))
+                if (!state.isEditing) actions(Action.SearchProfiles(it))
             },
             onRemoveUriClicked = {
                 actions(Action.RemoveDetectedUri(it))
@@ -153,6 +173,14 @@ internal fun ComposeScreen(
                 actions(Action.EditMedia.UpdateMedia(item))
             },
         )
+        (state.postType as? Post.Create.Edit)?.let { edit ->
+            EditedPostEmbed(
+                modifier = Modifier
+                    .padding(horizontal = 16.dp),
+                post = edit.post,
+                paneTransitionScope = paneScaffoldState,
+            )
+        }
         if (state.suggestedProfiles.isNotEmpty()) {
             ProfileSearchResults(
                 results = state.suggestedProfiles.take(MAX_SUGGESTED_PROFILES),
@@ -457,6 +485,67 @@ private fun PostComposition(
     LaunchedEffect(Unit) {
         textFieldFocusRequester.requestFocus()
     }
+}
+
+@Composable
+private fun EditTimeLeft(
+    modifier: Modifier = Modifier,
+    closesAt: Instant,
+) {
+    val timeLeft by produceState(
+        initialValue = closesAt - Clock.System.now(),
+        key1 = closesAt,
+    ) {
+        while (value > Duration.ZERO) {
+            delay(1.seconds)
+            value = closesAt - Clock.System.now()
+        }
+    }
+    Text(
+        modifier = modifier,
+        text = when {
+            timeLeft > Duration.ZERO -> stringResource(
+                Res.string.edit_time_left,
+                timeLeft.toComponents { minutes, seconds, _ ->
+                    "$minutes:${seconds.toString().padStart(2, '0')}"
+                },
+            )
+            else -> stringResource(Res.string.edit_window_closed)
+        },
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+}
+
+@Composable
+private fun EditedPostEmbed(
+    modifier: Modifier = Modifier,
+    post: Post,
+    paneTransitionScope: PaneTransitionScope,
+) {
+    if (post.embed == null && post.nativeEmbeddedRecord == null) return
+    PostEmbed(
+        modifier = modifier,
+        now = remember { Clock.System.now() },
+        embed = post.embed,
+        nativeEmbeddedRecord = post.nativeEmbeddedRecord,
+        externalEmbeddedRecord = post.externalEmbeddedRecord,
+        postUri = post.uri,
+        isBlurred = false,
+        canUnblur = true,
+        blurLabel = "",
+        blurIcon = null,
+        sharedElementPrefix = NeverMatchedSharedElementPrefix,
+        appliedLabels = AppliedLabels.Empty,
+        paneTransitionScope = paneTransitionScope,
+        onUnblurClicked = {},
+        onLinkTargetClicked = { _, _ -> },
+        onPostMediaClicked = { _, _, _ -> },
+        onEmbeddedRecordClicked = { _, _ -> },
+        onQuotedProfileClicked = { _, _ -> },
+        onRecordInteraction = {},
+        presentation = Timeline.Presentation.Text.WithEmbed,
+    )
 }
 
 @OptIn(ExperimentalUuidApi::class)

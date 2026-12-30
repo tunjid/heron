@@ -29,15 +29,18 @@ import androidx.compose.ui.unit.dp
 import com.tunjid.heron.compose.Action
 import com.tunjid.heron.compose.State
 import com.tunjid.heron.compose.hasLongPost
+import com.tunjid.heron.compose.isEditing
 import com.tunjid.heron.ui.AppBarIconButton
 import com.tunjid.heron.ui.UiTokens
 import com.tunjid.heron.ui.icons.HeronIcons
 import com.tunjid.heron.ui.icons.automirrored.Send
 import com.tunjid.heron.ui.scaffold.scaffold.PaneFab
 import com.tunjid.heron.ui.scaffold.scaffold.PaneScaffoldState
+import com.tunjid.heron.ui.text.CommonStrings
 import com.tunjid.heron.ui.text.links
 import heron.feature.compose.generated.resources.Res
 import heron.feature.compose.generated.resources.post
+import heron.ui.core.generated.resources.save
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -83,7 +86,7 @@ fun PaneScaffoldState.ComposePostFabRow(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             itemVerticalAlignment = Alignment.CenterVertically,
         ) {
-            ComposeThreadGate(
+            if (!state.isEditing) ComposeThreadGate(
                 interactionSettingsPreference = state.interactionsPreference,
                 onInteractionSettingsUpdated = {
                     onAction(Action.UpdateInteractionSettings(it))
@@ -118,7 +121,9 @@ private fun PaneScaffoldState.ComposePostFab(
                 zIndexInOverlay = UiTokens.fabSharedElementZIndex,
             )
             .alpha(if (state.postText.text.isNotBlank()) 1f else 0.6f),
-        text = stringResource(Res.string.post),
+        text = stringResource(
+            if (state.isEditing) CommonStrings.save else Res.string.post,
+        ),
         icon = HeronIcons.AutoMirrored.Send,
         expanded = state.fabExpanded,
         onClick = onClick@{

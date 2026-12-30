@@ -59,6 +59,15 @@ fun composePostDestination(
     sharedElementPrefix = sharedElementPrefix,
 )
 
+fun editPostDestination(
+    post: Post,
+    sharedElementPrefix: String? = null,
+): NavigationAction.Destination = pathDestination(
+    path = "/profile/${post.author.did.id}/post/${post.uri.recordKey.value}/edit",
+    models = listOf(post),
+    sharedElementPrefix = sharedElementPrefix,
+)
+
 fun conversationDestination(
     id: ConversationId,
     members: List<Profile> = emptyList(),

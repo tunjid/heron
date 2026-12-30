@@ -53,4 +53,9 @@
     <string name="gif_category_yes">Yes GIFs</string>
     <string name="gifs_empty_title">No GIFs found</string>
     <string name="gifs_empty_description">Try a different search.</string>
+    <string name="saving_edit">Saving your edit…</string>
+    <string name="edit_window_closed">The time to edit this post has passed.</string>
+    <string name="edit_already_edited">This post has already been edited.</string>
+    <string name="edit_links_removed">Edits can\'t remove links, mentions or hashtags.</string>
+    <string name="edit_time_left">You can edit for %1$s</string>
 </resources>

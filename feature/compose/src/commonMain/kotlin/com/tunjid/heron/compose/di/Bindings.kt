@@ -53,6 +53,11 @@ import com.tunjid.heron.compose.hasComposedContent
 import com.tunjid.heron.compose.ui.ComposePostBottomBar
 import com.tunjid.heron.compose.ui.ComposePostFabRow
 import com.tunjid.heron.compose.ui.PaneActions
+import com.tunjid.heron.data.core.models.Post
+import com.tunjid.heron.data.core.types.PostUri
+import com.tunjid.heron.data.core.types.ProfileHandleOrId
+import com.tunjid.heron.data.core.types.RecordKey
+import com.tunjid.heron.data.core.types.Uri
 import com.tunjid.heron.sheets.rememberEventEditorSheetState
 import com.tunjid.heron.ui.DestructiveDialogButton
 import com.tunjid.heron.ui.NeutralDialogButton
@@ -64,6 +69,7 @@ import com.tunjid.heron.ui.UiTokens
 import com.tunjid.heron.ui.platformNavigationBars
 import com.tunjid.heron.ui.rememberSimpleDialogState
 import com.tunjid.heron.ui.scaffold.di.NavigationScope
+import com.tunjid.heron.ui.scaffold.navigation.model
 import com.tunjid.heron.ui.scaffold.scaffold.NavigationContentTransformer
 import com.tunjid.heron.ui.scaffold.scaffold.PaneNavigationRail
 import com.tunjid.heron.ui.scaffold.scaffold.PaneScaffold
@@ -80,7 +86,9 @@ import com.tunjid.treenav.compose.threepane.threePaneEntry
 import com.tunjid.treenav.strings.Route
 import com.tunjid.treenav.strings.RouteMatcher
 import com.tunjid.treenav.strings.RouteParams
+import com.tunjid.treenav.strings.mappedRoutePath
 import com.tunjid.treenav.strings.routeOf
+import com.tunjid.treenav.strings.trieOf
 import com.tunjid.treenav.strings.urlRouteMatcher
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.BindingContainer
@@ -98,11 +106,55 @@ import heron.feature.compose.generated.resources.save_draft_dialog_title
 import org.jetbrains.compose.resources.stringResource
 
 private const val RoutePattern = "/compose"
+private const val EditRoutePattern = "/profile/{profileHandleOrId}/post/{postRecordKey}/edit"
 
 private fun createRoute(
     routeParams: RouteParams,
 ) = routeOf(
     params = routeParams,
+)
+
+private val Route.profileHandleOrId by mappedRoutePath(
+    mapper = ::ProfileHandleOrId,
+)
+private val Route.postRecordKey by mappedRoutePath(
+    mapper = ::RecordKey,
+)
+
+internal sealed class ComposeRequest {
+    data class New(
+        val type: Post.Create?,
+    ) : ComposeRequest()
+
+    data class Edit(
+        val postUri: PostUri,
+    ) : ComposeRequest()
+}
+
+private val RequestTrie = trieOf(
+    RoutePattern to { route: Route ->
+        ComposeRequest.New(
+            type = route.model<Post.Create>(),
+        )
+    },
+    EditRoutePattern to { route: Route ->
+        ComposeRequest.Edit(
+            // The authority may be a handle; the record repository resolves it to a DID.
+            postUri = PostUri(
+                uri = "${Uri.Host.AtProto.prefix}${route.profileHandleOrId.id}/${PostUri.NAMESPACE}/${route.postRecordKey.value}",
+            ),
+        )
+    },
+)
+
+internal val Route.composeRequest: ComposeRequest
+    get() = checkNotNull(RequestTrie[this]).invoke(this)
+
+private fun composeRouteMatcher(
+    pattern: String,
+) = urlRouteMatcher(
+    routePattern = pattern,
+    routeMapper = ::createRoute,
 )
 
 @BindingContainer
@@ -112,11 +164,16 @@ object ComposeNavigationBindings {
     @Provides
     @IntoMap
     @StringKey(RoutePattern)
-    fun provideRouteMatcher(): RouteMatcher =
-        urlRouteMatcher(
-            routePattern = RoutePattern,
-            routeMapper = ::createRoute,
-        )
+    fun provideRouteMatcher(): RouteMatcher = composeRouteMatcher(
+        pattern = RoutePattern,
+    )
+
+    @Provides
+    @IntoMap
+    @StringKey(EditRoutePattern)
+    fun provideEditRouteMatcher(): RouteMatcher = composeRouteMatcher(
+        pattern = EditRoutePattern,
+    )
 }
 
 @BindingContainer
@@ -148,6 +205,15 @@ object ComposeBindings {
     @IntoMap
     @StringKey(RoutePattern)
     fun providePaneEntry(
+        navigationContentTransformer: NavigationContentTransformer,
+    ): PaneEntry<ThreePane, Route> = routePaneEntry(
+        navigationContentTransformer = navigationContentTransformer,
+    )
+
+    @Provides
+    @IntoMap
+    @StringKey(EditRoutePattern)
+    fun provideEditPaneEntry(
         navigationContentTransformer: NavigationContentTransformer,
     ): PaneEntry<ThreePane, Route> = routePaneEntry(
         navigationContentTransformer = navigationContentTransformer,

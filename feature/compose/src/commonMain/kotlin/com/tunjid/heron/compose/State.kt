@@ -20,6 +20,8 @@ import androidx.compose.runtime.Stable
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.TextFieldValue
+import com.tunjid.heron.compose.di.ComposeRequest
+import com.tunjid.heron.compose.di.composeRequest
 import com.tunjid.heron.data.core.models.Event
 import com.tunjid.heron.data.core.models.Gif
 import com.tunjid.heron.data.core.models.Link
@@ -85,37 +87,59 @@ interface State {
 
     companion object {
         operator fun invoke(route: Route): Immutable =
-            when (val model = route.model<Post.Create>()) {
-                is Post.Create -> Immutable(
-                    postText = TextFieldValue(
-                        annotatedString = AnnotatedString(
-                            when (model) {
-                                is Post.Create.Mention -> "@${model.profile.handle.id} "
-                                is Post.Create.Reply,
-                                is Post.Create.Quote,
-                                is Post.Create.Edit,
-                                Post.Create.Timeline,
-                                -> ""
-                            },
+            when (val request = route.composeRequest) {
+                is ComposeRequest.Edit -> when (val post = route.model<Post>()) {
+                    null -> Immutable(
+                        sharedElementPrefix = route.sharedElementPrefix,
+                    )
+                    else -> {
+                        val text = post.record?.text.orEmpty()
+                        Immutable(
+                            sharedElementPrefix = route.sharedElementPrefix,
+                            postType = Post.Create.Edit(post = post),
+                            postText = TextFieldValue(
+                                annotatedString = AnnotatedString(text),
+                                selection = TextRange(text.length),
+                            ),
+                            postLanguages = post.record?.langs.orEmpty(),
+                        )
+                    }
+                }
+                is ComposeRequest.New -> when (val model = request.type) {
+                    is Post.Create -> Immutable(
+                        postText = TextFieldValue(
+                            annotatedString = AnnotatedString(
+                                when (model) {
+                                    is Post.Create.Mention -> "@${model.profile.handle.id} "
+                                    is Post.Create.Reply,
+                                    is Post.Create.Quote,
+                                    is Post.Create.Edit,
+                                    Post.Create.Timeline,
+                                    -> ""
+                                },
+                            ),
+                            selection = TextRange(
+                                if (model is Post.Create.Mention) model.profile.handle.id.length + 2
+                                else 0,
+                            ),
                         ),
-                        selection = TextRange(
-                            if (model is Post.Create.Mention) model.profile.handle.id.length + 2
-                            else 0,
-                        ),
-                    ),
-                    sharedElementPrefix = route.sharedElementPrefix,
-                    postType = model,
-                )
+                        sharedElementPrefix = route.sharedElementPrefix,
+                        postType = model,
+                    )
 
-                else -> Immutable(
-                    sharedElementPrefix = route.sharedElementPrefix,
-                )
+                    null -> Immutable(
+                        sharedElementPrefix = route.sharedElementPrefix,
+                    )
+                }
             }
     }
 }
 
+val State.isEditing
+    get() = postType is Post.Create.Edit
+
 val State.canDraft
-    get() = postType !is Post.Create.Reply && postType !is Post.Create.Quote
+    get() = postType !is Post.Create.Reply && postType !is Post.Create.Quote && !isEditing
 
 val State.hasComposedContent
     get() = postText.text.isNotBlank() || photos.isNotEmpty() || video != null
@@ -124,13 +148,13 @@ val State.hasGifPreview
     get() = linkPreview?.embed?.asEmbeddedGifOrNull() != null
 
 val State.canAddMedia
-    get() = event == null
+    get() = event == null && !isEditing
 
 val State.canAddEvent
-    get() = event == null && photos.isEmpty() && video == null
+    get() = event == null && photos.isEmpty() && video == null && !isEditing
 
 val State.canReplaceLinkPreview
-    get() = !hasGifPreview && event == null
+    get() = !hasGifPreview && event == null && !isEditing
 
 val State.hasLongPost
     get() = when (val type = postType) {

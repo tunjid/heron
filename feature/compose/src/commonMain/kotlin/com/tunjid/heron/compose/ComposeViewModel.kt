@@ -22,6 +22,8 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.lifecycle.ViewModel
+import com.tunjid.heron.compose.di.ComposeRequest
+import com.tunjid.heron.compose.di.composeRequest
 import com.tunjid.heron.data.core.models.Cursor
 import com.tunjid.heron.data.core.models.CursorQuery
 import com.tunjid.heron.data.core.models.Event
@@ -36,6 +38,7 @@ import com.tunjid.heron.data.core.models.asLinkPreview
 import com.tunjid.heron.data.core.types.EmbeddableRecordUri
 import com.tunjid.heron.data.core.types.EventUri
 import com.tunjid.heron.data.core.types.GenericUri
+import com.tunjid.heron.data.core.types.PostUri
 import com.tunjid.heron.data.core.types.ProfileId
 import com.tunjid.heron.data.core.types.asEmbeddableRecordUriOrNull
 import com.tunjid.heron.data.core.types.profileId
@@ -68,11 +71,16 @@ import dev.zacsweers.metro.Assisted
 import dev.zacsweers.metro.AssistedFactory
 import dev.zacsweers.metro.AssistedInject
 import heron.feature.compose.generated.resources.Res
+import heron.feature.compose.generated.resources.edit_already_edited
+import heron.feature.compose.generated.resources.edit_links_removed
+import heron.feature.compose.generated.resources.edit_window_closed
 import heron.feature.compose.generated.resources.saving_draft
+import heron.feature.compose.generated.resources.saving_edit
 import heron.feature.compose.generated.resources.sending_post
 import heron.feature.compose.generated.resources.unsupported_video
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Instant
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
@@ -80,9 +88,11 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.filterIsInstance
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import org.jetbrains.compose.resources.StringResource
 
 @Stable
 internal interface ComposeStateHolder :
@@ -138,6 +148,14 @@ class ActualComposeViewModel(
                     state = state,
                     languageDetector = languageDetector,
                 )
+                when (val request = route.composeRequest) {
+                    is ComposeRequest.Edit -> launchEditedPostMutations(
+                        state = state,
+                        postUri = request.postUri,
+                        recordRepository = recordRepository,
+                    )
+                    is ComposeRequest.New -> Unit
+                }
                 launchEmbeddedRecordMutations(
                     state = state,
                     embeddedRecordUri = when (val creationType = route.model<Post.Create.Quote>()) {
@@ -239,7 +257,7 @@ private fun launchPostLanguageDefaultMutations(
     state: State.Mutable,
     userDataRepository: UserDataRepository,
 ) = userDataRepository.preferences.launchedCollect { preferences ->
-    if (state.postLanguages.isEmpty() && !state.languagesManuallySet) {
+    if (state.postLanguages.isEmpty() && !state.languagesManuallySet && !state.isEditing) {
         state.postLanguages = preferences.local.recentPostLanguages
             .firstOrNull()
             ?.tags
@@ -255,7 +273,7 @@ private fun launchPostLanguageDetectionMutations(
     .debounce(500.milliseconds)
     .launchedCollectLatest { text ->
         // Auto-detect the language from the text until the user picks one themselves.
-        if (state.languagesManuallySet) return@launchedCollectLatest
+        if (state.languagesManuallySet || state.isEditing) return@launchedCollectLatest
         val detectedTag = text
             .takeUnless(String::isBlank)
             ?.let { languageDetector.detectLanguageTag(it) }
@@ -263,6 +281,23 @@ private fun launchPostLanguageDetectionMutations(
         // Detection can return script/region subtags (e.g. "zh-Hant"); the picker and feeds work
         // in bare language codes, so keep the primary subtag.
         state.postLanguages = listOf(detectedTag.substringBefore('-'))
+    }
+
+context(productionScope: CoroutineScope)
+private fun launchEditedPostMutations(
+    state: State.Mutable,
+    postUri: PostUri,
+    recordRepository: RecordRepository,
+) = recordRepository.embeddableRecord(postUri)
+    .filterIsInstance<Post>()
+    .launchedCollect { post ->
+        state.postType = when (val type = state.postType) {
+            is Post.Create.Edit -> type.copy(post = post)
+            else -> Post.Create.Edit(post = post)
+        }
+        // The post passed in may predate stored languages, so take the fresh ones unless the
+        // user has already picked some.
+        if (!state.languagesManuallySet) state.postLanguages = post.record?.langs.orEmpty()
     }
 
 context(productionScope: CoroutineScope)
@@ -442,9 +477,41 @@ private fun Flow<Action.CreatePost>.launchCreatePostMutations(
     userDataRepository: UserDataRepository,
     writeQueue: WriteQueue,
 ) = launchedCollect { action ->
+    val edit = action.postType as? Post.Create.Edit
+    val links = when (edit) {
+        null -> action.links
+        else -> {
+            val problem = edit.problem(now = Clock.System.now())
+            if (problem != null) {
+                state.messages += Memo.Resource(stringResource = problem)
+                return@launchedCollect
+            }
+            editedLinks(
+                originalText = edit.post.record?.text.orEmpty(),
+                originalLinks = edit.post.record?.links.orEmpty(),
+                editedText = action.text,
+            ) ?: run {
+                state.messages += Memo.Resource(stringResource = Res.string.edit_links_removed)
+                return@launchedCollect
+            }
+        }
+    }
     val postWrite = withContext(Dispatchers.IO) {
         Writable.Create(
-            request = composeRequest(
+            request = if (edit != null) composeRequest(
+                authorId = action.authorId,
+                text = action.text,
+                links = links,
+                langs = action.langs,
+                reply = null,
+                media = emptyList(),
+                embeddedRecordReference = null,
+                linkPreview = null,
+                allowed = null,
+                event = null,
+                origin = edit,
+                fileManager = fileManager,
+            ) else composeRequest(
                 authorId = action.authorId,
                 text = action.text,
                 links = action.links,
@@ -472,12 +539,22 @@ private fun Flow<Action.CreatePost>.launchCreatePostMutations(
         selection = PostLanguageSelection(tags = action.langs),
     )
 
-    state.messages += Memo.Resource(stringResource = Res.string.sending_post)
+    state.messages += Memo.Resource(
+        stringResource = if (edit != null) Res.string.saving_edit else Res.string.sending_post,
+    )
 
     // Wait for the user to read the message
     delay(1400.milliseconds)
 
     navActions(Action.Navigate.Pop.navigationMutation)
+}
+
+private fun Post.Create.Edit.problem(
+    now: Instant,
+): StringResource? = when {
+    post.editedAt != null -> Res.string.edit_already_edited
+    now >= closesAt -> Res.string.edit_window_closed
+    else -> null
 }
 
 context(productionScope: CoroutineScope)
