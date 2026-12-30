@@ -22,10 +22,10 @@ import androidx.compose.ui.Modifier
 @Composable
 internal actual fun PaneScaffoldState.PlatformNavigationBar(
     status: BottomNavStatus,
-    onNavItemReselected: () -> Boolean,
+    onNavItemReselect: () -> Boolean,
     modifier: Modifier,
 ) = CommonNavigationBar(
     modifier = modifier,
     status = status,
-    onNavItemReselected = onNavItemReselected,
+    onNavItemReselect = onNavItemReselect,
 )

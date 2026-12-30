@@ -71,7 +71,7 @@ fun PaneScaffoldState.PaneNavigationBar(
     modifier: Modifier = Modifier,
     enterTransition: EnterTransition = slideInVertically(initialOffsetY = { it }),
     exitTransition: ExitTransition = slideOutVertically(targetOffsetY = { it }),
-    onNavItemReselected: () -> Boolean = { false },
+    onNavItemReselect: () -> Boolean = { false },
 ) {
     val status = appScaffoldState.staticStates.uiState.transientBottomNavStatus
         ?: if (expanded) BottomNavStatus.Expanded
@@ -96,12 +96,12 @@ fun PaneScaffoldState.PaneNavigationBar(
                     this,
                     Modifier,
                     status,
-                    onNavItemReselected,
+                    onNavItemReselect,
                 )
                 else PlatformNavigationBar(
                     modifier = Modifier,
                     status = status,
-                    onNavItemReselected = onNavItemReselected,
+                    onNavItemReselect = onNavItemReselect,
                 )
             }
         },
@@ -169,8 +169,8 @@ fun PaneScaffoldState.PaneNavigationRail(
     modifier: Modifier = Modifier,
     enterTransition: EnterTransition = slideInHorizontally(initialOffsetX = { -it }),
     exitTransition: ExitTransition = slideOutHorizontally(targetOffsetX = { -it }),
-    onNavItemReselected: () -> Boolean = { false },
-    onNavigationIconClicked: (() -> Unit)? = null,
+    onNavItemReselect: () -> Boolean = { false },
+    onNavigationIconClick: (() -> Unit)? = null,
     actions: @Composable ColumnScope.() -> Unit = {},
 ) = Box(
     modifier = modifier,
@@ -193,11 +193,11 @@ fun PaneScaffoldState.PaneNavigationRail(
                 if (canUseMovableNavigationRail) appScaffoldState.staticStates.movableNavigationRail(
                     this,
                     Modifier,
-                    onNavItemReselected,
+                    onNavItemReselect,
                 )
                 else PlatformNavigationRail(
                     modifier = Modifier,
-                    onNavItemReselected = onNavItemReselected,
+                    onNavItemReselect = onNavItemReselect,
                 )
             }
         },
@@ -216,7 +216,7 @@ fun PaneScaffoldState.PaneNavigationRail(
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         NavigationRailNavigationIcon(
-            onClicked = onNavigationIconClicked,
+            onClick = onNavigationIconClick,
         )
         actions()
     }
@@ -224,7 +224,7 @@ fun PaneScaffoldState.PaneNavigationRail(
 
 @Composable
 private fun PaneScaffoldState.NavigationRailNavigationIcon(
-    onClicked: (() -> Unit)?,
+    onClick: (() -> Unit)?,
 ) {
     val isAtStackRoot = AppStack.entries.any {
         it.rootRoute.id == paneState.currentDestination?.id
@@ -238,7 +238,7 @@ private fun PaneScaffoldState.NavigationRailNavigationIcon(
                 .clickable(
                     enabled = !isAtStackRoot || isStable,
                     onClick = click@{
-                        if (onClicked != null) return@click onClicked()
+                        if (onClick != null) return@click onClick()
                         val action = if (isAtStackRoot) NavigationAction.Home.navigationMutation
                         else NavigationAction.Pop.navigationMutation
                         appScaffoldState.staticStates.onNavigationAction(

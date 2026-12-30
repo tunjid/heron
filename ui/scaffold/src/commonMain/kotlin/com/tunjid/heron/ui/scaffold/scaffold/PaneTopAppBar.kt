@@ -126,12 +126,12 @@ import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun PaneScaffoldState.RootDestinationTopAppBar(
-    onSignedInProfileClicked: (Profile, String) -> Unit,
+    onSignedInProfileClick: (Profile, String) -> Unit,
     modifier: Modifier = Modifier,
     title: @Composable () -> Unit = {},
     actions: (@Composable RowScope.() -> Unit)? = null,
     transparencyFactor: () -> Float = { 0f },
-    onLogoClicked: (() -> Unit)? = null,
+    onLogoClick: (() -> Unit)? = null,
 ) {
     val identityState = appScaffoldState.staticStates.identityState
     ClickPassThroughToolbar(
@@ -164,10 +164,10 @@ fun PaneScaffoldState.RootDestinationTopAppBar(
                     modifier = Modifier
                         .padding(4.dp)
                         .then(
-                            if (onLogoClicked != null && identityState.isStable) {
+                            if (onLogoClick != null && identityState.isStable) {
                                 Modifier.shapedClickable(
                                     CircleShape,
-                                    onClick = onLogoClicked,
+                                    onClick = onLogoClick,
                                 )
                             } else {
                                 Modifier
@@ -236,7 +236,7 @@ fun PaneScaffoldState.RootDestinationTopAppBar(
                                         action = IdentityAction.Switch.Transition(sessionSummary),
                                     )
                                     is IdentityState.SwitchStatus.Stable -> identityState.signedInProfile?.let { profile ->
-                                        onSignedInProfileClicked(
+                                        onSignedInProfileClick(
                                             profile,
                                             UiTokens.SignedInUserAvatarSharedElementKey,
                                         )
@@ -277,7 +277,7 @@ fun PaneScaffoldState.RootDestinationTopAppBar(
 
 @Composable
 fun PaneScaffoldState.PoppableDestinationTopAppBar(
-    onBackPressed: () -> Unit,
+    onBackPress: () -> Unit,
     modifier: Modifier = Modifier,
     title: @Composable () -> Unit = {},
     actions: @Composable RowScope.() -> Unit = {},
@@ -308,7 +308,7 @@ fun PaneScaffoldState.PoppableDestinationTopAppBar(
                     modifier = Modifier
                         .padding(8.dp)
                         .clip(CircleShape)
-                        .clickable(onClick = onBackPressed)
+                        .clickable(onClick = onBackPress)
                         .size(UiTokens.avatarSize),
                     presentation = LogoPresentation.Destination.Poppable,
                 )

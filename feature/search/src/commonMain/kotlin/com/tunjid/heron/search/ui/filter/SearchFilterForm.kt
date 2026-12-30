@@ -117,8 +117,8 @@ internal fun SearchFilterForm(
     paneScaffoldState: PaneScaffoldState,
     queryText: String,
     filter: SearchFilter,
-    onQueryTextChanged: (String) -> Unit,
-    onFilterChanged: (SearchFilter) -> Unit,
+    onQueryTextChange: (String) -> Unit,
+    onFilterChange: (SearchFilter) -> Unit,
     onCancel: () -> Unit,
     onClear: () -> Unit,
     onApply: () -> Unit,
@@ -128,7 +128,7 @@ internal fun SearchFilterForm(
     var editingGroupIndex by remember { mutableStateOf<Int?>(null) }
     val profilePicker = paneScaffoldState.rememberProfileSearchSheetState { profile ->
         val index = editingGroupIndex ?: return@rememberProfileSearchSheetState
-        onFilterChanged(
+        onFilterChange(
             filter.copy(
                 people = filter.people.updatedAt(index) { group ->
                     group.copy(
@@ -169,7 +169,7 @@ internal fun SearchFilterForm(
                         .animateItem(),
                     label = stringResource(Res.string.filter_all_words),
                     value = queryText,
-                    onValueChange = onQueryTextChanged,
+                    onValueChange = onQueryTextChange,
                 )
             }
             item(key = NoneAndPhraseKey) {
@@ -186,7 +186,7 @@ internal fun SearchFilterForm(
                         value = filter.noneOfWords.orEmpty(),
                         placeholder = stringResource(Res.string.filter_none_words_hint),
                         onValueChange = {
-                            onFilterChanged(filter.copy(noneOfWords = it.ifBlank { null }))
+                            onFilterChange(filter.copy(noneOfWords = it.ifBlank { null }))
                         },
                     )
                     LabeledTextField(
@@ -196,7 +196,7 @@ internal fun SearchFilterForm(
                         value = filter.exactPhrase.orEmpty(),
                         placeholder = stringResource(Res.string.filter_exact_phrase_hint),
                         onValueChange = {
-                            onFilterChanged(filter.copy(exactPhrase = it.ifBlank { null }))
+                            onFilterChange(filter.copy(exactPhrase = it.ifBlank { null }))
                         },
                     )
                 }
@@ -213,14 +213,14 @@ internal fun SearchFilterForm(
                             .weight(1f),
                         label = stringResource(Res.string.filter_since),
                         date = filter.since,
-                        onDateChanged = { onFilterChanged(filter.copy(since = it)) },
+                        onDateChange = { onFilterChange(filter.copy(since = it)) },
                     )
                     DateField(
                         modifier = Modifier
                             .weight(1f),
                         label = stringResource(Res.string.filter_until),
                         date = filter.until,
-                        onDateChanged = { onFilterChanged(filter.copy(until = it)) },
+                        onDateChange = { onFilterChange(filter.copy(until = it)) },
                     )
                 }
             }
@@ -235,7 +235,7 @@ internal fun SearchFilterForm(
                         modifier = Modifier
                             .weight(1f),
                         language = filter.language,
-                        onLanguageChanged = { onFilterChanged(filter.copy(language = it)) },
+                        onLanguageChange = { onFilterChange(filter.copy(language = it)) },
                     )
                     EnumDropdown(
                         modifier = Modifier
@@ -244,7 +244,7 @@ internal fun SearchFilterForm(
                         options = SearchFilter.Media.entries,
                         selected = filter.media,
                         optionLabel = { stringResource(it.labelRes) },
-                        onSelected = { onFilterChanged(filter.copy(media = it)) },
+                        onSelect = { onFilterChange(filter.copy(media = it)) },
                     )
                 }
             }
@@ -262,7 +262,7 @@ internal fun SearchFilterForm(
                         options = SearchFilter.Replies.entries,
                         selected = filter.replies,
                         optionLabel = { stringResource(it.labelRes) },
-                        onSelected = { onFilterChanged(filter.copy(replies = it)) },
+                        onSelect = { onFilterChange(filter.copy(replies = it)) },
                     )
                     EnumDropdown(
                         modifier = Modifier
@@ -271,7 +271,7 @@ internal fun SearchFilterForm(
                         options = SearchFilter.From.entries,
                         selected = filter.from,
                         optionLabel = { stringResource(it.labelRes) },
-                        onSelected = { onFilterChanged(filter.copy(from = it)) },
+                        onSelect = { onFilterChange(filter.copy(from = it)) },
                     )
                 }
             }
@@ -289,13 +289,13 @@ internal fun SearchFilterForm(
                                 ?.id
                                 ?: profileId.id
                         },
-                        onModeChanged = { mode ->
-                            onFilterChanged(
+                        onModeChange = { mode ->
+                            onFilterChange(
                                 filter.copy(people = filter.people.updatedAt(index) { it.copy(mode = mode) }),
                             )
                         },
-                        onKindChanged = { kind ->
-                            onFilterChanged(
+                        onKindChange = { kind ->
+                            onFilterChange(
                                 filter.copy(people = filter.people.updatedAt(index) { it.copy(kind = kind) }),
                             )
                         },
@@ -304,7 +304,7 @@ internal fun SearchFilterForm(
                             profilePicker.show(title = peopleTitle)
                         },
                         onRemovePerson = { profileId ->
-                            onFilterChanged(
+                            onFilterChange(
                                 filter.copy(
                                     people = filter.people.updatedAt(index) {
                                         it.copy(profileIds = it.profileIds - profileId)
@@ -313,7 +313,7 @@ internal fun SearchFilterForm(
                             )
                         },
                         onRemoveGroup = {
-                            onFilterChanged(
+                            onFilterChange(
                                 filter.copy(
                                     people = filter.people.filterIndexed { i, _ -> i != index },
                                 ),
@@ -325,7 +325,7 @@ internal fun SearchFilterForm(
             item(key = AddPeopleFilterKey) {
                 FilledTonalButton(
                     onClick = {
-                        onFilterChanged(
+                        onFilterChange(
                             filter.copy(people = filter.people + SearchFilter.PersonGroup()),
                         )
                     },
@@ -424,7 +424,7 @@ private fun LabeledTextField(
 private fun DateField(
     label: String,
     date: LocalDate?,
-    onDateChanged: (LocalDate?) -> Unit,
+    onDateChange: (LocalDate?) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     var showPicker by remember { mutableStateOf(false) }
@@ -469,7 +469,7 @@ private fun DateField(
             confirmButton = {
                 TextButton(
                     onClick = {
-                        onDateChanged(pickerState.selectedDateMillis?.toUtcLocalDate())
+                        onDateChange(pickerState.selectedDateMillis?.toUtcLocalDate())
                         showPicker = false
                     },
                 ) {
@@ -479,7 +479,7 @@ private fun DateField(
             dismissButton = {
                 TextButton(
                     onClick = {
-                        onDateChanged(null)
+                        onDateChange(null)
                         showPicker = false
                     },
                 ) {
@@ -496,8 +496,8 @@ private fun DateField(
 private fun PersonGroupCard(
     group: SearchFilter.PersonGroup,
     resolveHandle: (ProfileId) -> String,
-    onModeChanged: (SearchFilter.PersonGroup.Mode) -> Unit,
-    onKindChanged: (SearchFilter.PersonGroup.Kind) -> Unit,
+    onModeChange: (SearchFilter.PersonGroup.Mode) -> Unit,
+    onKindChange: (SearchFilter.PersonGroup.Kind) -> Unit,
     onAddPeople: () -> Unit,
     onRemovePerson: (ProfileId) -> Unit,
     onRemoveGroup: () -> Unit,
@@ -524,7 +524,7 @@ private fun PersonGroupCard(
                     options = SearchFilter.PersonGroup.Mode.entries,
                     selected = group.mode,
                     optionLabel = { stringResource(it.labelRes) },
-                    onSelected = onModeChanged,
+                    onSelect = onModeChange,
                 )
                 EnumDropdown(
                     modifier = Modifier.weight(1f),
@@ -532,7 +532,7 @@ private fun PersonGroupCard(
                     options = SearchFilter.PersonGroup.Kind.entries,
                     selected = group.kind,
                     optionLabel = { stringResource(it.labelRes) },
-                    onSelected = onKindChanged,
+                    onSelect = onKindChange,
                 )
                 IconButton(onClick = onRemoveGroup) {
                     Icon(
@@ -585,7 +585,7 @@ private fun <T> EnumDropdown(
     options: List<T>,
     selected: T,
     optionLabel: @Composable (T) -> String,
-    onSelected: (T) -> Unit,
+    onSelect: (T) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     var expanded by remember { mutableStateOf(false) }
@@ -614,7 +614,7 @@ private fun <T> EnumDropdown(
                 DropdownMenuItem(
                     text = { Text(text = optionLabel(option)) },
                     onClick = {
-                        onSelected(option)
+                        onSelect(option)
                         expanded = false
                     },
                 )
@@ -627,7 +627,7 @@ private fun <T> EnumDropdown(
 @Composable
 private fun LanguageDropdown(
     language: String?,
-    onLanguageChanged: (String?) -> Unit,
+    onLanguageChange: (String?) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     var expanded by remember { mutableStateOf(false) }
@@ -656,7 +656,7 @@ private fun LanguageDropdown(
             DropdownMenuItem(
                 text = { Text(text = allLabel) },
                 onClick = {
-                    onLanguageChanged(null)
+                    onLanguageChange(null)
                     expanded = false
                 },
             )
@@ -664,7 +664,7 @@ private fun LanguageDropdown(
                 DropdownMenuItem(
                     text = { Text(text = searchLanguage.displayName) },
                     onClick = {
-                        onLanguageChanged(searchLanguage.code)
+                        onLanguageChange(searchLanguage.code)
                         expanded = false
                     },
                 )

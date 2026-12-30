@@ -138,14 +138,14 @@ class AddFilterSheetState(
 
 @Composable
 fun rememberAddFilterSheetState(
-    onFilterSelected: (Filter) -> Unit,
+    onFilterSelect: (Filter) -> Unit,
 ): AddFilterSheetState {
     val state = rememberBottomSheetState {
         AddFilterSheetState(it)
     }
     AddFilterBottomSheet(
         state = state,
-        onFilterSelected = onFilterSelected,
+        onFilterSelect = onFilterSelect,
     )
     return state
 }
@@ -153,7 +153,7 @@ fun rememberAddFilterSheetState(
 @Composable
 private fun AddFilterBottomSheet(
     state: AddFilterSheetState,
-    onFilterSelected: (Filter) -> Unit,
+    onFilterSelect: (Filter) -> Unit,
 ) {
     state.ModalBottomSheet {
         Column(
@@ -173,7 +173,7 @@ private fun AddFilterBottomSheet(
             )
             val pagerState = rememberPagerState { 2 }
             val coroutineScope = rememberCoroutineScope()
-            val onTabSelected: (Int) -> Unit = { page: Int ->
+            val onTabSelect: (Int) -> Unit = { page: Int ->
                 coroutineScope.launch { pagerState.animateScrollToPage(page) }
             }
             Tabs(
@@ -185,12 +185,12 @@ private fun AddFilterBottomSheet(
                 tabsState = rememberTabsState(
                     tabs = filterTabs(),
                     selectedTabIndex = pagerState::tabIndex,
-                    onTabSelected = onTabSelected,
-                    onTabReselected = onTabSelected,
+                    onTabSelect = onTabSelect,
+                    onTabReselect = onTabSelect,
                 ),
             )
             val selectFilter: (Filter) -> Unit = {
-                onFilterSelected(it)
+                onFilterSelect(it)
                 state.hide()
             }
             HorizontalPager(
@@ -201,11 +201,11 @@ private fun AddFilterBottomSheet(
             ) { page ->
                 when (page) {
                     0 -> SimpleFilterList(
-                        onFilterSelected = selectFilter,
+                        onFilterSelect = selectFilter,
                     )
 
                     1 -> AdvancedFilterList(
-                        onFilterSelected = selectFilter,
+                        onFilterSelect = selectFilter,
                     )
                 }
             }
@@ -233,7 +233,7 @@ private fun filterTabs(): List<Tab> {
 
 @Composable
 private fun SimpleFilterList(
-    onFilterSelected: (Filter) -> Unit,
+    onFilterSelect: (Filter) -> Unit,
 ) {
     Column(
         modifier = Modifier
@@ -260,7 +260,7 @@ private fun SimpleFilterList(
                 },
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clickable { onFilterSelected(option.factory()) },
+                    .clickable { onFilterSelect(option.factory()) },
             )
         }
     }
@@ -268,7 +268,7 @@ private fun SimpleFilterList(
 
 @Composable
 private fun AdvancedFilterList(
-    onFilterSelected: (Filter) -> Unit,
+    onFilterSelect: (Filter) -> Unit,
 ) {
     val expandedGroupIndices = remember { mutableStateListOf<Int>() }
 
@@ -287,7 +287,7 @@ private fun AdvancedFilterList(
                     if (isExpanded) expandedGroupIndices.remove(index)
                     else expandedGroupIndices.add(index)
                 },
-                onFilterSelected = onFilterSelected,
+                onFilterSelect = onFilterSelect,
             )
         }
     }
@@ -298,7 +298,7 @@ private fun FilterGroupItem(
     group: FilterGroup,
     isExpanded: Boolean,
     onHeaderClick: () -> Unit,
-    onFilterSelected: (Filter) -> Unit,
+    onFilterSelect: (Filter) -> Unit,
 ) {
     Column {
         ListItem(
@@ -351,7 +351,7 @@ private fun FilterGroupItem(
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(start = 16.dp)
-                            .clickable { onFilterSelected(option.factory()) },
+                            .clickable { onFilterSelect(option.factory()) },
                     )
                 }
             }

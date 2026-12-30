@@ -88,13 +88,13 @@ fun PaneScaffoldState.ComposePostFabRow(
         ) {
             if (!state.isEditing) ComposeThreadGate(
                 interactionSettingsPreference = state.interactionsPreference,
-                onInteractionSettingsUpdated = {
+                onInteractionSettingsUpdate = {
                     onAction(Action.UpdateInteractionSettings(it))
                 },
             )
             ComposePostLanguage(
                 languages = state.postLanguages,
-                onLanguagesChanged = {
+                onLanguagesChange = {
                     onAction(Action.SetPostLanguages(it))
                 },
             )

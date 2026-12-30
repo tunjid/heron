@@ -53,7 +53,7 @@ fun ContentAndMediaItem(
     setShowPostEngagementMetrics: (Boolean) -> Unit,
     setShowTrendingTopics: (Boolean) -> Unit,
     setAllowAllTimelinePresentations: (Boolean) -> Unit,
-    onSectionSelected: (Section) -> Unit,
+    onSectionSelect: (Section) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     ExpandableSettingsItemRow(
@@ -67,7 +67,7 @@ fun ContentAndMediaItem(
             modifier = Modifier
                 .fillMaxWidth()
                 .clickable {
-                    onSectionSelected(
+                    onSectionSelect(
                         Section.FeedPreferences(
                             signedInProfilePreferences.feedPreferences.homeFeedOrDefault(),
                         ),
@@ -81,7 +81,7 @@ fun ContentAndMediaItem(
             modifier = Modifier
                 .fillMaxWidth()
                 .clickable {
-                    onSectionSelected(
+                    onSectionSelect(
                         Section.ThreadPreferences(
                             signedInProfilePreferences.threadViewPreferences,
                         ),

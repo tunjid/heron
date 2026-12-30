@@ -103,7 +103,7 @@ fun Event(
     sharedElementPrefix: String,
     event: Event,
     isBlurred: Boolean,
-    onRsvpClicked: (Event, Rsvp.Status?) -> Unit,
+    onRsvpClick: (Event, Rsvp.Status?) -> Unit,
     modifier: Modifier = Modifier,
 ) = with(paneTransitionScope) {
     val currentStatus = event.rsvp?.status
@@ -144,10 +144,10 @@ fun Event(
                 answeredStatus = latchedStatus.value
                     ?.takeIf(RsvpOptions::containsKey),
                 enabled = canRsvp,
-                onStatusSelected = { status ->
+                onStatusSelect = { status ->
                     if (latchedStatus.isCurrent) {
                         latchedStatus.latch(status)
-                        onRsvpClicked(event, status)
+                        onRsvpClick(event, status)
                     }
                 },
             )
@@ -387,7 +387,7 @@ private fun EventInfoRow(
 private fun RsvpRow(
     answeredStatus: Rsvp.Status?,
     enabled: Boolean,
-    onStatusSelected: (Rsvp.Status?) -> Unit,
+    onStatusSelect: (Rsvp.Status?) -> Unit,
 ) {
     val visibleStatuses = when (answeredStatus) {
         null -> UnansweredRsvpStatuses
@@ -423,7 +423,7 @@ private fun RsvpRow(
                         else null,
                         onClick = {
                             if (isSelected) expanded = true
-                            else onStatusSelected(status)
+                            else onStatusSelect(status)
                         },
                     )
                     RsvpMenu(
@@ -432,9 +432,9 @@ private fun RsvpRow(
                         onDismissRequest = {
                             expanded = false
                         },
-                        onStatusSelected = { selectedStatus ->
+                        onStatusSelect = { selectedStatus ->
                             expanded = false
-                            onStatusSelected(selectedStatus)
+                            onStatusSelect(selectedStatus)
                         },
                     )
                 }
@@ -448,7 +448,7 @@ private fun RsvpMenu(
     expanded: Boolean,
     status: Rsvp.Status,
     onDismissRequest: () -> Unit,
-    onStatusSelected: (Rsvp.Status?) -> Unit,
+    onStatusSelect: (Rsvp.Status?) -> Unit,
 ) {
     DropdownMenu(
         expanded = expanded,
@@ -475,7 +475,7 @@ private fun RsvpMenu(
                 },
                 onClick = {
                     if (itemStatus == status) onDismissRequest()
-                    else onStatusSelected(itemStatus)
+                    else onStatusSelect(itemStatus)
                 },
             )
         }
@@ -495,7 +495,7 @@ private fun RsvpMenu(
                 )
             },
             onClick = {
-                onStatusSelected(null)
+                onStatusSelect(null)
             },
         )
     }

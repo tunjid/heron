@@ -162,7 +162,7 @@ internal fun Post(
             canUnblur = true,
             label = stringResource(Res.string.mute_words_post_hidden),
             icon = HeronIcons.Regular.VisibilityOff,
-            onUnblurClicked = {
+            onUnblurClick = {
                 postData.hasClickedThroughMutedWords = true
             },
         ) {
@@ -268,7 +268,7 @@ private fun AttributionContent(
                     postId = data.post.cid,
                     sharedElementPrefix = data.sharedElementPrefix,
                     paneTransitionScope = this,
-                    onPostClicked = {
+                    onPostClick = {
                         data.postActions.onPostAction(
                             PostAction.OfPost(
                                 post = data.post,
@@ -277,7 +277,7 @@ private fun AttributionContent(
                             ),
                         )
                     },
-                    onAuthorClicked = {
+                    onAuthorClick = {
                         data.postActions.onPostAction(
                             PostAction.OfProfile(
                                 profile = data.post.author,
@@ -377,7 +377,7 @@ private fun LabelContent(
                         onDismiss = {
                             data.selectedLabel = null
                         },
-                        onLabelerSummaryClicked = { labeler ->
+                        onLabelerSummaryClick = { labeler ->
                             data.selectedLabel = null
                             data.postActions.onPostAction(
                                 PostAction.OfLinkTarget(
@@ -436,7 +436,7 @@ private fun TextContent(
                     ),
                 )
             },
-            onLinkTargetClicked = { post, linkTarget ->
+            onLinkTargetClick = { post, linkTarget ->
                 data.postActions.onPostAction(
                     PostAction.OfLinkTarget(
                         post = post,
@@ -478,10 +478,10 @@ private fun EmbedContent(
         presentation = data.presentation,
         sharedElementPrefix = data.sharedElementPrefix,
         paneTransitionScope = data.paneTransitionScope,
-        onUnblurClicked = {
+        onUnblurClick = {
             data.hasClickedThroughSensitiveMedia = true
         },
-        onLinkTargetClicked = { post, linkTarget ->
+        onLinkTargetClick = { post, linkTarget ->
             data.postActions.onPostAction(
                 PostAction.OfLinkTarget(
                     post = post,
@@ -489,7 +489,7 @@ private fun EmbedContent(
                 ),
             )
         },
-        onPostMediaClicked = { media, index, quote ->
+        onPostMediaClick = { media, index, quote ->
             data.postActions.onPostAction(
                 PostAction.OfMedia(
                     media = media,
@@ -500,7 +500,7 @@ private fun EmbedContent(
                 ),
             )
         },
-        onEmbeddedRecordClicked = { record, quote ->
+        onEmbeddedRecordClick = { record, quote ->
             data.postActions.onPostAction(
                 PostAction.OfRecord(
                     record = record,
@@ -509,7 +509,7 @@ private fun EmbedContent(
                 ),
             )
         },
-        onQuotedProfileClicked = { quotedPost, quotedProfile ->
+        onQuotedProfileClick = { quotedPost, quotedProfile ->
             data.postActions.onPostAction(
                 PostAction.OfProfile(
                     profile = quotedProfile,
@@ -570,7 +570,7 @@ private fun MetadataContent(
         reposts = data.post.repostCount,
         quotes = data.post.quoteCount,
         likes = data.post.likeCount,
-        onMetadataClicked = {
+        onMetadataClick = {
             data.postActions.onPostAction(PostAction.OfMetadata(it))
         },
     )

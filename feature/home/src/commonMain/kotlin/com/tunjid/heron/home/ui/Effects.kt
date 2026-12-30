@@ -51,9 +51,9 @@ fun PagerState.RestoreLastViewedTabEffect(
 @Composable
 internal fun TabsExpansionEffect(
     isExpanded: Boolean,
-    onDisplaced: (Float) -> Unit,
+    onDisplace: (Float) -> Unit,
 ) {
-    val updatedOnDisplaced by rememberUpdatedState(onDisplaced)
+    val updatedOnDisplace by rememberUpdatedState(onDisplace)
     val density = LocalDensity.current
     val expandedHeight = rememberUpdatedState(
         with(density) {
@@ -71,7 +71,7 @@ internal fun TabsExpansionEffect(
         ) { current, _ ->
             val delta = current - cumulative
             cumulative += delta
-            updatedOnDisplaced(delta)
+            updatedOnDisplace(delta)
         }
     }
 }

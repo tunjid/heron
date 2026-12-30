@@ -79,7 +79,7 @@ internal fun PostMetadata(
     reposts: Long,
     quotes: Long,
     likes: Long,
-    onMetadataClicked: (PostMetadata) -> Unit,
+    onMetadataClick: (PostMetadata) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val textColor = MaterialTheme.colorScheme.outline
@@ -118,7 +118,7 @@ internal fun PostMetadata(
             PostInteractionStatus(
                 modifier = Modifier
                     .clickable {
-                        onMetadataClicked(PostMetadata.Gate(postUri))
+                        onMetadataClick(PostMetadata.Gate(postUri))
                     },
                 iconSize = 16.dp,
                 textColor = textColor,
@@ -136,7 +136,7 @@ internal fun PostMetadata(
                             interactionSource = remember { MutableInteractionSource() },
                             indication = ripple(bounded = false),
                             onClick = {
-                                onMetadataClicked(
+                                onMetadataClick(
                                     when (metadataText) {
                                         PostMetadataText.Likes -> PostMetadata.Likes(
                                             profileId = profileId,

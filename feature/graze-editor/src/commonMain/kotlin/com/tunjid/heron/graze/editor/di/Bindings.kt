@@ -192,7 +192,7 @@ object GrazeEditorBindings {
                 modifier = Modifier
                     .fillMaxSize(),
                 snackBarMessages = state.messages,
-                onSnackBarMessageConsumed = {
+                onSnackBarMessageConsume = {
                     stateHolder.accept(Action.SnackbarDismissed(it))
                 },
                 topBar = {
@@ -220,7 +220,7 @@ object GrazeEditorBindings {
                                     }
                                 },
                                 paneScaffoldState = this,
-                                onTitleClicked = {
+                                onTitleClick = {
                                     editFeedInfoSheetState.editFeed(state)
                                 },
                             )
@@ -229,29 +229,29 @@ object GrazeEditorBindings {
                             PaneActions(
                                 grazeFeed = state.grazeFeed,
                                 enabled = !state.isLoading,
-                                onEditClicked = {
+                                onEditClick = {
                                     editFeedInfoSheetState.editFeed(state)
                                 },
-                                onPreviewClicked = {
+                                onPreviewClick = {
                                     stateHolder.accept(
                                         Action.PreviewFeed.Generate(state.grazeFeed.filter),
                                     )
                                 },
-                                onSaveClicked = {
+                                onSaveClick = {
                                     stateHolder.accept(
                                         Action.Update.Save(
                                             feed = state.grazeFeed,
                                         ),
                                     )
                                 },
-                                onDeleteClicked = {
+                                onDeleteClick = {
                                     stateHolder.accept(
                                         Action.Update.Delete(state.grazeFeed.recordKey),
                                     )
                                 },
                             )
                         },
-                        onBackPressed = {
+                        onBackPress = {
                             stateHolder.accept(
                                 if (state.currentPath.isNotEmpty()) Action.EditorNavigation.ExitFilter
                                 else Action.Navigate.Pop,
@@ -270,7 +270,7 @@ object GrazeEditorBindings {
                 },
                 navigationRail = {
                     PaneNavigationRail(
-                        onNavigationIconClicked = {
+                        onNavigationIconClick = {
                             stateHolder.accept(
                                 if (state.currentPath.isNotEmpty()) Action.EditorNavigation.ExitFilter
                                 else Action.Navigate.Pop,
@@ -280,22 +280,22 @@ object GrazeEditorBindings {
                             PaneActions(
                                 grazeFeed = state.grazeFeed,
                                 enabled = !state.isLoading,
-                                onEditClicked = {
+                                onEditClick = {
                                     editFeedInfoSheetState.editFeed(state)
                                 },
-                                onPreviewClicked = {
+                                onPreviewClick = {
                                     stateHolder.accept(
                                         Action.PreviewFeed.Generate(state.grazeFeed.filter),
                                     )
                                 },
-                                onSaveClicked = {
+                                onSaveClick = {
                                     stateHolder.accept(
                                         Action.Update.Save(
                                             feed = state.grazeFeed,
                                         ),
                                     )
                                 },
-                                onDeleteClicked = {
+                                onDeleteClick = {
                                     stateHolder.accept(
                                         Action.Update.Delete(state.grazeFeed.recordKey),
                                     )

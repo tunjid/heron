@@ -34,7 +34,7 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 fun FeedPreferencesSection(
     feedPreference: FeedPreference,
-    onFeedPreferenceUpdated: (FeedPreference) -> Unit,
+    onFeedPreferenceUpdate: (FeedPreference) -> Unit,
 ) {
     SettingsToggleItem(
         modifier = Modifier
@@ -43,7 +43,7 @@ fun FeedPreferencesSection(
         enabled = true,
         checked = feedPreference.shouldHideReplies,
         onCheckedChange = {
-            onFeedPreferenceUpdated(feedPreference.copy(hideReplies = it))
+            onFeedPreferenceUpdate(feedPreference.copy(hideReplies = it))
         },
     )
     SettingsToggleItem(
@@ -53,7 +53,7 @@ fun FeedPreferencesSection(
         enabled = true,
         checked = feedPreference.shouldHideRepliesByUnfollowed,
         onCheckedChange = {
-            onFeedPreferenceUpdated(feedPreference.copy(hideRepliesByUnfollowed = it))
+            onFeedPreferenceUpdate(feedPreference.copy(hideRepliesByUnfollowed = it))
         },
     )
     SettingsToggleItem(
@@ -63,7 +63,7 @@ fun FeedPreferencesSection(
         enabled = true,
         checked = feedPreference.shouldHideReposts,
         onCheckedChange = {
-            onFeedPreferenceUpdated(feedPreference.copy(hideReposts = it))
+            onFeedPreferenceUpdate(feedPreference.copy(hideReposts = it))
         },
     )
     SettingsToggleItem(
@@ -73,7 +73,7 @@ fun FeedPreferencesSection(
         enabled = true,
         checked = feedPreference.shouldHideQuotes,
         onCheckedChange = {
-            onFeedPreferenceUpdated(feedPreference.copy(hideQuotePosts = it))
+            onFeedPreferenceUpdate(feedPreference.copy(hideQuotePosts = it))
         },
     )
 }

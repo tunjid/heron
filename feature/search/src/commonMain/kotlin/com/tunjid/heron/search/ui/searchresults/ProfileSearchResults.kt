@@ -63,8 +63,8 @@ internal fun AutoCompleteProfileSearchResults(
     paneTransitionScope: PaneScaffoldState,
     isRootQuery: Boolean,
     results: List<SearchResult.OfProfile>,
-    onProfileClicked: (Profile, String) -> Unit,
-    onViewerStateClicked: (ProfileWithViewerState) -> Unit,
+    onProfileClick: (Profile, String) -> Unit,
+    onViewerStateClick: (ProfileWithViewerState) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     LazyColumn(
@@ -90,8 +90,8 @@ internal fun AutoCompleteProfileSearchResults(
                     paneTransitionScope = paneTransitionScope,
                     result = result,
                     sharedElementPrefix = AutoCompleteProfilesSharedElementPrefix,
-                    onProfileClicked = onProfileClicked,
-                    onViewerStateClicked = { onViewerStateClicked(it.profileWithViewerState) },
+                    onProfileClick = onProfileClick,
+                    onViewerStateClick = { onViewerStateClick(it.profileWithViewerState) },
                 )
             },
         )
@@ -103,8 +103,8 @@ internal fun ProfileSearchResults(
     stateHolder: SearchScreenStateHolders.Profiles,
     listState: LazyListState,
     paneScaffoldState: PaneScaffoldState,
-    onProfileClicked: (Profile, String) -> Unit,
-    onViewerStateClicked: (SearchResult.OfProfile) -> Unit,
+    onProfileClick: (Profile, String) -> Unit,
+    onViewerStateClick: (SearchResult.OfProfile) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val state = stateHolder.produceStateWithLifecycle() as SearchState.OfProfiles
@@ -125,8 +125,8 @@ internal fun ProfileSearchResults(
                     paneTransitionScope = paneScaffoldState,
                     result = result,
                     sharedElementPrefix = state.sharedElementPrefix,
-                    onProfileClicked = onProfileClicked,
-                    onViewerStateClicked = onViewerStateClicked,
+                    onProfileClick = onProfileClick,
+                    onViewerStateClick = onViewerStateClick,
                 )
             },
         )
@@ -151,13 +151,13 @@ private fun ProfileSearchResult(
     paneTransitionScope: PaneTransitionScope,
     result: SearchResult.OfProfile,
     sharedElementPrefix: String,
-    onProfileClicked: (Profile, String) -> Unit,
-    onViewerStateClicked: (SearchResult.OfProfile) -> Unit,
+    onProfileClick: (Profile, String) -> Unit,
+    onViewerStateClick: (SearchResult.OfProfile) -> Unit,
 ) = with(paneTransitionScope) {
     AttributionLayout(
         modifier = Modifier
             .shapedClickable {
-                onProfileClicked(
+                onProfileClick(
                     result.profileWithViewerState.profile,
                     sharedElementPrefix,
                 )
@@ -168,7 +168,7 @@ private fun ProfileSearchResult(
                 modifier = Modifier
                     .size(UiTokens.avatarSize)
                     .shapedClickable(CircleShape) {
-                        onProfileClicked(
+                        onProfileClick(
                             result.profileWithViewerState.profile,
                             sharedElementPrefix,
                         )
@@ -209,7 +209,7 @@ private fun ProfileSearchResult(
             ProfileViewerState(
                 viewerState = result.profileWithViewerState.viewerState,
                 isSignedInProfile = false,
-                onClick = { onViewerStateClicked(result) },
+                onClick = { onViewerStateClick(result) },
             )
         },
     )

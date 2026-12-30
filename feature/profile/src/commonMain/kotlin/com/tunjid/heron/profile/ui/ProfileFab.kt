@@ -71,7 +71,7 @@ sealed class ProfileFabState(
 fun PaneScaffoldState.ProfileFab(
     state: ProfileFabState,
     fabExpanded: Boolean,
-    onStateClicked: (ProfileFabState) -> Unit,
+    onStateClick: (ProfileFabState) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     PaneFab(
@@ -80,7 +80,7 @@ fun PaneScaffoldState.ProfileFab(
         icon = state.icon,
         expanded = fabExpanded,
         onClick = {
-            onStateClicked(state)
+            onStateClick(state)
         },
     )
 }

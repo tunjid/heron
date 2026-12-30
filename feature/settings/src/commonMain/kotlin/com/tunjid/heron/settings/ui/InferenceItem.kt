@@ -12,14 +12,14 @@ import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun InferenceItem(
-    onInferenceClicked: () -> Unit,
+    onInferenceClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     SettingsItem(
         modifier = modifier
             .fillMaxWidth()
             .clickable {
-                onInferenceClicked()
+                onInferenceClick()
             }
             .settingsItemPaddingAndMinHeight(),
         title = stringResource(Res.string.inference),

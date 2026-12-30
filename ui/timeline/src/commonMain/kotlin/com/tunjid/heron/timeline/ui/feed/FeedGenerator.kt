@@ -43,7 +43,7 @@ fun FeedGenerator(
     sharedElementPrefix: String,
     feedGenerator: FeedGenerator,
     status: Timeline.Home.Status?,
-    onFeedGeneratorStatusUpdated: (Update.OfFeedGenerator) -> Unit,
+    onFeedGeneratorStatusUpdate: (Update.OfFeedGenerator) -> Unit,
     modifier: Modifier = Modifier,
 ) = with(paneTransitionScope) {
     RecordLayout(
@@ -87,7 +87,7 @@ fun FeedGenerator(
                 FeedGeneratorStatus(
                     status = currentStatus,
                     uri = feedGenerator.uri,
-                    onFeedGeneratorStatusUpdated = onFeedGeneratorStatusUpdated,
+                    onFeedGeneratorStatusUpdate = onFeedGeneratorStatusUpdate,
                 )
             }
         },
@@ -98,17 +98,17 @@ fun FeedGenerator(
 fun FeedGeneratorStatus(
     status: Timeline.Home.Status,
     uri: FeedGeneratorUri,
-    onFeedGeneratorStatusUpdated: (Update.OfFeedGenerator) -> Unit,
+    onFeedGeneratorStatusUpdate: (Update.OfFeedGenerator) -> Unit,
 ) {
     TimelineStatusSelection(
         currentStatus = status,
-        onStatusSelected = { selectedStatus ->
+        onStatusSelect = { selectedStatus ->
             val update = when (selectedStatus) {
                 Timeline.Home.Status.Pinned -> Update.OfFeedGenerator.Pin(uri)
                 Timeline.Home.Status.Saved -> Update.OfFeedGenerator.Save(uri)
                 Timeline.Home.Status.None -> Update.OfFeedGenerator.Remove(uri)
             }
-            onFeedGeneratorStatusUpdated(update)
+            onFeedGeneratorStatusUpdate(update)
         },
     )
 }

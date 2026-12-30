@@ -117,7 +117,7 @@ internal fun PostDetailScreen(
     val threadGateSheetState = paneScaffoldState.rememberTimelineThreadGateSheetState()
     val mutedWordsSheetState = paneScaffoldState.rememberMutedWordsSheetState()
     val verificationsSheetState = paneScaffoldState.rememberProfileVerificationsSheetState(
-        onProfileClicked = { profile ->
+        onProfileClick = { profile ->
             navigateTo(
                 profileDestination(
                     referringRouteOption = NavigationAction.ReferringRouteOption.Current,
@@ -129,7 +129,7 @@ internal fun PostDetailScreen(
     )
 
     val profileRestrictionDialogState = rememberProfileRestrictionDialogState(
-        onProfileRestricted = { profileRestriction ->
+        onProfileRestrict = { profileRestriction ->
             when (profileRestriction) {
                 is PostOption.Moderation.BlockAccount ->
                     actions(
@@ -150,7 +150,7 @@ internal fun PostDetailScreen(
         },
     )
     val postOptionsSheetState = paneScaffoldState.rememberPostOptionsSheetState(
-        onOptionClicked = { option ->
+        onOptionClick = { option ->
             when (option) {
                 is PostOption.ShareInConversation ->
                     navigateTo(

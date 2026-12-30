@@ -69,7 +69,7 @@ internal fun PostMedia(
     isBlurred: Boolean,
     matchHeightConstraintsFirst: Boolean,
     paneTransitionScope: PaneTransitionScope,
-    onMediaClicked: (Int) -> Unit,
+    onMediaClick: (Int) -> Unit,
     presentation: Timeline.Presentation,
     modifier: Modifier = Modifier,
 ) {
@@ -125,7 +125,7 @@ internal fun PostMedia(
                         is Image -> PostImage(
                             paneTransitionScope = paneTransitionScope,
                             modifier = itemModifier
-                                .shapedClickable(shape) { onMediaClicked(index) },
+                                .shapedClickable(shape) { onMediaClick(index) },
                             overlayClip = overlayClip,
                             image = item,
                             sharedElementPrefix = sharedElementPrefix,
@@ -137,7 +137,7 @@ internal fun PostMedia(
                                 modifier = itemModifier
                                     .clickable {
                                         play(videoId = item.playlist.uri)
-                                        onMediaClicked(index)
+                                        onMediaClick(index)
                                     },
                                 video = item,
                                 presentation = presentation,

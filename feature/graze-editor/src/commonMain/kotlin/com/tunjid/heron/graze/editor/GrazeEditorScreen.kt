@@ -125,7 +125,7 @@ fun GrazeEditorScreen(
                 paneScaffoldState = paneScaffoldState,
                 id = currentFilter.id,
                 onRemove = null,
-                onFlipClicked = {
+                onFlipClick = {
                     actions(
                         Action.EditFilter.FlipRootFilter(
                             path = currentPath,
@@ -161,7 +161,7 @@ fun GrazeEditorScreen(
                             enterFilter = { enteredIndex ->
                                 actions(Action.EditorNavigation.EnterFilter(enteredIndex))
                             },
-                            onFlipClicked = { flippedPath ->
+                            onFlipClick = { flippedPath ->
                                 actions(
                                     Action.EditFilter.FlipRootFilter(
                                         path = flippedPath,
@@ -270,7 +270,7 @@ private fun Filter(
     atTopLevel: Boolean,
     path: List<Int>,
     enterFilter: (Int) -> Unit,
-    onFlipClicked: (path: List<Int>) -> Unit,
+    onFlipClick: (path: List<Int>) -> Unit,
     onUpdateFilter: (filter: Filter, path: List<Int>, index: Int) -> Unit,
     onRemoveFilter: (path: List<Int>, index: Int) -> Unit,
     index: Int,
@@ -285,7 +285,7 @@ private fun Filter(
         index = index,
         path = path,
         enterFilter = enterFilter,
-        onFlipClicked = onFlipClicked,
+        onFlipClick = onFlipClick,
         onUpdateFilter = onUpdateFilter,
         onRemoveFilter = onRemoveFilter,
     )
@@ -318,7 +318,7 @@ fun FilterRow(
     filter: Filter.Root,
     path: List<Int>,
     enterFilter: (Int) -> Unit,
-    onFlipClicked: (path: List<Int>) -> Unit,
+    onFlipClick: (path: List<Int>) -> Unit,
     onUpdateFilter: (filter: Filter, path: List<Int>, index: Int) -> Unit,
     onRemoveFilter: (path: List<Int>, index: Int) -> Unit,
     modifier: Modifier = Modifier,
@@ -352,8 +352,8 @@ fun FilterRow(
                 isAnd = filter is Filter.And,
                 size = filter.filters.size,
                 level = path.size + 2,
-                onFlipClicked = {
-                    onFlipClicked(path + index)
+                onFlipClick = {
+                    onFlipClick(path + index)
                 },
                 onRemove = {
                     onRemoveFilter(path, index)
@@ -387,7 +387,7 @@ fun FilterRow(
                                 index = childIndex,
                                 path = path + index,
                                 enterFilter = enterFilter,
-                                onFlipClicked = onFlipClicked,
+                                onFlipClick = onFlipClick,
                                 onUpdateFilter = onUpdateFilter,
                                 onRemoveFilter = onRemoveFilter,
                             )
@@ -411,7 +411,7 @@ private fun RootFilterDescription(
     isAnd: Boolean,
     size: Int,
     level: Int,
-    onFlipClicked: () -> Unit,
+    onFlipClick: () -> Unit,
     onRemove: (() -> Unit)?,
     modifier: Modifier = Modifier,
 ) = with(paneScaffoldState) {
@@ -442,7 +442,7 @@ private fun RootFilterDescription(
                         animatedVisibilityScope = animatedVisibilityScope,
                     ),
                 onClick = {
-                    onFlipClicked()
+                    onFlipClick()
                 },
                 content = {
                     Icon(

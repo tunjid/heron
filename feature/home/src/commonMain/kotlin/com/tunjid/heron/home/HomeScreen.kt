@@ -137,12 +137,12 @@ internal fun HomeScreen(
         timelines = state.timelines,
     )
 
-    val onLayoutChanged = { layout: TabLayout ->
+    val onLayoutChange = { layout: TabLayout ->
         actions(Action.SetTabLayout(layout = layout))
     }
     val expandableTabsState = rememberExpandableTabsState(
         tabLayout = state.tabLayout,
-        onTabLayoutChanged = onLayoutChanged,
+        onTabLayoutChange = onLayoutChange,
     )
 
     NavigationBackHandler(
@@ -225,12 +225,12 @@ internal fun HomeScreen(
                 tabLayout = state.tabLayout,
                 timelines = state.timelines,
                 sourceIdsToHasUpdates = state.sourceIdsToHasUpdates,
-                onCollapsedTabSelected = { page ->
+                onCollapsedTabSelect = { page ->
                     scope.launch {
                         pagerState.animateScrollToPage(page)
                     }
                 },
-                onCollapsedTabReselected = { page ->
+                onCollapsedTabReselect = { page ->
                     state.timelineStateHolders
                         .getOrNull(page)
                         ?.accept
@@ -240,7 +240,7 @@ internal fun HomeScreen(
                             ),
                         )
                 },
-                onExpandedTabSelected = { page ->
+                onExpandedTabSelect = { page ->
                     when (val holder = state.timelineStateHolders.getOrNull(page)) {
                         is HomeScreenStateHolders.Pinned -> holder.state.timeline.uri?.path?.let {
                             actions(Action.Navigate.To(pathDestination(it)))
@@ -253,8 +253,8 @@ internal fun HomeScreen(
                         null -> Unit
                     }
                 },
-                onLayoutChanged = onLayoutChanged,
-                onTimelinePresentationUpdated = click@{ index, presentation ->
+                onLayoutChange = onLayoutChange,
+                onTimelinePresentationUpdate = click@{ index, presentation ->
                     val timelineStateHolder = state.timelineStateHolders.getOrNull(index)
                         ?: return@click
                     timelineStateHolder.accept(
@@ -264,7 +264,7 @@ internal fun HomeScreen(
                         ),
                     )
                 },
-                onTimelinePreferencesSaved = { timelines ->
+                onTimelinePreferencesSave = { timelines ->
                     actions(
                         Action.UpdateTimeline.Update(timelines),
                     )
@@ -277,13 +277,13 @@ internal fun HomeScreen(
                 onBookmarkIconClick = {
                     actions(Action.Navigate.To(bookmarksDestination()))
                 },
-                onCreateFeedClicked = {
+                onCreateFeedClick = {
                     actions(Action.Navigate.To(grazeEditorDestination()))
                 },
             )
             TabsExpansionEffect(
                 isExpanded = state.tabLayout is TabLayout.Overlaid,
-                onDisplaced = tabNestedScrollConnection::displaceVerticallyBy,
+                onDisplace = tabNestedScrollConnection::displaceVerticallyBy,
             )
         },
     )
@@ -331,7 +331,7 @@ private fun HomeTimeline(
     val mutedWordsSheetState = paneScaffoldState.rememberMutedWordsSheetState()
 
     val profileRestrictionDialogState = rememberProfileRestrictionDialogState(
-        onProfileRestricted = { profileRestriction ->
+        onProfileRestrict = { profileRestriction ->
             when (profileRestriction) {
                 is PostOption.Moderation.BlockAccount ->
                     actions(
@@ -352,7 +352,7 @@ private fun HomeTimeline(
         },
     )
     val postOptionsSheetState = paneScaffoldState.rememberPostOptionsSheetState(
-        onOptionClicked = { option ->
+        onOptionClick = { option ->
             when (option) {
                 is PostOption.ShareInConversation ->
                     actions(

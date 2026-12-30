@@ -91,7 +91,7 @@ class SelectTextSheetState(
         @Composable
         fun rememberSelectTextState(
             title: String,
-            onTextConfirmed: Options.(String) -> Unit,
+            onTextConfirm: Options.(String) -> Unit,
         ): SelectTextSheetState {
             val options = remember {
                 Options.Single.Text(title)
@@ -100,7 +100,7 @@ class SelectTextSheetState(
             }
             return rememberSelectTextState(
                 options = options,
-                onTextConfirmed = onTextConfirmed,
+                onTextConfirm = onTextConfirm,
             )
         }
 
@@ -108,7 +108,7 @@ class SelectTextSheetState(
         fun rememberSelectTextState(
             title: String,
             items: List<String>,
-            onItemsUpdated: (List<String>) -> Unit,
+            onItemsUpdate: (List<String>) -> Unit,
         ): SelectTextSheetState {
             val options = remember {
                 Options.Collection.Text(title)
@@ -118,8 +118,8 @@ class SelectTextSheetState(
             }
             return rememberSelectTextState(
                 options = options,
-                onTextConfirmed = { updatedText ->
-                    onItemsUpdated(
+                onTextConfirm = { updatedText ->
+                    onItemsUpdate(
                         options.replaceOrAdd(items, updatedText),
                     )
                 },
@@ -129,7 +129,7 @@ class SelectTextSheetState(
         @Composable
         private inline fun rememberSelectTextState(
             options: Options,
-            crossinline onTextConfirmed: Options.(String) -> Unit,
+            crossinline onTextConfirm: Options.(String) -> Unit,
         ): SelectTextSheetState {
             val state = rememberBottomSheetState { scope ->
                 SelectTextSheetState(
@@ -139,7 +139,7 @@ class SelectTextSheetState(
             }
             SelectTextBottomSheet(
                 state = state,
-                onTextConfirmed = onTextConfirmed,
+                onTextConfirm = onTextConfirm,
             )
             return state
         }
@@ -147,7 +147,7 @@ class SelectTextSheetState(
         @Composable
         private inline fun SelectTextBottomSheet(
             state: SelectTextSheetState,
-            crossinline onTextConfirmed: Options.(String) -> Unit,
+            crossinline onTextConfirm: Options.(String) -> Unit,
         ) {
             state.ModalBottomSheet {
                 val options = state.options
@@ -175,7 +175,7 @@ class SelectTextSheetState(
                     Button(
                         onClick = {
                             if (options.text.isNotBlank()) {
-                                options.onTextConfirmed(options.text)
+                                options.onTextConfirm(options.text)
                             }
                             state.hide()
                         },

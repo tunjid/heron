@@ -135,7 +135,7 @@ internal fun GalleryScreen(
     val mutedWordsSheetState = paneScaffoldState.rememberMutedWordsSheetState()
 
     val profileRestrictionDialogState = rememberProfileRestrictionDialogState(
-        onProfileRestricted = { profileRestriction ->
+        onProfileRestrict = { profileRestriction ->
             when (profileRestriction) {
                 is PostOption.Moderation.BlockAccount ->
                     actions(
@@ -157,7 +157,7 @@ internal fun GalleryScreen(
     )
 
     val postOptionsSheetState = paneScaffoldState.rememberPostOptionsSheetState(
-        onOptionClicked = { option ->
+        onOptionClick = { option ->
             when (option) {
                 is PostOption.ShareInConversation ->
                     actions(
@@ -297,7 +297,7 @@ internal fun GalleryScreen(
                 .fillMaxSize(),
             comments = state.comments,
             inputText = state.inputText,
-            onTextChanged = { actions(Action.TextChanged(it)) },
+            onTextChange = { actions(Action.TextChanged(it)) },
             onSendReply = {
                 commentsPost ?: return@Comments
                 val signedInProfileId = state.signedInProfileId ?: return@Comments

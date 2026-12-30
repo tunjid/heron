@@ -81,7 +81,7 @@ inline fun <T> ItemSelection(
     crossinline key: T.() -> String,
     crossinline icon: T.() -> ImageVector,
     crossinline stringResource: T.() -> StringResource,
-    crossinline onItemSelected: (T) -> Unit,
+    crossinline onItemSelect: (T) -> Unit,
     modifier: Modifier = Modifier,
     status: Status = Status.Enabled.Collapsible,
     iconSize: Dp = 24.dp,
@@ -130,7 +130,7 @@ inline fun <T> ItemSelection(
                                     when (expandedItem) {
                                         null -> expandedItem = item
                                         item -> if (!alwaysExpanded) expandedItem = null
-                                        else -> onItemSelected(item)
+                                        else -> onItemSelect(item)
                                     }
                                 },
                                 content = {

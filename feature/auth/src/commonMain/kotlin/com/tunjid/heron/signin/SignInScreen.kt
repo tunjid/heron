@@ -157,7 +157,7 @@ internal fun SignInScreen(
         }
 
         val serverSelectionSheetState = rememberUpdatedServerSelectionState(
-            onServerConfirmed = {
+            onServerConfirm = {
                 actions(Action.SetServer(it))
             },
         )
@@ -175,7 +175,7 @@ internal fun SignInScreen(
             selectedServer = state.selectedServer,
             availableServers = state.availableServers,
             isSignUpAvailable = state.isOauthAvailable,
-            onServerSelected = serverSelectionSheetState::onServer,
+            onServerSelect = serverSelectionSheetState::onServer,
             onSignUp = { server ->
                 actions(
                     Action.BeginOauthFlow(

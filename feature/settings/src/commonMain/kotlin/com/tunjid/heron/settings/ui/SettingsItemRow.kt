@@ -237,7 +237,7 @@ fun <T> SettingsRadioButtons(
     selectedItem: T,
     items: List<T>,
     itemStringResource: (T) -> StringResource,
-    onItemClicked: (T) -> Unit,
+    onItemClick: (T) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val latchedCheckedState = rememberLatchedState(selectedItem)
@@ -256,9 +256,9 @@ fun <T> SettingsRadioButtons(
             style = MaterialTheme.typography.titleSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        val onItemSelected: (T) -> Unit = { item ->
+        val onItemSelect: (T) -> Unit = { item ->
             latchedCheckedState.latch(item)
-            onItemClicked(item)
+            onItemClick(item)
         }
         Selector(
             modifier = Modifier
@@ -267,14 +267,14 @@ fun <T> SettingsRadioButtons(
                 selectedItem = latchedCheckedState.value,
                 items = items,
             ),
-            onItemSelected = onItemSelected,
+            onItemSelect = onItemSelect,
         ) { item ->
             Row(
                 modifier = SettingsItemClipModifier
                     .selectable(
                         selected = item == latchedCheckedState.value,
                         onClick = {
-                            onItemSelected(item)
+                            onItemSelect(item)
                         },
                         role = Role.RadioButton,
                     )

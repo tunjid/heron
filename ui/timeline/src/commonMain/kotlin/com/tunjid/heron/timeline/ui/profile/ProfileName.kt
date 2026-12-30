@@ -39,7 +39,7 @@ fun ProfileName(
     profile: Profile,
     modifier: Modifier = Modifier,
     ellipsize: Boolean = true,
-    onVerificationBadgeClicked: (() -> Unit)? = null,
+    onVerificationBadgeClick: (() -> Unit)? = null,
 ) {
     Row(
         modifier = modifier,
@@ -60,8 +60,8 @@ fun ProfileName(
                 Icon(
                     modifier = Modifier
                         .then(
-                            if (onVerificationBadgeClicked == null) Modifier
-                            else Modifier.clickable(onClick = onVerificationBadgeClicked),
+                            if (onVerificationBadgeClick == null) Modifier
+                            else Modifier.clickable(onClick = onVerificationBadgeClick),
                         )
                         .size(16.dp),
                     imageVector = it,

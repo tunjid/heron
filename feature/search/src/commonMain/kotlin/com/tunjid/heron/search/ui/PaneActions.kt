@@ -39,10 +39,10 @@ internal fun PaneScaffoldState.PaneActions(
     val searchFilterSheetState = rememberUpdatedSearchFilterSheetState(
         queryText = state.searchBarText,
         filter = state.draftFilter,
-        onQueryTextChanged = { query ->
+        onQueryTextChange = { query ->
             actions(Action.Search.OnSearchQueryChanged(query))
         },
-        onFilterChanged = { filter ->
+        onFilterChange = { filter ->
             actions(Action.Filter.Edit(filter))
         },
         onClear = {

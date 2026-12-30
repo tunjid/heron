@@ -35,14 +35,14 @@ expect fun isCompactNavigationSupported(): Boolean
 
 @Composable
 fun AppearanceItem(
-    onAppearanceClicked: () -> Unit,
+    onAppearanceClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     SettingsItem(
         modifier = modifier
             .fillMaxWidth()
             .clickable {
-                onAppearanceClicked()
+                onAppearanceClick()
             }
             .settingsItemPaddingAndMinHeight(),
         title = stringResource(Res.string.appearance),

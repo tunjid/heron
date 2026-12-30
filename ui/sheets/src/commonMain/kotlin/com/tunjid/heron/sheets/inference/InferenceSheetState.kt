@@ -293,12 +293,12 @@ private fun ProfileVibeContent(
                     )
                 },
                 selectedTabIndex = pagerState::tabIndex,
-                onTabSelected = { page ->
+                onTabSelect = { page ->
                     scope.launch {
                         pagerState.animateScrollToPage(page)
                     }
                 },
-                onTabReselected = {},
+                onTabReselect = {},
             ),
         )
         HorizontalPager(

@@ -63,7 +63,7 @@ internal fun ProfileLabels(
     labels: List<Label>,
     labelers: Labelers,
     contentLabelPreferences: ContentLabelPreferences,
-    onLabelerSummaryClicked: (AppliedLabels.LabelerSummary) -> Unit,
+    onLabelerSummaryClick: (AppliedLabels.LabelerSummary) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val languageTag = Locale.current.toLanguageTag()
@@ -140,9 +140,9 @@ internal fun ProfileLabels(
                 onDismiss = {
                     selectedLabel = null
                 },
-                onLabelerSummaryClicked = { labeler ->
+                onLabelerSummaryClick = { labeler ->
                     selectedLabel = null
-                    onLabelerSummaryClicked(labeler)
+                    onLabelerSummaryClick(labeler)
                 },
             )
         }

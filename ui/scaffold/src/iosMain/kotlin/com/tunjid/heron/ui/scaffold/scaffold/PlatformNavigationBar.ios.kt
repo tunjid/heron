@@ -66,14 +66,14 @@ import platform.UIKit.UIViewAnimationOptionTransitionCrossDissolve
 @Composable
 internal actual fun PaneScaffoldState.PlatformNavigationBar(
     status: BottomNavStatus,
-    onNavItemReselected: () -> Boolean,
+    onNavItemReselect: () -> Boolean,
     modifier: Modifier,
 ) {
     if (!isIos26OrLater()) {
         CommonNavigationBar(
             modifier = modifier,
             status = status,
-            onNavItemReselected = onNavItemReselected,
+            onNavItemReselect = onNavItemReselect,
         )
         return
     }
@@ -90,7 +90,7 @@ internal actual fun PaneScaffoldState.PlatformNavigationBar(
                 BottomNavStatus.Expanded,
                 -> {
                     // Collapse just in case its expanded
-                    if (item.selected && onNavItemReselected()) appScaffoldState.updateTransientBottomNav(
+                    if (item.selected && onNavItemReselect()) appScaffoldState.updateTransientBottomNav(
                         show = false,
                     )
                     onNavItemSelected(item)

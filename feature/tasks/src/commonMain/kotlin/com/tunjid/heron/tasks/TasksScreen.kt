@@ -88,10 +88,10 @@ internal fun TasksScreen(
             tabsState = rememberTabsState(
                 tabs = tabs,
                 selectedTabIndex = pagerState::tabIndex,
-                onTabSelected = { page ->
+                onTabSelect = { page ->
                     scope.launch { pagerState.animateScrollToPage(page) }
                 },
-                onTabReselected = {},
+                onTabReselect = {},
             ),
         )
         HorizontalPager(

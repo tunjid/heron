@@ -145,7 +145,7 @@ internal fun Route(
         modifier = Modifier
             .fillMaxSize(),
         snackBarMessages = state.messages,
-        onSnackBarMessageConsumed = {
+        onSnackBarMessageConsume = {
             stateHolder.accept(Action.SnackbarDismissed(it))
         },
         topBar = {
@@ -155,7 +155,7 @@ internal fun Route(
                         title = stringResource(Res.string.settings),
                     )
                 },
-                onBackPressed = {
+                onBackPress = {
                     if (state.switchPhase == AccountSwitchPhase.IDLE) {
                         stateHolder.accept(
                             if (state.section == Section.Main) Action.Navigate.Pop
@@ -177,7 +177,7 @@ internal fun Route(
         },
         navigationRail = {
             PaneNavigationRail(
-                onNavigationIconClicked = {
+                onNavigationIconClick = {
                     if (state.switchPhase == AccountSwitchPhase.IDLE) {
                         stateHolder.accept(
                             if (state.section == Section.Main) Action.Navigate.Pop

@@ -38,11 +38,11 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 internal fun PostReplyLine(
     replyingTo: Profile,
-    onReplyTapped: (Profile) -> Unit,
+    onReplyTap: (Profile) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Row(
-        modifier = modifier.clickable { onReplyTapped(replyingTo) },
+        modifier = modifier.clickable { onReplyTap(replyingTo) },
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = spacedBy(4.dp),
     ) {

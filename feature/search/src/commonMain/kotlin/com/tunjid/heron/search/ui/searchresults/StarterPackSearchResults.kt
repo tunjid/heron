@@ -46,8 +46,8 @@ internal fun StarterPackSearchResults(
     stateHolder: SearchScreenStateHolders.StarterPacks,
     listState: LazyListState,
     paneScaffoldState: PaneScaffoldState,
-    onStarterPackClicked: (StarterPack, String) -> Unit,
-    onListMemberClicked: (ListMember, String) -> Unit,
+    onStarterPackClick: (StarterPack, String) -> Unit,
+    onListMemberClick: (ListMember, String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val state = stateHolder.produceStateWithLifecycle() as SearchState.OfStarterPacks
@@ -68,7 +68,7 @@ internal fun StarterPackSearchResults(
                     modifier = Modifier
                         .clip(StarterPackSearchResultShape)
                         .clickable {
-                            onStarterPackClicked(
+                            onStarterPackClick(
                                 result.starterPack,
                                 state.sharedElementPrefix,
                             )
@@ -78,14 +78,14 @@ internal fun StarterPackSearchResults(
                     paneTransitionScope = paneScaffoldState,
                     sharedElementPrefix = state.sharedElementPrefix,
                     starterPack = result.starterPack,
-                    onListMemberClicked = { listMember ->
-                        onListMemberClicked(
+                    onListMemberClick = { listMember ->
+                        onListMemberClick(
                             listMember,
                             state.sharedElementPrefix,
                         )
                     },
-                    onStarterPackClicked = { clickedStarterPack ->
-                        onStarterPackClicked(
+                    onStarterPackClick = { clickedStarterPack ->
+                        onStarterPackClick(
                             clickedStarterPack,
                             state.sharedElementPrefix,
                         )

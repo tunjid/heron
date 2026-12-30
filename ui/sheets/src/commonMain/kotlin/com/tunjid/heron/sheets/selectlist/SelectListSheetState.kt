@@ -55,7 +55,7 @@ class SelectListSheetState(
         @Composable
         fun rememberUpdatedSelectListSheetState(
             stateHolder: SelectListStateHolder,
-            onListSelected: (FeedList) -> Unit,
+            onListSelect: (FeedList) -> Unit,
         ): SelectListSheetState {
             val state = rememberBottomSheetState(
                 stateHolder = stateHolder,
@@ -64,7 +64,7 @@ class SelectListSheetState(
 
             SelectListBottomSheet(
                 state = state,
-                onListSelected = onListSelected,
+                onListSelect = onListSelect,
             )
 
             return state
@@ -75,7 +75,7 @@ class SelectListSheetState(
 @Composable
 private fun SelectListBottomSheet(
     state: SelectListSheetState,
-    onListSelected: (FeedList) -> Unit,
+    onListSelect: (FeedList) -> Unit,
 ) {
     state.ModalBottomSheet {
         val selectListState = state.stateHolder.produceState()
@@ -90,7 +90,7 @@ private fun SelectListBottomSheet(
             ) { list ->
                 BottomSheetItemCard(
                     onClick = {
-                        onListSelected(list)
+                        onListSelect(list)
                         state.hide()
                     },
                 ) {

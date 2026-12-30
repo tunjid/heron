@@ -148,7 +148,7 @@ private fun FeedTimeline(
     val threadGateSheetState = paneScaffoldState.rememberTimelineThreadGateSheetState()
     val mutedWordsSheetState = paneScaffoldState.rememberMutedWordsSheetState()
     val profileRestrictionDialogState = rememberProfileRestrictionDialogState(
-        onProfileRestricted = { profileRestriction ->
+        onProfileRestrict = { profileRestriction ->
             when (profileRestriction) {
                 is PostOption.Moderation.BlockAccount ->
                     actions(
@@ -169,7 +169,7 @@ private fun FeedTimeline(
         },
     )
     val postOptionsSheetState = paneScaffoldState.rememberPostOptionsSheetState(
-        onOptionClicked = { option ->
+        onOptionClick = { option ->
             when (option) {
                 is PostOption.ShareInConversation ->
                     actions(

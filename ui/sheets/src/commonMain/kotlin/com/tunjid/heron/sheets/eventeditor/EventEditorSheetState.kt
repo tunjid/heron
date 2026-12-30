@@ -129,7 +129,7 @@ class EventEditorSheetState(
         @Composable
         fun rememberUpdatedEventEditorSheetState(
             stateHolder: EventEditorStateHolder,
-            onEventSaved: (Event.Put) -> Unit,
+            onEventSave: (Event.Put) -> Unit,
         ): EventEditorSheetState {
             val state = rememberBottomSheetState(
                 stateHolder = stateHolder,
@@ -138,7 +138,7 @@ class EventEditorSheetState(
 
             EventEditorBottomSheet(
                 state = state,
-                onEventSaved = onEventSaved,
+                onEventSave = onEventSave,
             )
 
             return state
@@ -149,7 +149,7 @@ class EventEditorSheetState(
 @Composable
 private fun EventEditorBottomSheet(
     state: EventEditorSheetState,
-    onEventSaved: (Event.Put) -> Unit,
+    onEventSave: (Event.Put) -> Unit,
 ) {
     state.ModalBottomSheet {
         val editorState = state.stateHolder.produceState()
@@ -157,7 +157,7 @@ private fun EventEditorBottomSheet(
 
         LaunchedEffect(editorState.saved) {
             val saved = editorState.saved ?: return@LaunchedEffect
-            onEventSaved(saved)
+            onEventSave(saved)
             state.hide()
         }
 
@@ -213,12 +213,12 @@ private fun EventEditorBottomSheet(
             DateTimeRow(
                 label = Res.string.event_starts,
                 instant = editorState.startsAt,
-                onInstantChanged = { accept(EventEditorAction.Update.StartsAt(it)) },
+                onInstantChange = { accept(EventEditorAction.Update.StartsAt(it)) },
             )
             DateTimeRow(
                 label = Res.string.event_ends,
                 instant = editorState.endsAt,
-                onInstantChanged = { accept(EventEditorAction.Update.EndsAt(it)) },
+                onInstantChange = { accept(EventEditorAction.Update.EndsAt(it)) },
             )
 
             Row(
@@ -322,7 +322,7 @@ private fun EventThumbnail(
 private fun DateTimeRow(
     label: StringResource,
     instant: Instant?,
-    onInstantChanged: (Instant?) -> Unit,
+    onInstantChange: (Instant?) -> Unit,
 ) {
     val timeZone = remember { TimeZone.currentSystemDefault() }
     val current = instant?.toLocalDateTime(timeZone)
@@ -368,7 +368,7 @@ private fun DateTimeRow(
                             .toLocalDateTime(TimeZone.UTC)
                             .date
                         if (current == null) timePickerDate = date
-                        else onInstantChanged(
+                        else onInstantChange(
                             LocalDateTime(
                                 date = date,
                                 time = current.time,
@@ -381,7 +381,7 @@ private fun DateTimeRow(
             dismissButton = {
                 TextButton(
                     onClick = {
-                        onInstantChanged(null)
+                        onInstantChange(null)
                         showDatePicker = false
                     },
                     content = { Text(text = stringResource(CommonStrings.cancel)) },
@@ -402,7 +402,7 @@ private fun DateTimeRow(
             confirmButton = {
                 TextButton(
                     onClick = {
-                        onInstantChanged(
+                        onInstantChange(
                             LocalDateTime(
                                 date = date,
                                 time = LocalTime(

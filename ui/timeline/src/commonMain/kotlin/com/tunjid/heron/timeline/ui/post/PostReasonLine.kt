@@ -42,7 +42,7 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 internal fun PostReasonLine(
     item: TimelineItem,
-    onProfileClicked: (Post, Profile) -> Unit,
+    onProfileClick: (Post, Profile) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     when (val reason = item.reason) {
@@ -53,8 +53,8 @@ internal fun PostReasonLine(
         is TimelineItem.Reason.Repost -> PostRepostReasonLine(
             modifier = modifier,
             repostBy = reason.by,
-            onProfileClicked = {
-                onProfileClicked(item.post, it)
+            onProfileClick = {
+                onProfileClick(item.post, it)
             },
         )
 
@@ -65,11 +65,11 @@ internal fun PostReasonLine(
 @Composable
 private fun PostRepostReasonLine(
     repostBy: Profile,
-    onProfileClicked: (Profile) -> Unit,
+    onProfileClick: (Profile) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     PostReasonLine(
-        modifier = modifier.clickable { onProfileClicked(repostBy) },
+        modifier = modifier.clickable { onProfileClick(repostBy) },
         imageVector = HeronIcons.Regular.Repeat,
         iconContentDescription = stringResource(Res.string.repost),
         text = stringResource(

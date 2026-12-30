@@ -44,7 +44,7 @@ fun RockskyAlbum(
     paneTransitionScope: PaneTransitionScope,
     sharedElementPrefix: String,
     album: RockskyAlbum,
-    onMusicServiceLinkClicked: (String) -> Unit,
+    onMusicServiceLinkClick: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) = with(paneTransitionScope) {
     Column(
@@ -103,7 +103,7 @@ fun RockskyAlbum(
                         },
                         onClick = {
                             if (musicServiceUrl.startsWith(Uri.Host.Https.prefix)) {
-                                onMusicServiceLinkClicked(musicServiceUrl)
+                                onMusicServiceLinkClick(musicServiceUrl)
                             }
                         },
                     )

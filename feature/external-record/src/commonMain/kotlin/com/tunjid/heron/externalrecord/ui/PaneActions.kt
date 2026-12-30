@@ -54,7 +54,7 @@ internal fun PaneScaffoldState.PaneActions(
             modifier = Modifier
                 .padding(horizontal = 8.dp),
             publication = record,
-            onSubscriptionToggled = { publication, _ ->
+            onSubscriptionToggle = { publication, _ ->
                 actions(
                     Action.RecordInteraction(
                         interaction = PostAction.OfPublicationSubscription(
@@ -66,14 +66,14 @@ internal fun PaneScaffoldState.PaneActions(
         )
         is Event -> {
             val eventEditorSheetState = rememberEventEditorSheetState(
-                onEventSaved = { put ->
+                onEventSave = { put ->
                     actions(Action.PutEvent(put = put))
                 },
             )
             val recordOptionsSheetState = rememberEmbeddableRecordOptionsSheetState(
                 editTitle = null,
-                onEditClicked = {},
-                onShareInConversationClicked = { recordUri, conversation ->
+                onEditClick = {},
+                onShareInConversationClick = { recordUri, conversation ->
                     actions(
                         Action.Navigate.To(
                             conversationDestination(
@@ -86,7 +86,7 @@ internal fun PaneScaffoldState.PaneActions(
                         ),
                     )
                 },
-                onShareInPostClicked = { recordUri ->
+                onShareInPostClick = { recordUri ->
                     actions(
                         Action.Navigate.To(
                             composePostDestination(
@@ -110,7 +110,7 @@ internal fun PaneScaffoldState.PaneActions(
                     TimelineStrings.share_record,
                     stringResource(CommonStrings.record_event),
                 ),
-                onShareClicked = {
+                onShareClick = {
                     recordOptionsSheetState.showOptions(record.uri)
                 },
             )

@@ -266,7 +266,7 @@ internal fun Route(
         modifier = Modifier
             .fillMaxSize(),
         snackBarMessages = state.messages,
-        onSnackBarMessageConsumed = {
+        onSnackBarMessageConsume = {
             stateHolder.accept(Action.SnackbarDismissed(it))
         },
         topBar = {
@@ -277,7 +277,7 @@ internal fun Route(
                         actions = stateHolder.accept,
                     )
                 },
-                onBackPressed = {
+                onBackPress = {
                     if (shouldOfferDraft) discardDialogState.show()
                     else stateHolder.accept(Action.Navigate.Pop)
                 },
@@ -320,9 +320,9 @@ internal fun Route(
                 canAddMedia = state.canAddMedia,
                 canAddGif = state.photos.isEmpty() && state.video == null && state.canAddMedia,
                 canAddEvent = state.canAddEvent,
-                onMediaEdited = stateHolder.accept,
-                onGifClicked = gifPickerSheetState::showGifPicker,
-                onEventClicked = eventEditorSheetState::createEvent,
+                onMediaEdit = stateHolder.accept,
+                onGifClick = gifPickerSheetState::showGifPicker,
+                onEventClick = eventEditorSheetState::createEvent,
             )
 
             DisposableEffect(hasBlankText, imeShowing) {

@@ -71,8 +71,8 @@ class TabsState private constructor(
     tabs: List<Tab>,
     isCollapsed: Boolean,
     val selectedTabIndex: () -> Float,
-    val onTabSelected: (Int) -> Unit,
-    val onTabReselected: (Int) -> Unit,
+    val onTabSelect: (Int) -> Unit,
+    val onTabReselect: (Int) -> Unit,
 ) {
 
     val tabList: List<Tab> get() = tabs
@@ -101,16 +101,16 @@ class TabsState private constructor(
         fun rememberTabsState(
             tabs: List<Tab>,
             selectedTabIndex: () -> Float,
-            onTabSelected: (Int) -> Unit,
+            onTabSelect: (Int) -> Unit,
             isCollapsed: Boolean = false,
-            onTabReselected: (Int) -> Unit,
+            onTabReselect: (Int) -> Unit,
         ) = remember {
             TabsState(
                 selectedTabIndex = selectedTabIndex,
                 isCollapsed = isCollapsed,
                 tabs = tabs,
-                onTabSelected = onTabSelected,
-                onTabReselected = onTabReselected,
+                onTabSelect = onTabSelect,
+                onTabReselect = onTabReselect,
             )
         }.also {
             if (it.tabs != tabs) {
@@ -175,8 +175,8 @@ fun TabsState.Tab(
             val index = tabs.indexOf(tab)
             if (index < 0) return@click
 
-            if (index != selectedTabIndex().roundToInt()) onTabSelected(index)
-            else onTabReselected(index)
+            if (index != selectedTabIndex().roundToInt()) onTabSelect(index)
+            else onTabReselect(index)
         },
         label = {
             Text(tab.title)

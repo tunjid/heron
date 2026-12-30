@@ -37,8 +37,8 @@ import org.jetbrains.compose.resources.stringResource
 fun ThreadDisplayOptions(
     order: TimelineItem.Threaded.Order?,
     viewMode: TimelineItem.Threaded.ViewMode,
-    onOrderChanged: (TimelineItem.Threaded.Order) -> Unit,
-    onViewModeChanged: (TimelineItem.Threaded.ViewMode) -> Unit,
+    onOrderChange: (TimelineItem.Threaded.Order) -> Unit,
+    onViewModeChange: (TimelineItem.Threaded.ViewMode) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Box(
@@ -61,18 +61,18 @@ fun ThreadDisplayOptions(
         ) {
             TimelineViewMode(
                 replyViewMode = viewMode,
-                onViewModeChanged = {
+                onViewModeChange = {
                     expanded = false
-                    onViewModeChanged(it)
+                    onViewModeChange(it)
                 },
             )
             order?.let { order ->
                 HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
                 TimelineOrder(
                     order = order,
-                    onOrderChanged = {
+                    onOrderChange = {
                         expanded = false
-                        onOrderChanged(it)
+                        onOrderChange(it)
                     },
                 )
             }
@@ -83,7 +83,7 @@ fun ThreadDisplayOptions(
 @Composable
 private fun TimelineViewMode(
     replyViewMode: TimelineItem.Threaded.ViewMode,
-    onViewModeChanged: (TimelineItem.Threaded.ViewMode) -> Unit,
+    onViewModeChange: (TimelineItem.Threaded.ViewMode) -> Unit,
 ) {
     Text(
         modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
@@ -93,7 +93,7 @@ private fun TimelineViewMode(
     )
     TimelineItem.Threaded.ViewMode.entries.forEach { mode ->
         DropdownMenuItem(
-            onClick = { onViewModeChanged(mode) },
+            onClick = { onViewModeChange(mode) },
             text = {
                 Text(
                     text = stringResource(
@@ -120,7 +120,7 @@ private fun TimelineViewMode(
 @Composable
 private fun TimelineOrder(
     order: TimelineItem.Threaded.Order,
-    onOrderChanged: (TimelineItem.Threaded.Order) -> Unit,
+    onOrderChange: (TimelineItem.Threaded.Order) -> Unit,
 ) {
     Text(
         modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
@@ -130,7 +130,7 @@ private fun TimelineOrder(
     )
     TimelineItem.Threaded.Order.entries.forEach { item ->
         DropdownMenuItem(
-            onClick = { onOrderChanged(item) },
+            onClick = { onOrderChange(item) },
             text = {
                 Text(
                     text = stringResource(

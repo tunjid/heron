@@ -41,7 +41,7 @@ fun Publication(
     paneTransitionScope: PaneTransitionScope,
     sharedElementPrefix: String,
     publication: StandardPublication,
-    onSubscriptionToggled: (StandardPublication, StandardSubscription?) -> Unit,
+    onSubscriptionToggle: (StandardPublication, StandardSubscription?) -> Unit,
     modifier: Modifier = Modifier,
 ) = with(paneTransitionScope) {
     RecordLayout(
@@ -89,7 +89,7 @@ fun Publication(
                 IconButton(
                     onClick = {
                         latchedSubscribedState.latch(!subscribed)
-                        onSubscriptionToggled(
+                        onSubscriptionToggle(
                             publication,
                             publication.subscription,
                         )

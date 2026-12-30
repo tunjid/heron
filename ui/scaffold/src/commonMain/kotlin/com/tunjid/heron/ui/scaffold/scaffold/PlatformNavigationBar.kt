@@ -57,14 +57,14 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 internal expect fun PaneScaffoldState.PlatformNavigationBar(
     status: BottomNavStatus,
-    onNavItemReselected: () -> Boolean,
+    onNavItemReselect: () -> Boolean,
     modifier: Modifier = Modifier,
 )
 
 @Composable
 internal fun PaneScaffoldState.CommonNavigationBar(
     status: BottomNavStatus,
-    onNavItemReselected: () -> Boolean,
+    onNavItemReselect: () -> Boolean,
     modifier: Modifier = Modifier,
 ) = with(appScaffoldState.staticStates) {
     val bottomNavHeight = UiTokens.bottomNavHeight(
@@ -150,7 +150,7 @@ internal fun PaneScaffoldState.CommonNavigationBar(
                                         BottomNavStatus.Expanded,
                                         -> {
                                             // Collapse just in case its expanded
-                                            if (item.selected && onNavItemReselected()) appScaffoldState.updateTransientBottomNav(
+                                            if (item.selected && onNavItemReselect()) appScaffoldState.updateTransientBottomNav(
                                                 show = false,
                                             )
                                             onNavItemSelected(item)

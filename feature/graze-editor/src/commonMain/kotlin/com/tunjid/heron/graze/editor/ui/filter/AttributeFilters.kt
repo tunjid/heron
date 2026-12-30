@@ -80,7 +80,7 @@ fun AttributeCompareFilter(
         additionalContent = {
             val selectTextSheetState = rememberSelectTextState(
                 title = stringResource(Res.string.attribute_compare),
-                onTextConfirmed = {
+                onTextConfirm = {
                     onUpdate(filter.copy(targetValue = it))
                 },
             )

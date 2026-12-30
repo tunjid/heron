@@ -83,7 +83,7 @@ private fun MatteControls() {
                     selectedItem = selectedItem,
                     items = PreviewItems,
                 ),
-                onItemSelected = { selectedItem = it },
+                onItemSelect = { selectedItem = it },
             ) { item ->
                 Row(
                     modifier = Modifier

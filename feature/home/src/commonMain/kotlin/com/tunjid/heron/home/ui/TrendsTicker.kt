@@ -67,7 +67,7 @@ import org.jetbrains.compose.resources.stringResource
 fun TrendsTicker(
     sharedTransitionScope: SharedTransitionScope,
     trends: List<Trend>,
-    onTrendClicked: (Trend) -> Unit,
+    onTrendClick: (Trend) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Box(
@@ -95,11 +95,11 @@ fun TrendsTicker(
                         animatedVisibilityScope = this@AnimatedContent,
                         focusedIndex = focusedIndex,
                         trends = trends,
-                        onCollapsed = { firstCompletelyVisibleIndex ->
+                        onCollapse = { firstCompletelyVisibleIndex ->
                             ticker = firstCompletelyVisibleIndex
                             isVertical = true
                         },
-                        onTrendClicked = onTrendClicked,
+                        onTrendClick = onTrendClick,
                     )
                 }
             }
@@ -161,8 +161,8 @@ private fun HorizontalTicker(
     animatedVisibilityScope: AnimatedVisibilityScope,
     focusedIndex: Int,
     trends: List<Trend>,
-    onCollapsed: (Int) -> Unit,
-    onTrendClicked: (Trend) -> Unit,
+    onCollapse: (Int) -> Unit,
+    onTrendClick: (Trend) -> Unit,
     modifier: Modifier = Modifier,
 ) = with(sharedTransitionScope) {
     val state = rememberLazyListState(
@@ -188,7 +188,7 @@ private fun HorizontalTicker(
                     Box(
                         modifier = Modifier
                             .clip(CircleShape)
-                            .clickable { onTrendClicked(trend) }
+                            .clickable { onTrendClick(trend) }
                             .padding(
                                 vertical = 4.dp,
                                 horizontal = 6.dp,
@@ -212,7 +212,7 @@ private fun HorizontalTicker(
         Box(
             modifier = Modifier
                 .clip(CircleShape)
-                .clickable { onCollapsed(state.middleItemIndex) }
+                .clickable { onCollapse(state.middleItemIndex) }
                 .padding(all = 8.dp),
         ) {
             Icon(

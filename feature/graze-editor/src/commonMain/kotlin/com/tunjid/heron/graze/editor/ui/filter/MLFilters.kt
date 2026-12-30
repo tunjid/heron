@@ -69,7 +69,7 @@ fun MLModerationFilter(
         additionalContent = {
             ThresholdSlider(
                 threshold = filter.threshold,
-                onThresholdChanged = { onUpdate(filter.copy(threshold = it)) },
+                onThresholdChange = { onUpdate(filter.copy(threshold = it)) },
                 modifier = Modifier.fillMaxWidth(),
             )
         },

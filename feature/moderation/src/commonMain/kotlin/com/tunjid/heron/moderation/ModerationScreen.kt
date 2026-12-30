@@ -86,7 +86,7 @@ internal fun ModerationScreen(
     modifier: Modifier = Modifier,
 ) {
     val threadGateSheetState = paneScaffoldState.rememberPreferenceThreadGateSheetState(
-        onDefaultThreadGateUpdated = {
+        onDefaultThreadGateUpdate = {
             actions(Action.UpdateThreadGates(it))
         },
     )
@@ -219,7 +219,7 @@ private fun LazyListScope.adultLabelsSection(
                     selectedVisibility = item.visibility,
                     visibilities = Label.Visibility.all,
                     visibilityStringResource = Label.Visibility::stringRes,
-                    onVisibilityChanged = { visibility ->
+                    onVisibilityChange = { visibility ->
                         onAdultLabelVisibilityChanged(item, visibility)
                     },
                 )
@@ -260,7 +260,7 @@ private fun LazyListScope.subscribedLabelersSection(
                     else -> RectangleShape
                 },
                 showDivider = !isLastLabel,
-                onItemClicked = {
+                onItemClick = {
                     onLabelerClicked(labeler)
                 },
             ) {
@@ -308,7 +308,7 @@ private fun LazyListScope.moderationToolsMenuSection(
                 else if (isLastItem) LastCardShape
                 else RectangleShape,
                 showDivider = !isLastItem,
-                onItemClicked = {
+                onItemClick = {
                     when (tool) {
                         ModerationTools.InteractionSettings -> onInteractionSettingsClicked()
                         ModerationTools.MutedWords -> onMutedWordsClicked()
@@ -331,10 +331,10 @@ private fun ElevatedItem(
     shape: Shape,
     showDivider: Boolean,
     modifier: Modifier = Modifier,
-    onItemClicked: (() -> Unit)? = null,
+    onItemClick: (() -> Unit)? = null,
     content: @Composable () -> Unit,
 ) {
-    if (onItemClicked == null) ElevatedCard(
+    if (onItemClick == null) ElevatedCard(
         modifier = modifier,
         shape = shape,
     ) {
@@ -348,7 +348,7 @@ private fun ElevatedItem(
     else ElevatedCard(
         modifier = modifier,
         shape = shape,
-        onClick = onItemClicked,
+        onClick = onItemClick,
     ) {
         Column(
             verticalArrangement = Arrangement.spacedBy(4.dp),

@@ -54,8 +54,8 @@ fun PostHeadline(
     postId: PostId,
     sharedElementPrefix: String,
     paneTransitionScope: PaneTransitionScope,
-    onPostClicked: () -> Unit,
-    onAuthorClicked: () -> Unit,
+    onPostClick: () -> Unit,
+    onAuthorClick: () -> Unit,
 ) = with(paneTransitionScope) {
     Column {
         val primaryText = author.displayName ?: author.handle.id
@@ -68,7 +68,7 @@ fun PostHeadline(
                 modifier = Modifier
                     .alignByBaseline()
                     .weight(1f)
-                    .clickable { onPostClicked() },
+                    .clickable { onPostClick() },
             ) {
                 PaneStickySharedElement(
                     boundsTransform = sharedElementBoundsTransform,
@@ -83,7 +83,7 @@ fun PostHeadline(
                 ) {
                     ProfileName(
                         modifier = Modifier
-                            .shapedClickable { onAuthorClicked() }
+                            .shapedClickable { onAuthorClick() }
                             .padding(horizontal = 2.dp),
                         profile = author,
                     )
@@ -119,7 +119,7 @@ fun PostHeadline(
                 ) {
                     ProfileHandle(
                         modifier = Modifier
-                            .shapedClickable { onAuthorClicked() }
+                            .shapedClickable { onAuthorClick() }
                             .padding(horizontal = 2.dp),
                         profile = author,
                     )
@@ -127,7 +127,7 @@ fun PostHeadline(
                 Spacer(
                     modifier = Modifier
                         .weight(1f)
-                        .clickable { onPostClicked() },
+                        .clickable { onPostClick() },
                 )
             }
         }

@@ -119,8 +119,8 @@ class ProfileLinkSheetState(
     companion object {
         @Composable
         fun rememberProfileLinkSheetState(
-            onLinkSaved: (original: EditableLink?, saved: EditableLink) -> Unit,
-            onLinkRemoved: (EditableLink) -> Unit,
+            onLinkSave: (original: EditableLink?, saved: EditableLink) -> Unit,
+            onLinkRemove: (EditableLink) -> Unit,
         ): ProfileLinkSheetState {
             val state = rememberBottomSheetState {
                 ProfileLinkSheetState(
@@ -130,8 +130,8 @@ class ProfileLinkSheetState(
 
             ProfileLinkBottomSheet(
                 state = state,
-                onLinkSaved = onLinkSaved,
-                onLinkRemoved = onLinkRemoved,
+                onLinkSave = onLinkSave,
+                onLinkRemove = onLinkRemove,
             )
 
             return state
@@ -142,8 +142,8 @@ class ProfileLinkSheetState(
 @Composable
 private fun ProfileLinkBottomSheet(
     state: ProfileLinkSheetState,
-    onLinkSaved: (original: EditableLink?, saved: EditableLink) -> Unit,
-    onLinkRemoved: (EditableLink) -> Unit,
+    onLinkSave: (original: EditableLink?, saved: EditableLink) -> Unit,
+    onLinkRemove: (EditableLink) -> Unit,
 ) {
     val request = state.request ?: return
     state.ModalBottomSheet {
@@ -175,7 +175,7 @@ private fun ProfileLinkBottomSheet(
                     ?.url
                     ?: return@save
 
-            onLinkSaved(
+            onLinkSave(
                 link,
                 EditableLink(
                     uri = link?.uri,
@@ -284,7 +284,7 @@ private fun ProfileLinkBottomSheet(
                     contentColor = MaterialTheme.colorScheme.error,
                 ),
                 onClick = {
-                    onLinkRemoved(link)
+                    onLinkRemove(link)
                     state.hide()
                 },
             ) {

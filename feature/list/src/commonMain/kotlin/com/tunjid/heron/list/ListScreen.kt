@@ -220,12 +220,12 @@ internal fun ListScreen(
                             hasUpdate = state.timelineState?.hasUpdates == true,
                         ),
                         selectedTabIndex = pagerState::tabIndex,
-                        onTabSelected = { page ->
+                        onTabSelect = { page ->
                             scope.launch {
                                 pagerState.animateScrollToPage(page)
                             }
                         },
-                        onTabReselected = { index ->
+                        onTabReselect = { index ->
                             state.stateHolders.getOrNull(index = index)
                                 ?.refresh()
                         },
@@ -346,7 +346,7 @@ private fun ListMembers(
                         profile = item.subject,
                         viewerState = item.viewerState,
                         profileSharedElementKey = Profile::listMemberAvatarSharedElementKey,
-                        onProfileClicked = { profile ->
+                        onProfileClick = { profile ->
                             actions(
                                 Action.Navigate.To(
                                     profileDestination(
@@ -357,7 +357,7 @@ private fun ListMembers(
                                 ),
                             )
                         },
-                        onViewerStateClicked = { viewerState ->
+                        onViewerStateClick = { viewerState ->
                             state.signedInProfileId?.let {
                                 actions(
                                     Action.ToggleViewerState(
@@ -462,7 +462,7 @@ private fun ListTimeline(
     val threadGateSheetState = paneScaffoldState.rememberTimelineThreadGateSheetState()
     val mutedWordsSheetState = paneScaffoldState.rememberMutedWordsSheetState()
     val profileRestrictionDialogState = rememberProfileRestrictionDialogState(
-        onProfileRestricted = { profileRestriction ->
+        onProfileRestrict = { profileRestriction ->
             when (profileRestriction) {
                 is PostOption.Moderation.BlockAccount ->
                     actions(
@@ -483,7 +483,7 @@ private fun ListTimeline(
         },
     )
     val postOptionsSheetState = paneScaffoldState.rememberPostOptionsSheetState(
-        onOptionClicked = { option ->
+        onOptionClick = { option ->
             when (option) {
                 is PostOption.ShareInConversation ->
                     actions(

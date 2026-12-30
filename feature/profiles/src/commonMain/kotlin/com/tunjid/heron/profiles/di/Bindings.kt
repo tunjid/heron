@@ -300,12 +300,12 @@ internal fun Route(
         modifier = Modifier
             .fillMaxSize(),
         snackBarMessages = state.messages,
-        onSnackBarMessageConsumed = {
+        onSnackBarMessageConsume = {
             stateHolder.accept(Action.SnackbarDismissed(it))
         },
         topBar = {
             PoppableDestinationTopAppBar(
-                onBackPressed = { stateHolder.accept(Action.Navigate.Pop) },
+                onBackPress = { stateHolder.accept(Action.Navigate.Pop) },
                 title = {
                     AppBarTitle(
                         title = stringResource(titleRes),

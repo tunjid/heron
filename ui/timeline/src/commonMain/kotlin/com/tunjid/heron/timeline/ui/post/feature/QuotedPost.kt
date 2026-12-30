@@ -81,10 +81,10 @@ internal fun QuotedPost(
     appliedLabels: AppliedLabels,
     paneTransitionScope: PaneTransitionScope,
     onClick: () -> Unit,
-    onEmbeddedRecordClicked: (Record) -> Unit,
-    onLinkTargetClicked: (Post, LinkTarget) -> Unit,
-    onProfileClicked: (Post, Profile) -> Unit,
-    onPostMediaClicked: (Embed.Media, Int, Post) -> Unit,
+    onEmbeddedRecordClick: (Record) -> Unit,
+    onLinkTargetClick: (Post, LinkTarget) -> Unit,
+    onProfileClick: (Post, Profile) -> Unit,
+    onPostMediaClick: (Embed.Media, Int, Post) -> Unit,
     onRecordInteraction: (PostAction.RecordInteraction) -> Unit,
     modifier: Modifier = Modifier,
 ) = with(paneTransitionScope) {
@@ -116,7 +116,7 @@ internal fun QuotedPost(
                         modifier = Modifier
                             .fillParentAxisIfFixedOrWrap()
                             .clickable {
-                                onProfileClicked(quotedPost, author)
+                                onProfileClick(quotedPost, author)
                             },
                         args = ImageArgs(
                             url = author.avatar?.uri,
@@ -134,9 +134,9 @@ internal fun QuotedPost(
                     postId = quotedPost.cid,
                     sharedElementPrefix = sharedElementPrefix,
                     paneTransitionScope = paneTransitionScope,
-                    onPostClicked = onClick,
-                    onAuthorClicked = {
-                        onProfileClicked(quotedPost, author)
+                    onPostClick = onClick,
+                    onAuthorClick = {
+                        onProfileClick(quotedPost, author)
                     },
                 )
             }
@@ -148,7 +148,7 @@ internal fun QuotedPost(
                 maxLines = 3,
                 modifier = Modifier,
                 onClick = onClick,
-                onLinkTargetClicked = onLinkTargetClicked,
+                onLinkTargetClick = onLinkTargetClick,
             )
 
             Spacer(Modifier.height(8.dp))
@@ -160,7 +160,7 @@ internal fun QuotedPost(
                 canUnblur = canUnblurMedia,
                 label = stringResource(Res.string.sensitive_media),
                 icon = appliedLabels.blurredMediaSeverity.icon(),
-                onUnblurClicked = {
+                onUnblurClick = {
                     hasClickedThroughSensitiveMedia = true
                 },
             ) {
@@ -174,10 +174,10 @@ internal fun QuotedPost(
                         paneTransitionScope = paneTransitionScope,
                         // Quotes are exclusively in blog view types
                         presentation = Timeline.Presentation.Text.WithEmbed,
-                        onUriClicked = { uri ->
+                        onUriClick = { uri ->
                             uriHandler.openUri(uri.uri)
                         },
-                        onRecordClicked = onEmbeddedRecordClicked,
+                        onRecordClick = onEmbeddedRecordClick,
                         onRecordInteraction = onRecordInteraction,
                     )
 
@@ -191,8 +191,8 @@ internal fun QuotedPost(
                         isBlurred = mediaBlurred,
                         matchHeightConstraintsFirst = true,
                         paneTransitionScope = paneTransitionScope,
-                        onMediaClicked = { index ->
-                            onPostMediaClicked(embed, index, quotedPost)
+                        onMediaClick = { index ->
+                            onPostMediaClick(embed, index, quotedPost)
                         },
                         // Quotes are exclusively in blog view types
                         presentation = Timeline.Presentation.Text.WithEmbed,
@@ -211,8 +211,8 @@ internal fun QuotedPost(
                         matchHeightConstraintsFirst = true,
                         // Quote videos only show in text and embeds
                         presentation = Timeline.Presentation.Text.WithEmbed,
-                        onClicked = {
-                            onPostMediaClicked(embed, 0, quotedPost)
+                        onClick = {
+                            onPostMediaClick(embed, 0, quotedPost)
                         },
                     )
 

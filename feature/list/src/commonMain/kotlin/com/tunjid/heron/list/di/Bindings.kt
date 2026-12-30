@@ -267,7 +267,7 @@ internal fun Route(
         modifier = Modifier
             .fillMaxSize(),
         snackBarMessages = state.messages,
-        onSnackBarMessageConsumed = {
+        onSnackBarMessageConsume = {
             stateHolder.accept(Action.SnackbarDismissed(it))
         },
         topBar = {
@@ -279,7 +279,7 @@ internal fun Route(
                         sharedElementPrefix = state.sharedElementPrefix,
                         // Indicated on the tab instead
                         hasUpdates = false,
-                        onPresentationSelected = { timeline, presentation ->
+                        onPresentationSelect = { timeline, presentation ->
                             state.stateHolders
                                 .filterIsInstance<ListScreenStateHolders.Timeline>()
                                 .firstOrNull()
@@ -294,7 +294,7 @@ internal fun Route(
                     )
                 },
                 transparencyFactor = ::fullAppbarTransparency,
-                onBackPressed = { stateHolder.accept(Action.Navigate.Pop) },
+                onBackPress = { stateHolder.accept(Action.Navigate.Pop) },
                 actions = {
                     PaneActions(
                         state = state,

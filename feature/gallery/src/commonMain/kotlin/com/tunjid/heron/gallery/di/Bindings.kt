@@ -136,7 +136,7 @@ internal fun Route(
         containerColor = Color.Transparent,
         navigationRailOverlapsContent = true,
         snackBarMessages = state.messages,
-        onSnackBarMessageConsumed = {
+        onSnackBarMessageConsume = {
             stateHolder.accept(Action.SnackbarDismissed(it))
         },
         content = {

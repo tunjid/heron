@@ -150,7 +150,7 @@ internal fun NotificationsScreen(
     val mutedWordsSheetState = paneScaffoldState.rememberMutedWordsSheetState()
 
     val profileRestrictionDialogState = rememberProfileRestrictionDialogState(
-        onProfileRestricted = { profileRestriction ->
+        onProfileRestrict = { profileRestriction ->
             when (profileRestriction) {
                 is PostOption.Moderation.BlockAccount ->
                     actions(
@@ -171,7 +171,7 @@ internal fun NotificationsScreen(
         },
     )
     val postOptionsSheetState = paneScaffoldState.rememberPostOptionsSheetState(
-        onOptionClicked = { option ->
+        onOptionClick = { option ->
             when (option) {
                 is PostOption.ShareInConversation ->
                     actions(
@@ -210,7 +210,7 @@ internal fun NotificationsScreen(
     )
 
     val now = remember { Clock.System.now() }
-    val onAggregatedProfileClicked: (NotificationItem, Profile) -> Unit = remember {
+    val onAggregatedProfileClick: (NotificationItem, Profile) -> Unit = remember {
         { item, profile ->
             actions(
                 Action.Navigate.To(
@@ -224,7 +224,7 @@ internal fun NotificationsScreen(
         }
     }
     val signedInProfileId = state.signedInProfile?.did
-    val onViewerStateClicked: (ProfileWithViewerState) -> Unit = remember(signedInProfileId) {
+    val onViewerStateClick: (ProfileWithViewerState) -> Unit = remember(signedInProfileId) {
         { profileWithViewerState ->
             if (signedInProfileId != null) actions(
                 Action.ToggleViewerState(
@@ -236,7 +236,7 @@ internal fun NotificationsScreen(
             )
         }
     }
-    val onLinkTargetClicked: (NotificationItem, LinkTarget) -> Unit = remember {
+    val onLinkTargetClick: (NotificationItem, LinkTarget) -> Unit = remember {
         { _, linkTarget ->
             if (linkTarget is LinkTarget.Navigable) actions(
                 Action.Navigate.To(
@@ -248,7 +248,7 @@ internal fun NotificationsScreen(
             )
         }
     }
-    val onProfileClicked: (NotificationItem.OfPost, Profile) -> Unit = remember {
+    val onProfileClick: (NotificationItem.OfPost, Profile) -> Unit = remember {
         { item, profile ->
             actions(
                 Action.Navigate.To(
@@ -263,7 +263,7 @@ internal fun NotificationsScreen(
             )
         }
     }
-    val onPostClicked: (NotificationItem.OfPost) -> Unit = remember {
+    val onPostClick: (NotificationItem.OfPost) -> Unit = remember {
         { item ->
             actions(
                 Action.Navigate.To(
@@ -276,7 +276,7 @@ internal fun NotificationsScreen(
             )
         }
     }
-    val onFeedGeneratorClicked: (FeedGenerator) -> Unit = remember {
+    val onFeedGeneratorClick: (FeedGenerator) -> Unit = remember {
         { feedGenerator ->
             actions(
                 Action.Navigate.To(
@@ -289,7 +289,7 @@ internal fun NotificationsScreen(
             )
         }
     }
-    val onPostMediaClicked: (NotificationItem.OfPost, Embed.Media, Int, Post?) -> Unit = remember {
+    val onPostMediaClick: (NotificationItem.OfPost, Embed.Media, Int, Post?) -> Unit = remember {
         { item, media, index, quote ->
             actions(
                 Action.Navigate.To(
@@ -305,7 +305,7 @@ internal fun NotificationsScreen(
             )
         }
     }
-    val onEmbeddedRecordClicked: (NotificationItem.OfPost, Record, Post?) -> Unit = remember {
+    val onEmbeddedRecordClick: (NotificationItem.OfPost, Record, Post?) -> Unit = remember {
         { item, record, quote ->
             actions(
                 Action.Navigate.To(
@@ -325,7 +325,7 @@ internal fun NotificationsScreen(
             )
         }
     }
-    val onQuotedProfileClicked: (NotificationItem.OfPost, Post, Profile) -> Unit = remember {
+    val onQuotedProfileClick: (NotificationItem.OfPost, Post, Profile) -> Unit = remember {
         { item, quotedPost, profile ->
             actions(
                 Action.Navigate.To(
@@ -382,15 +382,15 @@ internal fun NotificationsScreen(
             showEngagementMetrics = showEngagementMetrics,
             item = item,
             signedInProfileId = signedInProfileId,
-            onAggregatedProfileClicked = onAggregatedProfileClicked,
-            onViewerStateClicked = onViewerStateClicked,
-            onLinkTargetClicked = onLinkTargetClicked,
-            onProfileClicked = onProfileClicked,
-            onPostClicked = onPostClicked,
-            onFeedGeneratorClicked = onFeedGeneratorClicked,
-            onPostMediaClicked = onPostMediaClicked,
-            onEmbeddedRecordClicked = onEmbeddedRecordClicked,
-            onQuotedProfileClicked = onQuotedProfileClicked,
+            onAggregatedProfileClick = onAggregatedProfileClick,
+            onViewerStateClick = onViewerStateClick,
+            onLinkTargetClick = onLinkTargetClick,
+            onProfileClick = onProfileClick,
+            onPostClick = onPostClick,
+            onFeedGeneratorClick = onFeedGeneratorClick,
+            onPostMediaClick = onPostMediaClick,
+            onEmbeddedRecordClick = onEmbeddedRecordClick,
+            onQuotedProfileClick = onQuotedProfileClick,
             onPostInteraction = onPostInteraction,
         )
     }
@@ -413,11 +413,11 @@ internal fun NotificationsScreen(
             profile = follower.profile,
             viewerState = follower.viewerState,
             profileSharedElementKey = item::avatarSharedElementKey,
-            onProfileClicked = { profile ->
-                onAggregatedProfileClicked(item, profile)
+            onProfileClick = { profile ->
+                onAggregatedProfileClick(item, profile)
             },
-            onViewerStateClicked = {
-                onViewerStateClicked(follower)
+            onViewerStateClick = {
+                onViewerStateClick(follower)
             },
         )
         else notificationRow(itemModifier, item)
@@ -459,12 +459,12 @@ internal fun NotificationsScreen(
                         ),
                         isCollapsed = tabsCollapsed,
                         selectedTabIndex = pagerState::tabIndex,
-                        onTabSelected = {
+                        onTabSelect = {
                             scope.launch {
                                 pagerState.animateScrollToPage(it)
                             }
                         },
-                        onTabReselected = { index ->
+                        onTabReselect = { index ->
                             when (val stateHolder = state.notificationStateHolders.getOrNull(index)) {
                                 is NotificationsScreenStateHolders.Aggregated ->
                                     stateHolder.accept(TilingState.Action.Refresh)
@@ -659,15 +659,15 @@ private fun NotificationItemRow(
     showEngagementMetrics: Boolean,
     item: NotificationItem,
     signedInProfileId: ProfileId?,
-    onAggregatedProfileClicked: (NotificationItem, Profile) -> Unit,
-    onViewerStateClicked: (ProfileWithViewerState) -> Unit,
-    onLinkTargetClicked: (NotificationItem, LinkTarget) -> Unit,
-    onProfileClicked: (NotificationItem.OfPost, Profile) -> Unit,
-    onPostClicked: (NotificationItem.OfPost) -> Unit,
-    onFeedGeneratorClicked: (FeedGenerator) -> Unit,
-    onPostMediaClicked: (NotificationItem.OfPost, Embed.Media, Int, Post?) -> Unit,
-    onEmbeddedRecordClicked: (NotificationItem.OfPost, Record, Post?) -> Unit,
-    onQuotedProfileClicked: (NotificationItem.OfPost, Post, Profile) -> Unit,
+    onAggregatedProfileClick: (NotificationItem, Profile) -> Unit,
+    onViewerStateClick: (ProfileWithViewerState) -> Unit,
+    onLinkTargetClick: (NotificationItem, LinkTarget) -> Unit,
+    onProfileClick: (NotificationItem.OfPost, Profile) -> Unit,
+    onPostClick: (NotificationItem.OfPost) -> Unit,
+    onFeedGeneratorClick: (FeedGenerator) -> Unit,
+    onPostMediaClick: (NotificationItem.OfPost, Embed.Media, Int, Post?) -> Unit,
+    onEmbeddedRecordClick: (NotificationItem.OfPost, Record, Post?) -> Unit,
+    onQuotedProfileClick: (NotificationItem.OfPost, Post, Profile) -> Unit,
     onPostInteraction: (NotificationItem.OfPost, PostAction.Options) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -680,13 +680,13 @@ private fun NotificationItemRow(
                 item = item,
                 viaRepost = notification is Notification.Liked.Repost,
                 signedInProfileId = signedInProfileId,
-                onProfileClicked = onAggregatedProfileClicked,
-                onViewerStateClicked = onViewerStateClicked,
-                onPostClicked = onPostClicked,
-                onPostMediaClicked = onPostMediaClicked,
-                onEmbeddedRecordClicked = onEmbeddedRecordClicked,
-                onQuotedProfileClicked = onQuotedProfileClicked,
-                onLinkTargetClicked = onLinkTargetClicked,
+                onProfileClick = onAggregatedProfileClick,
+                onViewerStateClick = onViewerStateClick,
+                onPostClick = onPostClick,
+                onPostMediaClick = onPostMediaClick,
+                onEmbeddedRecordClick = onEmbeddedRecordClick,
+                onQuotedProfileClick = onQuotedProfileClick,
+                onLinkTargetClick = onLinkTargetClick,
             )
 
             is Notification.Mentioned -> MentionRow(
@@ -695,12 +695,12 @@ private fun NotificationItemRow(
                 now = now,
                 showEngagementMetrics = showEngagementMetrics,
                 item = item,
-                onLinkTargetClicked = onLinkTargetClicked,
-                onProfileClicked = onProfileClicked,
-                onPostClicked = onPostClicked,
-                onPostMediaClicked = onPostMediaClicked,
-                onEmbeddedRecordClicked = onEmbeddedRecordClicked,
-                onQuotedProfileClicked = onQuotedProfileClicked,
+                onLinkTargetClick = onLinkTargetClick,
+                onProfileClick = onProfileClick,
+                onPostClick = onPostClick,
+                onPostMediaClick = onPostMediaClick,
+                onEmbeddedRecordClick = onEmbeddedRecordClick,
+                onQuotedProfileClick = onQuotedProfileClick,
                 onPostInteraction = onPostInteraction,
             )
 
@@ -710,12 +710,12 @@ private fun NotificationItemRow(
                 now = now,
                 showEngagementMetrics = showEngagementMetrics,
                 item = item,
-                onLinkTargetClicked = onLinkTargetClicked,
-                onProfileClicked = onProfileClicked,
-                onPostClicked = onPostClicked,
-                onPostMediaClicked = onPostMediaClicked,
-                onEmbeddedRecordClicked = onEmbeddedRecordClicked,
-                onQuotedProfileClicked = onQuotedProfileClicked,
+                onLinkTargetClick = onLinkTargetClick,
+                onProfileClick = onProfileClick,
+                onPostClick = onPostClick,
+                onPostMediaClick = onPostMediaClick,
+                onEmbeddedRecordClick = onEmbeddedRecordClick,
+                onQuotedProfileClick = onQuotedProfileClick,
                 onPostInteraction = onPostInteraction,
             )
 
@@ -725,12 +725,12 @@ private fun NotificationItemRow(
                 now = now,
                 showEngagementMetrics = showEngagementMetrics,
                 item = item,
-                onLinkTargetClicked = onLinkTargetClicked,
-                onProfileClicked = onProfileClicked,
-                onPostClicked = onPostClicked,
-                onPostMediaClicked = onPostMediaClicked,
-                onEmbeddedRecordClicked = onEmbeddedRecordClicked,
-                onQuotedProfileClicked = onQuotedProfileClicked,
+                onLinkTargetClick = onLinkTargetClick,
+                onProfileClick = onProfileClick,
+                onPostClick = onPostClick,
+                onPostMediaClick = onPostMediaClick,
+                onEmbeddedRecordClick = onEmbeddedRecordClick,
+                onQuotedProfileClick = onQuotedProfileClick,
                 onPostInteraction = onPostInteraction,
             )
 
@@ -741,13 +741,13 @@ private fun NotificationItemRow(
                 item = item,
                 viaRepost = notification is Notification.Reposted.Repost,
                 signedInProfileId = signedInProfileId,
-                onProfileClicked = onAggregatedProfileClicked,
-                onViewerStateClicked = onViewerStateClicked,
-                onPostClicked = onPostClicked,
-                onPostMediaClicked = onPostMediaClicked,
-                onEmbeddedRecordClicked = onEmbeddedRecordClicked,
-                onQuotedProfileClicked = onQuotedProfileClicked,
-                onLinkTargetClicked = onLinkTargetClicked,
+                onProfileClick = onAggregatedProfileClick,
+                onViewerStateClick = onViewerStateClick,
+                onPostClick = onPostClick,
+                onPostMediaClick = onPostMediaClick,
+                onEmbeddedRecordClick = onEmbeddedRecordClick,
+                onQuotedProfileClick = onQuotedProfileClick,
+                onLinkTargetClick = onLinkTargetClick,
             )
 
             is Notification.SubscribedPost -> SubscribedRow(
@@ -756,13 +756,13 @@ private fun NotificationItemRow(
                 now = now,
                 item = item,
                 signedInProfileId = signedInProfileId,
-                onProfileClicked = onAggregatedProfileClicked,
-                onViewerStateClicked = onViewerStateClicked,
-                onPostClicked = onPostClicked,
-                onPostMediaClicked = onPostMediaClicked,
-                onEmbeddedRecordClicked = onEmbeddedRecordClicked,
-                onQuotedProfileClicked = onQuotedProfileClicked,
-                onLinkTargetClicked = onLinkTargetClicked,
+                onProfileClick = onAggregatedProfileClick,
+                onViewerStateClick = onViewerStateClick,
+                onPostClick = onPostClick,
+                onPostMediaClick = onPostMediaClick,
+                onEmbeddedRecordClick = onEmbeddedRecordClick,
+                onQuotedProfileClick = onQuotedProfileClick,
+                onLinkTargetClick = onLinkTargetClick,
             )
         }
         is NotificationItem.Aggregated.Other -> when (val notification = item.notification) {
@@ -773,8 +773,8 @@ private fun NotificationItemRow(
                 item = item,
                 followedBack = false,
                 signedInProfileId = signedInProfileId,
-                onProfileClicked = onAggregatedProfileClicked,
-                onViewerStateClicked = onViewerStateClicked,
+                onProfileClick = onAggregatedProfileClick,
+                onViewerStateClick = onViewerStateClick,
             )
 
             is Notification.JoinedStarterPack -> JoinedStarterPackRow(
@@ -783,8 +783,8 @@ private fun NotificationItemRow(
                 now = now,
                 item = item,
                 signedInProfileId = signedInProfileId,
-                onProfileClicked = onAggregatedProfileClicked,
-                onViewerStateClicked = onViewerStateClicked,
+                onProfileClick = onAggregatedProfileClick,
+                onViewerStateClick = onViewerStateClick,
             )
 
             is Notification.LikedFeedGenerator -> FeedGeneratorLikeRow(
@@ -794,9 +794,9 @@ private fun NotificationItemRow(
                 item = item,
                 feedGenerator = notification.associatedFeedGenerator,
                 signedInProfileId = signedInProfileId,
-                onProfileClicked = onAggregatedProfileClicked,
-                onViewerStateClicked = onViewerStateClicked,
-                onFeedGeneratorClicked = onFeedGeneratorClicked,
+                onProfileClick = onAggregatedProfileClick,
+                onViewerStateClick = onViewerStateClick,
+                onFeedGeneratorClick = onFeedGeneratorClick,
             )
 
             is Notification.ContactMatch -> ContactMatchRow(
@@ -805,8 +805,8 @@ private fun NotificationItemRow(
                 now = now,
                 item = item,
                 signedInProfileId = signedInProfileId,
-                onProfileClicked = onAggregatedProfileClicked,
-                onViewerStateClicked = onViewerStateClicked,
+                onProfileClick = onAggregatedProfileClick,
+                onViewerStateClick = onViewerStateClick,
             )
 
             is Notification.Unknown -> UnknownRow(
@@ -815,8 +815,8 @@ private fun NotificationItemRow(
                 now = now,
                 item = item,
                 signedInProfileId = signedInProfileId,
-                onProfileClicked = onAggregatedProfileClicked,
-                onViewerStateClicked = onViewerStateClicked,
+                onProfileClick = onAggregatedProfileClick,
+                onViewerStateClick = onViewerStateClick,
             )
             is Notification.Unverified -> ProfileVerificationRow(
                 modifier = modifier,
@@ -825,8 +825,8 @@ private fun NotificationItemRow(
                 isVerified = false,
                 item = item,
                 signedInProfileId = signedInProfileId,
-                onProfileClicked = onAggregatedProfileClicked,
-                onViewerStateClicked = onViewerStateClicked,
+                onProfileClick = onAggregatedProfileClick,
+                onViewerStateClick = onViewerStateClick,
             )
 
             is Notification.Verified -> ProfileVerificationRow(
@@ -836,8 +836,8 @@ private fun NotificationItemRow(
                 isVerified = true,
                 item = item,
                 signedInProfileId = signedInProfileId,
-                onProfileClicked = onAggregatedProfileClicked,
-                onViewerStateClicked = onViewerStateClicked,
+                onProfileClick = onAggregatedProfileClick,
+                onViewerStateClick = onViewerStateClick,
             )
             is Notification.DocumentPublished -> DocumentPublishedRow(
                 modifier = modifier,
@@ -846,8 +846,8 @@ private fun NotificationItemRow(
                 item = item,
                 document = notification.associatedDocument,
                 signedInProfileId = signedInProfileId,
-                onProfileClicked = onAggregatedProfileClicked,
-                onViewerStateClicked = onViewerStateClicked,
+                onProfileClick = onAggregatedProfileClick,
+                onViewerStateClick = onViewerStateClick,
             )
             // Post associated notifications are held by NotificationItem.Aggregated.OfPost.
             is Notification.PostAssociated -> Unit
@@ -860,13 +860,13 @@ private fun NotificationItemRow(
                 item = item,
                 viaRepost = group.viaRepost,
                 signedInProfileId = signedInProfileId,
-                onProfileClicked = onAggregatedProfileClicked,
-                onViewerStateClicked = onViewerStateClicked,
-                onPostClicked = onPostClicked,
-                onPostMediaClicked = onPostMediaClicked,
-                onEmbeddedRecordClicked = onEmbeddedRecordClicked,
-                onQuotedProfileClicked = onQuotedProfileClicked,
-                onLinkTargetClicked = onLinkTargetClicked,
+                onProfileClick = onAggregatedProfileClick,
+                onViewerStateClick = onViewerStateClick,
+                onPostClick = onPostClick,
+                onPostMediaClick = onPostMediaClick,
+                onEmbeddedRecordClick = onEmbeddedRecordClick,
+                onQuotedProfileClick = onQuotedProfileClick,
+                onLinkTargetClick = onLinkTargetClick,
             )
 
             is NotificationGroup.Reposted -> RepostRow(
@@ -876,13 +876,13 @@ private fun NotificationItemRow(
                 item = item,
                 viaRepost = group.viaRepost,
                 signedInProfileId = signedInProfileId,
-                onProfileClicked = onAggregatedProfileClicked,
-                onViewerStateClicked = onViewerStateClicked,
-                onPostClicked = onPostClicked,
-                onPostMediaClicked = onPostMediaClicked,
-                onEmbeddedRecordClicked = onEmbeddedRecordClicked,
-                onQuotedProfileClicked = onQuotedProfileClicked,
-                onLinkTargetClicked = onLinkTargetClicked,
+                onProfileClick = onAggregatedProfileClick,
+                onViewerStateClick = onViewerStateClick,
+                onPostClick = onPostClick,
+                onPostMediaClick = onPostMediaClick,
+                onEmbeddedRecordClick = onEmbeddedRecordClick,
+                onQuotedProfileClick = onQuotedProfileClick,
+                onLinkTargetClick = onLinkTargetClick,
             )
 
             is NotificationGroup.Mentioned -> MentionRow(
@@ -891,12 +891,12 @@ private fun NotificationItemRow(
                 now = now,
                 showEngagementMetrics = showEngagementMetrics,
                 item = item,
-                onLinkTargetClicked = onLinkTargetClicked,
-                onProfileClicked = onProfileClicked,
-                onPostClicked = onPostClicked,
-                onPostMediaClicked = onPostMediaClicked,
-                onEmbeddedRecordClicked = onEmbeddedRecordClicked,
-                onQuotedProfileClicked = onQuotedProfileClicked,
+                onLinkTargetClick = onLinkTargetClick,
+                onProfileClick = onProfileClick,
+                onPostClick = onPostClick,
+                onPostMediaClick = onPostMediaClick,
+                onEmbeddedRecordClick = onEmbeddedRecordClick,
+                onQuotedProfileClick = onQuotedProfileClick,
                 onPostInteraction = onPostInteraction,
             )
 
@@ -906,12 +906,12 @@ private fun NotificationItemRow(
                 now = now,
                 showEngagementMetrics = showEngagementMetrics,
                 item = item,
-                onLinkTargetClicked = onLinkTargetClicked,
-                onProfileClicked = onProfileClicked,
-                onPostClicked = onPostClicked,
-                onPostMediaClicked = onPostMediaClicked,
-                onEmbeddedRecordClicked = onEmbeddedRecordClicked,
-                onQuotedProfileClicked = onQuotedProfileClicked,
+                onLinkTargetClick = onLinkTargetClick,
+                onProfileClick = onProfileClick,
+                onPostClick = onPostClick,
+                onPostMediaClick = onPostMediaClick,
+                onEmbeddedRecordClick = onEmbeddedRecordClick,
+                onQuotedProfileClick = onQuotedProfileClick,
                 onPostInteraction = onPostInteraction,
             )
 
@@ -921,12 +921,12 @@ private fun NotificationItemRow(
                 now = now,
                 showEngagementMetrics = showEngagementMetrics,
                 item = item,
-                onLinkTargetClicked = onLinkTargetClicked,
-                onProfileClicked = onProfileClicked,
-                onPostClicked = onPostClicked,
-                onPostMediaClicked = onPostMediaClicked,
-                onEmbeddedRecordClicked = onEmbeddedRecordClicked,
-                onQuotedProfileClicked = onQuotedProfileClicked,
+                onLinkTargetClick = onLinkTargetClick,
+                onProfileClick = onProfileClick,
+                onPostClick = onPostClick,
+                onPostMediaClick = onPostMediaClick,
+                onEmbeddedRecordClick = onEmbeddedRecordClick,
+                onQuotedProfileClick = onQuotedProfileClick,
                 onPostInteraction = onPostInteraction,
             )
 
@@ -936,13 +936,13 @@ private fun NotificationItemRow(
                 now = now,
                 item = item,
                 signedInProfileId = signedInProfileId,
-                onProfileClicked = onAggregatedProfileClicked,
-                onViewerStateClicked = onViewerStateClicked,
-                onPostClicked = onPostClicked,
-                onPostMediaClicked = onPostMediaClicked,
-                onEmbeddedRecordClicked = onEmbeddedRecordClicked,
-                onQuotedProfileClicked = onQuotedProfileClicked,
-                onLinkTargetClicked = onLinkTargetClicked,
+                onProfileClick = onAggregatedProfileClick,
+                onViewerStateClick = onViewerStateClick,
+                onPostClick = onPostClick,
+                onPostMediaClick = onPostMediaClick,
+                onEmbeddedRecordClick = onEmbeddedRecordClick,
+                onQuotedProfileClick = onQuotedProfileClick,
+                onLinkTargetClick = onLinkTargetClick,
             )
 
             // Groups without a single post are held by NotificationItem.Grouped.Other.
@@ -968,8 +968,8 @@ private fun NotificationItemRow(
                 isRepost = false,
                 viaRepost = group.viaRepost,
                 signedInProfileId = signedInProfileId,
-                onProfileClicked = onAggregatedProfileClicked,
-                onViewerStateClicked = onViewerStateClicked,
+                onProfileClick = onAggregatedProfileClick,
+                onViewerStateClick = onViewerStateClick,
             )
 
             is NotificationGroup.RepostedPosts -> MultiplePostsRow(
@@ -981,8 +981,8 @@ private fun NotificationItemRow(
                 isRepost = true,
                 viaRepost = group.viaRepost,
                 signedInProfileId = signedInProfileId,
-                onProfileClicked = onAggregatedProfileClicked,
-                onViewerStateClicked = onViewerStateClicked,
+                onProfileClick = onAggregatedProfileClick,
+                onViewerStateClick = onViewerStateClick,
             )
 
             is NotificationGroup.LikedFeedGenerator -> FeedGeneratorLikeRow(
@@ -992,9 +992,9 @@ private fun NotificationItemRow(
                 item = item,
                 feedGenerator = group.feedGenerator,
                 signedInProfileId = signedInProfileId,
-                onProfileClicked = onAggregatedProfileClicked,
-                onViewerStateClicked = onViewerStateClicked,
-                onFeedGeneratorClicked = onFeedGeneratorClicked,
+                onProfileClick = onAggregatedProfileClick,
+                onViewerStateClick = onViewerStateClick,
+                onFeedGeneratorClick = onFeedGeneratorClick,
             )
 
             is NotificationGroup.Followed -> FollowRow(
@@ -1004,8 +1004,8 @@ private fun NotificationItemRow(
                 item = item,
                 followedBack = false,
                 signedInProfileId = signedInProfileId,
-                onProfileClicked = onAggregatedProfileClicked,
-                onViewerStateClicked = onViewerStateClicked,
+                onProfileClick = onAggregatedProfileClick,
+                onViewerStateClick = onViewerStateClick,
             )
 
             is NotificationGroup.FollowedBack -> FollowRow(
@@ -1015,8 +1015,8 @@ private fun NotificationItemRow(
                 item = item,
                 followedBack = true,
                 signedInProfileId = signedInProfileId,
-                onProfileClicked = onAggregatedProfileClicked,
-                onViewerStateClicked = onViewerStateClicked,
+                onProfileClick = onAggregatedProfileClick,
+                onViewerStateClick = onViewerStateClick,
             )
 
             is NotificationGroup.JoinedStarterPack -> JoinedStarterPackRow(
@@ -1025,8 +1025,8 @@ private fun NotificationItemRow(
                 now = now,
                 item = item,
                 signedInProfileId = signedInProfileId,
-                onProfileClicked = onAggregatedProfileClicked,
-                onViewerStateClicked = onViewerStateClicked,
+                onProfileClick = onAggregatedProfileClick,
+                onViewerStateClick = onViewerStateClick,
             )
 
             is NotificationGroup.ContactMatch -> ContactMatchRow(
@@ -1035,8 +1035,8 @@ private fun NotificationItemRow(
                 now = now,
                 item = item,
                 signedInProfileId = signedInProfileId,
-                onProfileClicked = onAggregatedProfileClicked,
-                onViewerStateClicked = onViewerStateClicked,
+                onProfileClick = onAggregatedProfileClick,
+                onViewerStateClick = onViewerStateClick,
             )
 
             is NotificationGroup.Verified -> ProfileVerificationRow(
@@ -1046,8 +1046,8 @@ private fun NotificationItemRow(
                 isVerified = true,
                 item = item,
                 signedInProfileId = signedInProfileId,
-                onProfileClicked = onAggregatedProfileClicked,
-                onViewerStateClicked = onViewerStateClicked,
+                onProfileClick = onAggregatedProfileClick,
+                onViewerStateClick = onViewerStateClick,
             )
 
             is NotificationGroup.Unverified -> ProfileVerificationRow(
@@ -1057,8 +1057,8 @@ private fun NotificationItemRow(
                 isVerified = false,
                 item = item,
                 signedInProfileId = signedInProfileId,
-                onProfileClicked = onAggregatedProfileClicked,
-                onViewerStateClicked = onViewerStateClicked,
+                onProfileClick = onAggregatedProfileClick,
+                onViewerStateClick = onViewerStateClick,
             )
 
             // Includes subscribed post groups whose posts didn't resolve.
@@ -1070,8 +1070,8 @@ private fun NotificationItemRow(
                 now = now,
                 item = item,
                 signedInProfileId = signedInProfileId,
-                onProfileClicked = onAggregatedProfileClicked,
-                onViewerStateClicked = onViewerStateClicked,
+                onProfileClick = onAggregatedProfileClick,
+                onViewerStateClick = onViewerStateClick,
             )
 
             // Groups about a single post are held by NotificationItem.Grouped.OfPost.

@@ -72,10 +72,10 @@ internal fun PaneScaffoldState.PaneActions(
     ThreadDisplayOptions(
         order = state.order,
         viewMode = state.viewMode,
-        onOrderChanged = {
+        onOrderChange = {
             actions(Action.Load.Order(it))
         },
-        onViewModeChanged = {
+        onViewModeChange = {
             actions(Action.Load.ViewMode(it))
         },
     )

@@ -156,13 +156,13 @@ sealed class ThreadGateSheetState private constructor(
         @Composable
         fun rememberUpdatedThreadGateSheetState(
             stateHolder: ThreadGateStateHolder,
-            onDefaultThreadGateUpdated: (PostInteractionSettingsPreference) -> Unit,
+            onDefaultThreadGateUpdate: (PostInteractionSettingsPreference) -> Unit,
         ): OfPreference = rememberUpdatedGenericThreadGateSheetState(
             stateHolder = stateHolder,
             block = ::OfPreference,
         ) { state, mode, allowed ->
             require(mode is Mode.Preferences)
-            onDefaultThreadGateUpdated(mode.update(allowed))
+            onDefaultThreadGateUpdate(mode.update(allowed))
             state.hide()
         }
 

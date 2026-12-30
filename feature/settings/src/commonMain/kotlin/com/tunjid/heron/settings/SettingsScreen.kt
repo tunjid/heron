@@ -84,14 +84,14 @@ internal fun SettingsScreen(
                             ?.feedPreferences
                             .orEmpty()
                             .homeFeedOrDefault(),
-                        onFeedPreferenceUpdated = {
+                        onFeedPreferenceUpdate = {
                             actions(Action.UpdateFeedPreference(it))
                         },
                     )
                     Section.ThreadPreferences -> ThreadPreferencesSection(
                         threadViewPreference = state.signedInProfilePreferences
                             ?.threadViewPreferences,
-                        onPreferenceUpdated = {
+                        onPreferenceUpdate = {
                             actions(Action.UpdateThreadViewPreference(it))
                         },
                     )
@@ -145,7 +145,7 @@ private fun MainSection(
             onAddAccountClick = {
                 actions(Action.Navigate.To(signInDestination()))
             },
-            onAccountSelected = { session ->
+            onAccountSelect = { session ->
                 actions(Action.SwitchSession(session))
             },
             paneScaffoldState = paneScaffoldState,
@@ -170,7 +170,7 @@ private fun MainSection(
                 setAutoplayTimelineGifs = {
                     actions(Action.SetAutoPlayTimelineGifs(it))
                 },
-                onSectionSelected = {
+                onSectionSelect = {
                     actions(Action.UpdateSection(it))
                 },
                 setShowPostEngagementMetrics = {
@@ -189,7 +189,7 @@ private fun MainSection(
                         lookaheadScope = paneScaffoldState,
                         boundsTransform = paneScaffoldState.childBoundsTransform,
                     ),
-                onModerationSettingsClicked = {
+                onModerationSettingsClick = {
                     actions(Action.Navigate.To(moderationDestination()))
                 },
             )
@@ -199,7 +199,7 @@ private fun MainSection(
                         lookaheadScope = paneScaffoldState,
                         boundsTransform = paneScaffoldState.childBoundsTransform,
                     ),
-                onNotificationSettingsClicked = {
+                onNotificationSettingsClick = {
                     actions(Action.Navigate.To(notificationSettingsDestination()))
                 },
             )
@@ -209,7 +209,7 @@ private fun MainSection(
                         lookaheadScope = paneScaffoldState,
                         boundsTransform = paneScaffoldState.childBoundsTransform,
                     ),
-                onTasksClicked = {
+                onTasksClick = {
                     actions(Action.Navigate.To(tasksDestination()))
                 },
             )
@@ -219,7 +219,7 @@ private fun MainSection(
                         lookaheadScope = paneScaffoldState,
                         boundsTransform = paneScaffoldState.childBoundsTransform,
                     ),
-                onInferenceClicked = {
+                onInferenceClick = {
                     actions(Action.Navigate.To(inferenceDestination()))
                 },
             )
@@ -229,7 +229,7 @@ private fun MainSection(
                         lookaheadScope = paneScaffoldState,
                         boundsTransform = paneScaffoldState.childBoundsTransform,
                     ),
-                onPublicationSubscriptionsClicked = {
+                onPublicationSubscriptionsClick = {
                     actions(Action.Navigate.To(standardSubscriptionsDestination()))
                 },
             )
@@ -239,7 +239,7 @@ private fun MainSection(
                         lookaheadScope = paneScaffoldState,
                         boundsTransform = paneScaffoldState.childBoundsTransform,
                     ),
-                onAppearanceClicked = {
+                onAppearanceClick = {
                     actions(Action.UpdateSection(Section.Appearance))
                 },
             )
@@ -264,7 +264,7 @@ private fun MainSection(
                         lookaheadScope = paneScaffoldState,
                         boundsTransform = paneScaffoldState.childBoundsTransform,
                     ),
-                onSignOutClicked = {
+                onSignOutClick = {
                     actions(Action.SignOut)
                 },
             )

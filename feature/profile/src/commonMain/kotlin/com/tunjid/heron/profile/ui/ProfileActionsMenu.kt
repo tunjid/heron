@@ -59,7 +59,7 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 internal fun ProfileActionsMenu(
     items: List<ProfileActionMenu>,
-    onItemClicked: (ProfileActionMenu.Item) -> Unit,
+    onItemClick: (ProfileActionMenu.Item) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     var expanded by remember { mutableStateOf(false) }
@@ -97,7 +97,7 @@ internal fun ProfileActionsMenu(
                         item = item,
                         onClick = {
                             expanded = false
-                            onItemClicked(item)
+                            onItemClick(item)
                         },
                     )
                     ProfileActionMenu.Divider -> HorizontalDivider(

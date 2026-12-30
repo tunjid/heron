@@ -60,7 +60,7 @@ internal fun ConversationTitle(
     participants: List<Profile>,
     conversationName: String?,
     paneScaffoldState: PaneScaffoldState,
-    onProfileClicked: (Profile) -> Unit,
+    onProfileClick: (Profile) -> Unit,
 ) {
     val otherParticipants = remember(
         participants,
@@ -76,7 +76,7 @@ internal fun ConversationTitle(
             participants = otherParticipants,
             conversationName = conversationName,
             paneScaffoldState = paneScaffoldState,
-            onProfileClicked = onProfileClicked,
+            onProfileClick = onProfileClick,
         )
     } else {
         SingleMemberTitle(
@@ -84,7 +84,7 @@ internal fun ConversationTitle(
             sharedElementPrefix = sharedElementPrefix,
             participants = participants,
             paneScaffoldState = paneScaffoldState,
-            onProfileClicked = onProfileClicked,
+            onProfileClick = onProfileClick,
         )
     }
 }
@@ -95,7 +95,7 @@ private fun MultipleParticipantTitle(
     participants: List<Profile>,
     conversationName: String?,
     paneScaffoldState: PaneScaffoldState,
-    onProfileClicked: (Profile) -> Unit,
+    onProfileClick: (Profile) -> Unit,
 ) = with(paneScaffoldState) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
@@ -119,7 +119,7 @@ private fun MultipleParticipantTitle(
                 modifier = Modifier
                     .size(32.dp)
                     .offset(x = index * (-8).dp)
-                    .shapedClickable(CircleShape) { onProfileClicked(participant) },
+                    .shapedClickable(CircleShape) { onProfileClick(participant) },
                 sharedElement = { args, innerModifier ->
                     AsyncImage(args, innerModifier)
                 },
@@ -143,7 +143,7 @@ private fun SingleMemberTitle(
     sharedElementPrefix: String,
     participants: List<Profile>,
     paneScaffoldState: PaneScaffoldState,
-    onProfileClicked: (Profile) -> Unit,
+    onProfileClick: (Profile) -> Unit,
 ) = with(paneScaffoldState) {
     val profile = participants.firstOrNull { it.did != signedInProfileId } ?: return@with
     AttributionLayout(
@@ -151,7 +151,7 @@ private fun SingleMemberTitle(
             UpdatedMovableStickySharedElementOf(
                 modifier = Modifier
                     .size(UiTokens.avatarSize)
-                    .shapedClickable(CircleShape) { onProfileClicked(profile) },
+                    .shapedClickable(CircleShape) { onProfileClick(profile) },
                 sharedContentState = rememberSharedContentState(
                     key = profile.avatarSharedElementKey(
                         prefix = sharedElementPrefix,
@@ -174,7 +174,7 @@ private fun SingleMemberTitle(
         label = {
             Column(
                 modifier = Modifier
-                    .shapedClickable { onProfileClicked(profile) }
+                    .shapedClickable { onProfileClick(profile) }
                     .padding(
                         horizontal = 4.dp,
                         vertical = 2.dp,

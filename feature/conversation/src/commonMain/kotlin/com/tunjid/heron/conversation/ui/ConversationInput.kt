@@ -77,7 +77,7 @@ fun PaneScaffoldState.UserInput(
     pendingRecord: Record.Embeddable.Native?,
     sendMessage: (AnnotatedString) -> Unit,
     removePendingRecordClicked: () -> Unit,
-    onTextChanged: (TextFieldValue) -> Unit,
+    onTextChange: (TextFieldValue) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     // Used to decide if the keyboard should be shown
@@ -130,15 +130,15 @@ fun PaneScaffoldState.UserInput(
                     .weight(1f)
                     .heightIn(max = 80.dp),
                 textFieldValue = inputText,
-                onTextChanged = { value ->
-                    onTextChanged(
+                onTextChange = { value ->
+                    onTextChange(
                         value.withFormattedTextPost(),
                     )
                 },
                 // Only show the keyboard if there's no input selector and text field has focus
                 keyboardShown = textFieldFocusState,
                 // Close extended selector if text field receives focus
-                onTextFieldFocused = { focused ->
+                onTextFieldFocus = { focused ->
                     textFieldFocusState = focused
                 },
                 focusState = textFieldFocusState,
@@ -148,7 +148,7 @@ fun PaneScaffoldState.UserInput(
                     .height(36.dp),
                 textFieldValue = inputText,
                 hasPendingRecord = pendingRecord != null,
-                onMessageSent = sendMessage,
+                onMessageSend = sendMessage,
             )
         }
     }
@@ -160,10 +160,10 @@ var SemanticsPropertyReceiver.keyboardShownProperty by KeyboardShownKey
 @ExperimentalFoundationApi
 @Composable
 private fun UserInputText(
-    onTextChanged: (TextFieldValue) -> Unit,
+    onTextChange: (TextFieldValue) -> Unit,
     textFieldValue: TextFieldValue,
     keyboardShown: Boolean,
-    onTextFieldFocused: (Boolean) -> Unit,
+    onTextFieldFocus: (Boolean) -> Unit,
     focusState: Boolean,
     modifier: Modifier = Modifier,
     keyboardType: KeyboardType = KeyboardType.Text,
@@ -175,8 +175,8 @@ private fun UserInputText(
     ) {
         UserInputTextField(
             textFieldValue = textFieldValue,
-            onTextChanged = onTextChanged,
-            onTextFieldFocused = onTextFieldFocused,
+            onTextChange = onTextChange,
+            onTextFieldFocus = onTextFieldFocus,
             keyboardType = keyboardType,
             focusState = focusState,
             modifier = Modifier.fillMaxWidth().semantics {
@@ -190,8 +190,8 @@ private fun UserInputText(
 @Composable
 private fun BoxScope.UserInputTextField(
     textFieldValue: TextFieldValue,
-    onTextChanged: (TextFieldValue) -> Unit,
-    onTextFieldFocused: (Boolean) -> Unit,
+    onTextChange: (TextFieldValue) -> Unit,
+    onTextFieldFocus: (Boolean) -> Unit,
     keyboardType: KeyboardType,
     focusState: Boolean,
     modifier: Modifier = Modifier,
@@ -199,13 +199,13 @@ private fun BoxScope.UserInputTextField(
     var lastFocusState by remember { mutableStateOf(false) }
     BasicTextField(
         value = textFieldValue,
-        onValueChange = { onTextChanged(it) },
+        onValueChange = { onTextChange(it) },
         modifier = modifier
             .padding(horizontal = 32.dp)
             .align(Alignment.CenterStart)
             .onFocusChanged { state ->
                 if (lastFocusState != state.isFocused) {
-                    onTextFieldFocused(state.isFocused)
+                    onTextFieldFocus(state.isFocused)
                 }
                 lastFocusState = state.isFocused
             },
@@ -234,7 +234,7 @@ private fun BoxScope.UserInputTextField(
 fun PaneScaffoldState.SendButton(
     textFieldValue: TextFieldValue,
     hasPendingRecord: Boolean,
-    onMessageSent: (AnnotatedString) -> Unit,
+    onMessageSend: (AnnotatedString) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     PaneFab(
@@ -244,7 +244,7 @@ fun PaneScaffoldState.SendButton(
         expanded = true,
         enabled = textFieldValue.text.isNotBlank() || hasPendingRecord,
         onClick = onClick@{
-            onMessageSent(textFieldValue.annotatedString)
+            onMessageSend(textFieldValue.annotatedString)
         },
     )
 }

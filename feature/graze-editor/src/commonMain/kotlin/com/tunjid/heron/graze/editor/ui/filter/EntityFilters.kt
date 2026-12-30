@@ -50,7 +50,7 @@ fun EntityFilter(
         buttonStringResource = Res.string.add_item,
         onRemove = onRemove,
         items = filter.values,
-        onItemsUpdated = {
+        onItemsUpdate = {
             onUpdate(
                 when (filter) {
                     is Filter.Entity.Excludes -> filter.copy(values = it)

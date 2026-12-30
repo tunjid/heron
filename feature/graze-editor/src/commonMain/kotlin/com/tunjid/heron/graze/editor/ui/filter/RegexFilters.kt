@@ -72,23 +72,23 @@ fun RegexFilter(
                 is Filter.Regex.Matches -> LabeledTextEntry(
                     label = stringResource(Res.string.pattern),
                     value = filter.pattern,
-                    onValueChanged = { onUpdate(filter.copy(pattern = it)) },
+                    onValueChange = { onUpdate(filter.copy(pattern = it)) },
                 )
 
                 is Filter.Regex.Negation -> LabeledTextEntry(
                     label = stringResource(Res.string.pattern),
                     value = filter.pattern,
-                    onValueChanged = { onUpdate(filter.copy(pattern = it)) },
+                    onValueChange = { onUpdate(filter.copy(pattern = it)) },
                 )
 
                 is Filter.Regex.Any -> RegexTerms(
                     terms = filter.terms,
-                    onTermsChanged = { onUpdate(filter.copy(terms = it)) },
+                    onTermsChange = { onUpdate(filter.copy(terms = it)) },
                 )
 
                 is Filter.Regex.None -> RegexTerms(
                     terms = filter.terms,
-                    onTermsChanged = { onUpdate(filter.copy(terms = it)) },
+                    onTermsChange = { onUpdate(filter.copy(terms = it)) },
                 )
             }
             CaseInsensitiveToggle(
@@ -102,17 +102,17 @@ fun RegexFilter(
 @Composable
 private fun RegexTerms(
     terms: List<String>,
-    onTermsChanged: (List<String>) -> Unit,
+    onTermsChange: (List<String>) -> Unit,
 ) {
     val selectTextSheetState = rememberSelectTextState(
         title = stringResource(Res.string.add_item),
         items = terms,
-        onItemsUpdated = onTermsChanged,
+        onItemsUpdate = onTermsChange,
     )
     FilterTextChips(
         selectTextSheetState = selectTextSheetState,
         buttonStringResource = Res.string.add_item,
-        onItemsUpdated = onTermsChanged,
+        onItemsUpdate = onTermsChange,
         items = terms,
     )
 }

@@ -46,13 +46,13 @@ class SignInPopUpState private constructor() {
     companion object {
         @Composable
         fun rememberSignInPopUpState(
-            onSignInClicked: () -> Unit,
+            onSignInClick: () -> Unit,
         ): SignInPopUpState {
             val state = remember(::SignInPopUpState)
 
             SignInPopUp(
                 state = state,
-                onSignInClicked = onSignInClicked,
+                onSignInClick = onSignInClick,
             )
             return state
         }
@@ -62,7 +62,7 @@ class SignInPopUpState private constructor() {
 @Composable
 private fun SignInPopUp(
     state: SignInPopUpState,
-    onSignInClicked: () -> Unit,
+    onSignInClick: () -> Unit,
 ) {
     if (!state.visible) return
 
@@ -83,7 +83,7 @@ private fun SignInPopUp(
         confirmButton = {
             PrimaryDialogButton(
                 text = stringResource(CommonStrings.sign_in),
-                onClick = onSignInClicked,
+                onClick = onSignInClick,
             )
         },
         dismissButton = {

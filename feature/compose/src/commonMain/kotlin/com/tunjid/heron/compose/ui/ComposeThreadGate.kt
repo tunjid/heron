@@ -32,11 +32,11 @@ import com.tunjid.heron.ui.scaffold.scaffold.PaneScaffoldState
 @Composable
 fun PaneScaffoldState.ComposeThreadGate(
     interactionSettingsPreference: PostInteractionSettingsPreference?,
-    onInteractionSettingsUpdated: (PostInteractionSettingsPreference) -> Unit,
+    onInteractionSettingsUpdate: (PostInteractionSettingsPreference) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val threadGateSheetState = rememberPreferenceThreadGateSheetState(
-        onDefaultThreadGateUpdated = onInteractionSettingsUpdated,
+        onDefaultThreadGateUpdate = onInteractionSettingsUpdate,
     )
 
     ElevatedCard(

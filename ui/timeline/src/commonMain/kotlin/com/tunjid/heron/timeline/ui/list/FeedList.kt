@@ -79,7 +79,7 @@ fun FeedList(
     sharedElementPrefix: String,
     list: FeedList,
     status: Timeline.Home.Status?,
-    onListStatusUpdated: (Update.OfList) -> Unit,
+    onListStatusUpdate: (Update.OfList) -> Unit,
     modifier: Modifier = Modifier,
 ) = with(paneTransitionScope) {
     RecordLayout(
@@ -120,7 +120,7 @@ fun FeedList(
                 FeedListStatus(
                     status = currentStatus,
                     uri = list.uri,
-                    onListStatusUpdated = onListStatusUpdated,
+                    onListStatusUpdate = onListStatusUpdate,
                 )
             }
         },
@@ -175,8 +175,8 @@ fun ExpandedStarterPack(
     paneTransitionScope: PaneTransitionScope,
     starterPack: StarterPack,
     sharedElementPrefix: String,
-    onListMemberClicked: (ListMember) -> Unit,
-    onStarterPackClicked: (StarterPack) -> Unit,
+    onListMemberClick: (ListMember) -> Unit,
+    onStarterPackClick: (StarterPack) -> Unit,
     modifier: Modifier = Modifier,
 ) = with(paneTransitionScope) {
     OutlinedCard(
@@ -230,7 +230,7 @@ fun ExpandedStarterPack(
                     action = {
                         FilledTonalIconButton(
                             onClick = {
-                                onStarterPackClicked(starterPack)
+                                onStarterPackClick(starterPack)
                             },
                             content = {
                                 Icon(
@@ -258,7 +258,7 @@ fun ExpandedStarterPack(
                                     .fillMaxWidth()
                                     .aspectRatio(1f)
                                     .shapedClickable(CircleShape) {
-                                        onListMemberClicked(listMember)
+                                        onListMemberClick(listMember)
                                     },
                                 sharedContentState = with(paneTransitionScope) {
                                     rememberSharedContentState(
@@ -314,17 +314,17 @@ fun ExpandedStarterPack(
 fun FeedListStatus(
     status: Timeline.Home.Status,
     uri: ListUri,
-    onListStatusUpdated: (Update.OfList) -> Unit,
+    onListStatusUpdate: (Update.OfList) -> Unit,
 ) {
     TimelineStatusSelection(
         currentStatus = status,
-        onStatusSelected = { selectedStatus ->
+        onStatusSelect = { selectedStatus ->
             val update = when (selectedStatus) {
                 Timeline.Home.Status.Pinned -> Update.OfList.Pin(uri)
                 Timeline.Home.Status.Saved -> Update.OfList.Save(uri)
                 Timeline.Home.Status.None -> Update.OfList.Remove(uri)
             }
-            onListStatusUpdated(update)
+            onListStatusUpdate(update)
         },
     )
 }

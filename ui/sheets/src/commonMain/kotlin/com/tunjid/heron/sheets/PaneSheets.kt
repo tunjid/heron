@@ -55,22 +55,22 @@ fun PaneScaffoldState.rememberMutedWordsSheetState(): MutedWordsSheetState {
     )
     SnackbarDisplayEffect(
         messages = sheetState.messages,
-        onMessageConsumed = sheetState::onSnackbarMessageConsumed,
+        onMessageConsume = sheetState::onSnackbarMessageConsumed,
     )
     return sheetState
 }
 
 @Composable
 fun PaneScaffoldState.rememberPostOptionsSheetState(
-    onOptionClicked: (PostOption) -> Unit,
+    onOptionClick: (PostOption) -> Unit,
 ): PostOptionsSheetState {
     val sheetState = PostOptionsSheetState.rememberUpdatedPostOptionsSheetState(
         stateHolder = retainSheetStateHolder<PostOptionsStateHolder>(),
-        onOptionClicked = onOptionClicked,
+        onOptionClick = onOptionClick,
     )
     SnackbarDisplayEffect(
         messages = sheetState.messages,
-        onMessageConsumed = sheetState::onSnackbarMessageConsumed,
+        onMessageConsume = sheetState::onSnackbarMessageConsumed,
     )
     return sheetState
 }
@@ -82,42 +82,42 @@ fun PaneScaffoldState.rememberTimelineThreadGateSheetState(): ThreadGateSheetSta
     )
     SnackbarDisplayEffect(
         messages = sheetState.messages,
-        onMessageConsumed = sheetState::onSnackbarMessageConsumed,
+        onMessageConsume = sheetState::onSnackbarMessageConsumed,
     )
     return sheetState
 }
 
 @Composable
 fun PaneScaffoldState.rememberPreferenceThreadGateSheetState(
-    onDefaultThreadGateUpdated: (PostInteractionSettingsPreference) -> Unit,
+    onDefaultThreadGateUpdate: (PostInteractionSettingsPreference) -> Unit,
 ): ThreadGateSheetState.OfPreference =
     ThreadGateSheetState.rememberUpdatedThreadGateSheetState(
         stateHolder = retainSheetStateHolder<ThreadGateStateHolder>(),
-        onDefaultThreadGateUpdated = onDefaultThreadGateUpdated,
+        onDefaultThreadGateUpdate = onDefaultThreadGateUpdate,
     )
 
 @Composable
 fun PaneScaffoldState.rememberEmbeddableRecordOptionsSheetState(
     editTitle: String?,
-    onEditClicked: (EmbeddableRecordUri) -> Unit,
-    onShareInConversationClicked: (EmbeddableRecordUri, Conversation) -> Unit,
-    onShareInPostClicked: (EmbeddableRecordUri) -> Unit,
+    onEditClick: (EmbeddableRecordUri) -> Unit,
+    onShareInConversationClick: (EmbeddableRecordUri, Conversation) -> Unit,
+    onShareInPostClick: (EmbeddableRecordUri) -> Unit,
 ): EmbeddableRecordOptionsSheetState =
     EmbeddableRecordOptionsSheetState.rememberUpdatedEmbeddableRecordOptionsState(
         stateHolder = retainSheetStateHolder<EmbeddableRecordOptionsStateHolder>(),
         editTitle = editTitle,
-        onEditClicked = onEditClicked,
-        onShareInConversationClicked = onShareInConversationClicked,
-        onShareInPostClicked = onShareInPostClicked,
+        onEditClick = onEditClick,
+        onShareInConversationClick = onShareInConversationClick,
+        onShareInPostClick = onShareInPostClick,
     )
 
 @Composable
 fun PaneScaffoldState.rememberSelectListSheetState(
-    onListSelected: (FeedList) -> Unit,
+    onListSelect: (FeedList) -> Unit,
 ): SelectListSheetState =
     SelectListSheetState.rememberUpdatedSelectListSheetState(
         stateHolder = retainSheetStateHolder<SelectListStateHolder>(),
-        onListSelected = onListSelected,
+        onListSelect = onListSelect,
     )
 
 @Composable
@@ -130,18 +130,18 @@ fun PaneScaffoldState.rememberPostInteractionsSheetState(
     )
     SnackbarDisplayEffect(
         messages = sheetState.messages,
-        onMessageConsumed = sheetState::onSnackbarMessageConsumed,
+        onMessageConsume = sheetState::onSnackbarMessageConsumed,
     )
     return sheetState
 }
 
 @Composable
 fun PaneScaffoldState.rememberEventEditorSheetState(
-    onEventSaved: (Event.Put) -> Unit,
+    onEventSave: (Event.Put) -> Unit,
 ): EventEditorSheetState =
     EventEditorSheetState.rememberUpdatedEventEditorSheetState(
         stateHolder = retainSheetStateHolder<EventEditorStateHolder>(),
-        onEventSaved = onEventSaved,
+        onEventSave = onEventSave,
     )
 
 @Composable
@@ -152,18 +152,18 @@ fun PaneScaffoldState.rememberInferenceSheetState(): InferenceSheetState =
 
 @Composable
 fun PaneScaffoldState.rememberProfileSearchSheetState(
-    onProfileClicked: (Profile) -> Unit,
+    onProfileClick: (Profile) -> Unit,
 ): ProfileSearchSheetState =
     ProfileSearchSheetState.rememberUpdatedProfileSearchSheetState(
         stateHolder = retainSheetStateHolder<ProfileSearchStateHolder>(),
-        onProfileClicked = onProfileClicked,
+        onProfileClick = onProfileClick,
     )
 
 @Composable
 fun PaneScaffoldState.rememberProfileVerificationsSheetState(
-    onProfileClicked: (Profile) -> Unit,
+    onProfileClick: (Profile) -> Unit,
 ): ProfileVerificationsSheetState =
     ProfileVerificationsSheetState.rememberUpdatedProfileVerificationsSheetState(
         stateHolder = retainSheetStateHolder<ProfileVerificationsStateHolder>(),
-        onProfileClicked = onProfileClicked,
+        onProfileClick = onProfileClick,
     )

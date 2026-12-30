@@ -111,7 +111,7 @@ internal fun SensitiveContentBox(
     canUnblur: Boolean,
     label: String,
     icon: ImageVector?,
-    onUnblurClicked: () -> Unit,
+    onUnblurClick: () -> Unit,
     modifier: Modifier = Modifier,
     content: @Composable (isBlurred: Boolean) -> Unit,
 ) {
@@ -135,7 +135,7 @@ internal fun SensitiveContentBox(
                         .align(Alignment.Center),
                     icon = icon,
                     label = label,
-                    onClick = onUnblurClicked,
+                    onClick = onUnblurClick,
                 )
             }
         },
@@ -145,7 +145,7 @@ internal fun SensitiveContentBox(
 @Composable
 internal fun MediaOverlayBackground(
     modifier: Modifier = Modifier,
-    onClicked: () -> Unit = {},
+    onClick: () -> Unit = {},
     content: @Composable () -> Unit,
 ) {
     val color = Color.Black.copy(alpha = 0.6f)
@@ -154,7 +154,7 @@ internal fun MediaOverlayBackground(
             modifier = modifier
                 .clip(CircleShape)
                 .clickable {
-                    onClicked()
+                    onClick()
                 }
                 .padding(all = 8.dp)
                 .background(

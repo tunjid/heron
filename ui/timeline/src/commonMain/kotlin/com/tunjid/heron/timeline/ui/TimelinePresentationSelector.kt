@@ -44,7 +44,7 @@ import org.jetbrains.compose.resources.StringResource
 fun TimelinePresentationSelector(
     selected: Timeline.Presentation,
     available: List<Timeline.Presentation>,
-    onPresentationSelected: (Timeline.Presentation) -> Unit,
+    onPresentationSelect: (Timeline.Presentation) -> Unit,
     modifier: Modifier = Modifier,
     colors: CardColors = CardDefaults.elevatedCardColors(),
 ) {
@@ -61,7 +61,7 @@ fun TimelinePresentationSelector(
             icon = Timeline.Presentation::icon,
             stringResource = Timeline.Presentation::textResource,
             colors = colors,
-            onItemSelected = onPresentationSelected,
+            onItemSelect = onPresentationSelect,
         )
     }
 }

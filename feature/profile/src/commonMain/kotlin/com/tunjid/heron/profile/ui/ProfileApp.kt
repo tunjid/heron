@@ -25,7 +25,7 @@ import com.tunjid.heron.ui.shapes.Circle
 fun ProfileApps(
     paneScaffoldState: PaneScaffoldState,
     apps: List<AtmosphereApp>,
-    onAppClicked: (AtmosphereApp) -> Unit,
+    onAppClick: (AtmosphereApp) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     LazyRow(
@@ -39,7 +39,7 @@ fun ProfileApps(
                 ProfileApp(
                     paneScaffoldState = paneScaffoldState,
                     app = app,
-                    onAppClicked = onAppClicked,
+                    onAppClick = onAppClick,
                 )
             },
         )
@@ -50,7 +50,7 @@ fun ProfileApps(
 private fun ProfileApp(
     paneScaffoldState: PaneScaffoldState,
     app: AtmosphereApp,
-    onAppClicked: (AtmosphereApp) -> Unit,
+    onAppClick: (AtmosphereApp) -> Unit,
     modifier: Modifier = Modifier,
 ) = with(paneScaffoldState) {
     ElevatedAssistChip(
@@ -81,7 +81,7 @@ private fun ProfileApp(
             Text(app.displayName())
         },
         onClick = {
-            onAppClicked(app)
+            onAppClick(app)
         },
     )
 }

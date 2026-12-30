@@ -98,7 +98,7 @@ fun EmbeddedRecord(
                         ),
                     )
                 },
-                onEmbeddedRecordClicked = { embeddedRecord ->
+                onEmbeddedRecordClick = { embeddedRecord ->
                     postActions.onPostAction(
                         PostAction.OfRecord(
                             record = embeddedRecord,
@@ -107,7 +107,7 @@ fun EmbeddedRecord(
                         ),
                     )
                 },
-                onLinkTargetClicked = { post, linkTarget ->
+                onLinkTargetClick = { post, linkTarget ->
                     postActions.onPostAction(
                         PostAction.OfLinkTarget(
                             post = post,
@@ -115,7 +115,7 @@ fun EmbeddedRecord(
                         ),
                     )
                 },
-                onProfileClicked = { post, profile ->
+                onProfileClick = { post, profile ->
                     postActions.onPostAction(
                         PostAction.OfProfile(
                             profile = profile,
@@ -125,7 +125,7 @@ fun EmbeddedRecord(
                         ),
                     )
                 },
-                onPostMediaClicked = { mediaEmbed, index, post ->
+                onPostMediaClick = { mediaEmbed, index, post ->
                     postActions.onPostAction(
                         PostAction.OfMedia(
                             isMainPost = false,
@@ -144,7 +144,7 @@ fun EmbeddedRecord(
                 paneTransitionScope = paneTransitionScope,
                 feedGenerator = record,
                 status = null,
-                onFeedGeneratorStatusUpdated = {},
+                onFeedGeneratorStatusUpdate = {},
             )
             is FeedList -> FeedList(
                 modifier = NonPostRecordModifier,
@@ -152,7 +152,7 @@ fun EmbeddedRecord(
                 paneTransitionScope = paneTransitionScope,
                 list = record,
                 status = null,
-                onListStatusUpdated = {},
+                onListStatusUpdate = {},
             )
             is StarterPack -> StarterPack(
                 modifier = NonPostRecordModifier,

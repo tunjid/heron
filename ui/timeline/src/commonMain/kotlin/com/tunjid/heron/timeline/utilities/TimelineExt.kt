@@ -98,7 +98,7 @@ fun TimelineTitle(
     timeline: Timeline?,
     sharedElementPrefix: String?,
     hasUpdates: Boolean,
-    onPresentationSelected: (Timeline, Timeline.Presentation) -> Unit,
+    onPresentationSelect: (Timeline, Timeline.Presentation) -> Unit,
     modifier: Modifier = Modifier,
 ) = with(paneTransitionScope) {
     if (timeline != null) Row(
@@ -185,8 +185,8 @@ fun TimelineTitle(
         TimelinePresentationSelector(
             selected = timeline.presentation,
             available = timeline.supportedPresentations,
-            onPresentationSelected = { presentation ->
-                onPresentationSelected(
+            onPresentationSelect = { presentation ->
+                onPresentationSelect(
                     timeline,
                     presentation,
                 )
@@ -198,7 +198,7 @@ fun TimelineTitle(
 @Composable
 internal fun TimelineStatusSelection(
     currentStatus: Timeline.Home.Status,
-    onStatusSelected: (Timeline.Home.Status) -> Unit,
+    onStatusSelect: (Timeline.Home.Status) -> Unit,
 ) {
     ItemSelection(
         selectedItem = currentStatus,
@@ -206,7 +206,7 @@ internal fun TimelineStatusSelection(
         key = Timeline.Home.Status::name,
         icon = Timeline.Home.Status::icon,
         stringResource = Timeline.Home.Status::textResource,
-        onItemSelected = onStatusSelected,
+        onItemSelect = onStatusSelect,
     )
 }
 

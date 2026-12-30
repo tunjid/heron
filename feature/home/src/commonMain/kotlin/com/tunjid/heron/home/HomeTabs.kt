@@ -139,15 +139,15 @@ internal fun HomeTabs(
     expandableTabsState: ExpandableTabsState,
     sourceIdsToHasUpdates: Map<String, Boolean>,
     selectedTabIndex: () -> Float,
-    onCollapsedTabSelected: (Int) -> Unit,
-    onCollapsedTabReselected: (Int) -> Unit,
-    onExpandedTabSelected: (Int) -> Unit,
-    onLayoutChanged: (TabLayout) -> Unit,
-    onTimelinePresentationUpdated: (Int, Timeline.Presentation) -> Unit,
-    onTimelinePreferencesSaved: (List<Timeline.Home>) -> Unit,
+    onCollapsedTabSelect: (Int) -> Unit,
+    onCollapsedTabReselect: (Int) -> Unit,
+    onExpandedTabSelect: (Int) -> Unit,
+    onLayoutChange: (TabLayout) -> Unit,
+    onTimelinePresentationUpdate: (Int, Timeline.Presentation) -> Unit,
+    onTimelinePreferencesSave: (List<Timeline.Home>) -> Unit,
     onSettingsIconClick: () -> Unit,
     onBookmarkIconClick: () -> Unit,
-    onCreateFeedClicked: () -> Unit,
+    onCreateFeedClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) = with(paneTransitionScope) {
     val collapsedTabsState = rememberTabsState(
@@ -164,11 +164,11 @@ internal fun HomeTabs(
         },
         isCollapsed = tabLayout is TabLayout.Standard.Collapsed && !expandableTabsState.isPartiallyOrFullyExpanded,
         selectedTabIndex = selectedTabIndex,
-        onTabSelected = {
-            onLayoutChanged(TabLayout.Standard.Expanded)
-            onCollapsedTabSelected(it)
+        onTabSelect = {
+            onLayoutChange(TabLayout.Standard.Expanded)
+            onCollapsedTabSelect(it)
         },
-        onTabReselected = onCollapsedTabReselected,
+        onTabReselect = onCollapsedTabReselect,
     )
     val expandedTabsState = rememberTabsState(
         tabs = remember(timelines) {
@@ -181,8 +181,8 @@ internal fun HomeTabs(
             }
         },
         selectedTabIndex = selectedTabIndex,
-        onTabSelected = onExpandedTabSelected,
-        onTabReselected = onExpandedTabSelected,
+        onTabSelect = onExpandedTabSelect,
+        onTabReselect = onExpandedTabSelect,
     )
     Box(
         modifier = modifier
@@ -211,9 +211,9 @@ internal fun HomeTabs(
                     tabsState = expandedTabsState,
                     sharedTransitionScope = this@with,
                     animatedContentScope = this@AnimatedContent,
-                    onCreateFeedClicked = onCreateFeedClicked,
-                    onDismissed = { onLayoutChanged(TabLayout.Standard.Expanded) },
-                    onTimelinePreferencesSaved = onTimelinePreferencesSaved,
+                    onCreateFeedClick = onCreateFeedClick,
+                    onDismiss = { onLayoutChange(TabLayout.Standard.Expanded) },
+                    onTimelinePreferencesSave = onTimelinePreferencesSave,
                 )
                 else CollapsedTabs(
                     modifier = Modifier
@@ -225,7 +225,7 @@ internal fun HomeTabs(
                     isSignedIn = isSignedIn,
                     currentTabUri = currentTabUri,
                     timelines = timelines,
-                    onTimelinePresentationUpdated = onTimelinePresentationUpdated,
+                    onTimelinePresentationUpdate = onTimelinePresentationUpdate,
                 )
             }
         }
@@ -302,7 +302,7 @@ internal fun HomeTabs(
                     else Res.string.expand_timeline_settings,
                 ),
                 onClick = {
-                    onLayoutChanged(
+                    onLayoutChange(
                         if (expandableTabsState.isPartiallyOrFullyExpanded) TabLayout.Standard.Expanded
                         else TabLayout.Overlaid,
                     )
@@ -319,9 +319,9 @@ private fun ExpandedTabs(
     tabsState: TabsState,
     sharedTransitionScope: PaneTransitionScope,
     animatedContentScope: AnimatedContentScope,
-    onDismissed: () -> Unit,
-    onTimelinePreferencesSaved: (List<Timeline.Home>) -> Unit,
-    onCreateFeedClicked: () -> Unit,
+    onDismiss: () -> Unit,
+    onTimelinePreferencesSave: (List<Timeline.Home>) -> Unit,
+    onCreateFeedClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) = with(sharedTransitionScope) {
     val editableTimelineState = rememberEditableTimelineState(
@@ -350,7 +350,7 @@ private fun ExpandedTabs(
                 .clickable(
                     indication = null,
                     interactionSource = remember { MutableInteractionSource() },
-                    onClick = onDismissed,
+                    onClick = onDismiss,
                 ),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
@@ -441,7 +441,7 @@ private fun ExpandedTabs(
                 FilledTonalButton(
                     modifier = Modifier
                         .fillMaxWidth(),
-                    onClick = onCreateFeedClicked,
+                    onClick = onCreateFeedClick,
                     content = {
                         Text(stringResource(CommonStrings.feed_generator_create))
                     },
@@ -457,7 +457,7 @@ private fun ExpandedTabs(
         }
             .drop(1)
             .collectLatest { requestId ->
-                if (requestId != null) onTimelinePreferencesSaved(
+                if (requestId != null) onTimelinePreferencesSave(
                     editableTimelineState.timelinesToSave(),
                 )
             }
@@ -472,7 +472,7 @@ private fun CollapsedTabs(
     isSignedIn: Boolean,
     currentTabUri: Uri?,
     timelines: List<Timeline>,
-    onTimelinePresentationUpdated: (Int, Timeline.Presentation) -> Unit,
+    onTimelinePresentationUpdate: (Int, Timeline.Presentation) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val backgroundColor = MaterialTheme.colorScheme.surface
@@ -510,7 +510,7 @@ private fun CollapsedTabs(
         TimelinePresentationSelector(
             currentTabUri = currentTabUri,
             timelines = timelines,
-            onTimelinePresentationUpdated = onTimelinePresentationUpdated,
+            onTimelinePresentationUpdate = onTimelinePresentationUpdate,
         )
         // Space for the Expand Button
         if (isSignedIn) Spacer(
@@ -549,7 +549,7 @@ private fun TabsState.ExpandedTab(
             selected = false,
             onClick = click@{
                 val index = currentTimelines.indexOfFirst { it.sourceId == timeline.sourceId }
-                if (index >= 0) onTabSelected(index)
+                if (index >= 0) onTabSelect(index)
             },
             avatar = {
                 val url = when (timeline) {
@@ -630,8 +630,8 @@ private fun TabsState.CollapsedTab(
             val index = tabList.indexOf(tab)
             if (index < 0) return@click
 
-            if (index != selectedTabIndex().roundToInt()) onTabSelected(index)
-            else onTabReselected(index)
+            if (index != selectedTabIndex().roundToInt()) onTabSelect(index)
+            else onTabReselect(index)
         },
         label = {
             Text(
@@ -698,7 +698,7 @@ private fun SectionTitle(
 private fun TimelinePresentationSelector(
     currentTabUri: Uri?,
     timelines: List<Timeline>,
-    onTimelinePresentationUpdated: (Int, Timeline.Presentation) -> Unit,
+    onTimelinePresentationUpdate: (Int, Timeline.Presentation) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val timeline = timelines.firstOrNull {
@@ -712,11 +712,11 @@ private fun TimelinePresentationSelector(
             selected = timeline.presentation,
             available = timeline.supportedPresentations,
             colors = TabButtonColors,
-            onPresentationSelected = { presentation ->
+            onPresentationSelect = { presentation ->
                 val index = timelines.indexOfFirst {
                     it.uri == currentTabUri
                 }
-                onTimelinePresentationUpdated(
+                onTimelinePresentationUpdate(
                     index,
                     presentation,
                 )

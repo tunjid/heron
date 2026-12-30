@@ -284,7 +284,7 @@ internal fun ProfileScreen(
     val inferenceSheetState = paneScaffoldState.rememberInferenceSheetState()
 
     val verificationsSheetState = paneScaffoldState.rememberProfileVerificationsSheetState(
-        onProfileClicked = { verifier ->
+        onProfileClick = { verifier ->
             actions(
                 Action.Navigate.To(
                     profileDestination(
@@ -346,11 +346,11 @@ internal fun ProfileScreen(
                 sourceIdsToHasUpdates = state.sourceIdsToHasUpdates,
                 profileScreenStateHolders = state.stateHolders,
                 avatarSharedElementKey = state.avatarSharedElementKey,
-                onRefreshTabClicked = { index ->
+                onRefreshTabClick = { index ->
                     state.stateHolders.getOrNull(index = index)
                         ?.refresh()
                 },
-                onViewerStateClicked = { viewerState ->
+                onViewerStateClick = { viewerState ->
                     state.signedInProfileId?.let {
                         actions(
                             Action.ToggleViewerState(
@@ -365,12 +365,12 @@ internal fun ProfileScreen(
                 onNavigate = { destination ->
                     actions(Action.Navigate.To(destination))
                 },
-                onVerificationClicked = if (state.profile.verificationBadge() != null) {
+                onVerificationClick = if (state.profile.verificationBadge() != null) {
                     { verificationsSheetState.show(state.profile.did) }
                 } else {
                     null
                 },
-                onProfileAvatarClicked = {
+                onProfileAvatarClick = {
                     actions(
                         Action.Navigate.ToAvatar(
                             profile = state.profile,
@@ -378,7 +378,7 @@ internal fun ProfileScreen(
                         ),
                     )
                 },
-                onLinkTargetClicked = navigableLinkTargetHandler { navigable ->
+                onLinkTargetClick = navigableLinkTargetHandler { navigable ->
                     actions(
                         Action.Navigate.To(
                             pathDestination(
@@ -410,7 +410,7 @@ internal fun ProfileScreen(
                 },
                 onModerationAction = actions,
                 onUpdateProfileLiveStatus = profileUpdateLiveStatusSheetState::show,
-                onVibeClicked = inferenceSheetState::profileVibeCheck,
+                onVibeClick = inferenceSheetState::profileVibeCheck,
             )
         },
         body = {
@@ -455,7 +455,7 @@ internal fun ProfileScreen(
                                     status = state.timelineRecordUrisToPinnedStatus.status(
                                         feedGenerator.uri,
                                     ),
-                                    onFeedGeneratorStatusUpdated = { update ->
+                                    onFeedGeneratorStatusUpdate = { update ->
                                         if (paneScaffoldState.isSignedOut) signInPopUpState.show()
                                         else actions(Action.UpdatePreferences(update))
                                     },
@@ -520,7 +520,7 @@ internal fun ProfileScreen(
                                     sharedElementPrefix = ProfileCollectionSharedElementPrefix,
                                     list = list,
                                     status = state.timelineRecordUrisToPinnedStatus.status(list.uri),
-                                    onListStatusUpdated = { update ->
+                                    onListStatusUpdate = { update ->
                                         if (paneScaffoldState.isSignedOut) signInPopUpState.show()
                                         else actions(Action.UpdatePreferences(update))
                                     },
@@ -604,17 +604,17 @@ private fun ProfileHeader(
     sourceIdsToHasUpdates: Map<String, Boolean>,
     profileScreenStateHolders: List<ProfileScreenStateHolders>,
     avatarSharedElementKey: String,
-    onRefreshTabClicked: (Int) -> Unit,
-    onViewerStateClicked: (ProfileViewerState?) -> Unit,
+    onRefreshTabClick: (Int) -> Unit,
+    onViewerStateClick: (ProfileViewerState?) -> Unit,
     onNavigate: (NavigationAction.Destination) -> Unit,
-    onProfileAvatarClicked: () -> Unit,
-    onLinkTargetClicked: (LinkTarget) -> Unit,
+    onProfileAvatarClick: () -> Unit,
+    onLinkTargetClick: (LinkTarget) -> Unit,
     onEditClick: () -> Unit,
     onToggleLabelerSubscription: (ProfileId, Boolean) -> Unit,
     onModerationAction: (Action.Moderation) -> Unit,
     onUpdateProfileLiveStatus: () -> Unit,
-    onVibeClicked: (ProfileId) -> Unit,
-    onVerificationClicked: (() -> Unit)?,
+    onVibeClick: (ProfileId) -> Unit,
+    onVerificationClick: (() -> Unit)?,
     modifier: Modifier = Modifier,
 ) = with(paneScaffoldState) {
     Box(
@@ -686,15 +686,15 @@ private fun ProfileHeader(
                     isSubscribedToLabeler = isSubscribedToLabeler,
                     viewerState = viewerState,
                     signedInProfileId = signedInProfileId,
-                    onViewerStateClicked = onViewerStateClicked,
+                    onViewerStateClick = onViewerStateClick,
                     onEditClick = onEditClick,
                     onToggleLabelerSubscription = onToggleLabelerSubscription,
                     onModerationAction = onModerationAction,
                     onUpdateProfileLiveStatus = onUpdateProfileLiveStatus,
-                    onVibeClicked = onVibeClicked,
+                    onVibeClick = onVibeClick,
                     onNavigate = onNavigate,
                     canRunInference = canRunInference,
-                    onVerificationClicked = onVerificationClicked,
+                    onVerificationClick = onVerificationClick,
                 )
                 ProfileStats(
                     modifier = Modifier.fillMaxWidth(),
@@ -704,7 +704,7 @@ private fun ProfileHeader(
                 )
                 ProfileBio(
                     description = profile.description ?: "",
-                    onLinkTargetClicked = onLinkTargetClicked,
+                    onLinkTargetClick = onLinkTargetClick,
                 )
                 ProfileLinks(
                     modifier = Modifier
@@ -722,7 +722,7 @@ private fun ProfileHeader(
                     ProfileApps(
                         paneScaffoldState = paneScaffoldState,
                         apps = supportedApps,
-                        onAppClicked = { app ->
+                        onAppClick = { app ->
                             onNavigate(
                                 atmosphereAppDestination(
                                     profile = profile,
@@ -741,7 +741,7 @@ private fun ProfileHeader(
                     labels = profile.labels,
                     labelers = subscribedLabelers,
                     contentLabelPreferences = preferences.contentLabelPreferences,
-                    onLabelerSummaryClicked = { labelerSummary ->
+                    onLabelerSummaryClick = { labelerSummary ->
                         val labelerCreator = stubProfile(
                             did = labelerSummary.creatorId,
                             handle = labelerSummary.creatorHandle,
@@ -768,7 +768,7 @@ private fun ProfileHeader(
                 pagerState = pagerState,
                 sourceIdsToHasUpdates = sourceIdsToHasUpdates,
                 profileScreenStateHolders = profileScreenStateHolders,
-                onRefreshTabClicked = onRefreshTabClicked,
+                onRefreshTabClick = onRefreshTabClick,
             )
             Spacer(Modifier.height(8.dp))
         }
@@ -787,7 +787,7 @@ private fun ProfileHeader(
             isRefreshing = isRefreshing,
             profile = profile,
             avatarSharedElementKey = avatarSharedElementKey,
-            onProfileAvatarClicked = onProfileAvatarClicked,
+            onProfileAvatarClick = onProfileAvatarClick,
         )
     }
 }
@@ -795,7 +795,7 @@ private fun ProfileHeader(
 @Composable
 private fun ProfileBio(
     description: String?,
-    onLinkTargetClicked: (LinkTarget) -> Unit,
+    onLinkTargetClick: (LinkTarget) -> Unit,
 ) {
     val bio = description.orEmpty()
     val textLinks = AnnotatedString(bio).links()
@@ -803,7 +803,7 @@ private fun ProfileBio(
     MultilineStyledText(
         text = bio,
         links = textLinks,
-        onLinkTargetClicked = onLinkTargetClicked,
+        onLinkTargetClick = onLinkTargetClick,
     )
 }
 
@@ -856,7 +856,7 @@ private fun ProfileAvatar(
     isRefreshing: Boolean,
     profile: Profile,
     avatarSharedElementKey: String,
-    onProfileAvatarClicked: () -> Unit,
+    onProfileAvatarClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) = with(paneScaffoldState) {
     val statusBarHeight = UiTokens.statusBarHeight
@@ -908,7 +908,7 @@ private fun ProfileAvatar(
                     predicate = isLive,
                     block = Modifier::profileLiveAvatarBorder,
                 )
-                .shapedClickable(CircleShape) { onProfileAvatarClicked() },
+                .shapedClickable(CircleShape) { onProfileAvatarClick() },
             state = remember(
                 key1 = profile.avatar?.uri,
                 key2 = profile.displayName ?: profile.handle,
@@ -947,18 +947,18 @@ private fun ProfileHeadline(
     isSubscribedToLabeler: Boolean,
     viewerState: ProfileViewerState?,
     onEditClick: () -> Unit,
-    onViewerStateClicked: (ProfileViewerState?) -> Unit,
+    onViewerStateClick: (ProfileViewerState?) -> Unit,
     onToggleLabelerSubscription: (ProfileId, Boolean) -> Unit,
     onModerationAction: (Action.Moderation) -> Unit,
     onUpdateProfileLiveStatus: () -> Unit,
-    onVibeClicked: (ProfileId) -> Unit,
+    onVibeClick: (ProfileId) -> Unit,
     onNavigate: (NavigationAction.Destination) -> Unit,
     canRunInference: Boolean,
-    onVerificationClicked: (() -> Unit)?,
+    onVerificationClick: (() -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
     val profileRestrictionsDialogState = rememberProfileRestrictionsDialogState(
-        onApproved = onModerationAction,
+        onApprove = onModerationAction,
     )
     val clipboard = LocalClipboard.current
     val clipboardScope = rememberCoroutineScope()
@@ -972,7 +972,7 @@ private fun ProfileHeadline(
                     modifier = Modifier,
                     profile = profile,
                     ellipsize = false,
-                    onVerificationBadgeClicked = onVerificationClicked,
+                    onVerificationBadgeClick = onVerificationClick,
                 )
                 Spacer(Modifier.height(4.dp))
                 Row(
@@ -1045,7 +1045,7 @@ private fun ProfileHeadline(
                                 isSignedInProfile = isSignedInProfile,
                                 onClick = {
                                     if (isSignedInProfile) onEditClick()
-                                    else onViewerStateClicked(viewerState)
+                                    else onViewerStateClick(viewerState)
                                 },
                             )
                             if (signedInProfileId != null) {
@@ -1062,7 +1062,7 @@ private fun ProfileHeadline(
                                             inferenceAvailable = canRunInference,
                                         )
                                     },
-                                    onItemClicked = { item ->
+                                    onItemClick = { item ->
                                         when (item.title) {
                                             CommonStrings.action_copy_profile_link ->
                                                 clipboardScope.launch {
@@ -1074,7 +1074,7 @@ private fun ProfileHeadline(
                                             CommonStrings.action_search_posts ->
                                                 onNavigate(searchProfilePostsDestination(profile))
                                             CommonStrings.action_vibe_check ->
-                                                onVibeClicked(profile.did)
+                                                onVibeClick(profile.did)
                                             CommonStrings.action_go_live,
                                             CommonStrings.action_edit_live_status,
                                             -> onUpdateProfileLiveStatus()
@@ -1285,7 +1285,7 @@ private fun ProfileTabs(
     pagerState: PagerState,
     sourceIdsToHasUpdates: Map<String, Boolean>,
     profileScreenStateHolders: List<ProfileScreenStateHolders>,
-    onRefreshTabClicked: (Int) -> Unit,
+    onRefreshTabClick: (Int) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val scope = rememberCoroutineScope()
@@ -1306,12 +1306,12 @@ private fun ProfileTabs(
                     sourceIdsToHasUpdates = sourceIdsToHasUpdates,
                 ),
                 selectedTabIndex = pagerState::tabIndex,
-                onTabSelected = {
+                onTabSelect = {
                     scope.launch {
                         pagerState.animateScrollToPage(it)
                     }
                 },
-                onTabReselected = onRefreshTabClicked,
+                onTabReselect = onRefreshTabClick,
             ),
         )
         TimelinePresentationSelector(
@@ -1349,7 +1349,7 @@ private fun ProfileTimeline(
     val mutedWordsSheetState = paneScaffoldState.rememberMutedWordsSheetState()
 
     val profileRestrictionDialogState = rememberProfileRestrictionDialogState(
-        onProfileRestricted = { profileRestriction ->
+        onProfileRestrict = { profileRestriction ->
             when (profileRestriction) {
                 is PostOption.Moderation.BlockAccount ->
                     actions(
@@ -1371,7 +1371,7 @@ private fun ProfileTimeline(
         },
     )
     val postOptionsSheetState = paneScaffoldState.rememberPostOptionsSheetState(
-        onOptionClicked = { option ->
+        onOptionClick = { option ->
             when (option) {
                 is PostOption.ShareInConversation ->
                     actions(
@@ -1634,7 +1634,7 @@ private fun TimelinePresentationSelector(
             modifier = modifier,
             selected = currentTimeline.presentation,
             available = currentTimeline.supportedPresentations,
-            onPresentationSelected = selected@{ presentation ->
+            onPresentationSelect = selected@{ presentation ->
                 val holder = profileScreenStateHolders.getOrNull(page)
                 if (holder !is ProfileScreenStateHolders.Timeline) return@selected
                 holder(

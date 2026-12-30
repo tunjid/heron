@@ -157,7 +157,7 @@ internal fun Route(
         modifier = Modifier
             .fillMaxSize(),
         snackBarMessages = state.messages,
-        onSnackBarMessageConsumed = {
+        onSnackBarMessageConsume = {
             stateHolder.accept(Action.SnackbarDismissed(it))
         },
         topBar = {
@@ -178,10 +178,10 @@ internal fun Route(
                             SearchBar(
                                 searchQuery = state.searchQuery,
                                 focusRequester = searchFocusRequester,
-                                onQueryChanged = { query ->
+                                onQueryChange = { query ->
                                     stateHolder.accept(Action.SearchQueryChanged(query))
                                 },
-                                onQueryConfirmed = {
+                                onQueryConfirm = {
                                     stateHolder.accept(Action.SearchQueryChanged(query = ""))
                                     keyboardController?.hide()
                                 },
@@ -197,7 +197,7 @@ internal fun Route(
                     }
                 },
                 transparencyFactor = paneScaffoldState::topAppBarTransparencyFactor,
-                onSignedInProfileClicked = { profile, sharedElementKey ->
+                onSignedInProfileClick = { profile, sharedElementKey ->
                     stateHolder.accept(
                         Action.Navigate.To(
                             profileDestination(
@@ -208,7 +208,7 @@ internal fun Route(
                         ),
                     )
                 },
-                onLogoClicked = {
+                onLogoClick = {
                     stateHolder.accept(Action.Navigate.Home)
                 },
             )

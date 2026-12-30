@@ -66,7 +66,7 @@ fun TabEditor(
     editableTabs: List<ProfileTab>,
     currentTabs: Set<ProfileTab>,
     feedUrisToFeeds: Map<FeedGeneratorUri, FeedGenerator>,
-    onPinnedTabsChanged: (List<ProfileTab>) -> Unit,
+    onPinnedTabsChange: (List<ProfileTab>) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     LookaheadScope {
@@ -144,7 +144,7 @@ fun TabEditor(
                 }
 
                 LaunchedEffect(pinned) {
-                    onPinnedTabsChanged(pinned)
+                    onPinnedTabsChange(pinned)
                 }
             }
         }

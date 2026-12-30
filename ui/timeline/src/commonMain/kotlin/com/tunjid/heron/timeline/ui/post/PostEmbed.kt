@@ -83,11 +83,11 @@ fun PostEmbed(
     sharedElementPrefix: String,
     appliedLabels: AppliedLabels,
     paneTransitionScope: PaneTransitionScope,
-    onUnblurClicked: () -> Unit,
-    onLinkTargetClicked: (Post, LinkTarget) -> Unit,
-    onPostMediaClicked: (media: Embed.Media, index: Int, quote: Post?) -> Unit,
-    onEmbeddedRecordClicked: (record: Record, quote: Post?) -> Unit,
-    onQuotedProfileClicked: (Post, Profile) -> Unit,
+    onUnblurClick: () -> Unit,
+    onLinkTargetClick: (Post, LinkTarget) -> Unit,
+    onPostMediaClick: (media: Embed.Media, index: Int, quote: Post?) -> Unit,
+    onEmbeddedRecordClick: (record: Record, quote: Post?) -> Unit,
+    onQuotedProfileClick: (Post, Profile) -> Unit,
     onRecordInteraction: (PostAction.RecordInteraction) -> Unit,
     presentation: Timeline.Presentation,
     modifier: Modifier = Modifier,
@@ -99,7 +99,7 @@ fun PostEmbed(
         canUnblur = canUnblur,
         label = blurLabel,
         icon = blurIcon,
-        onUnblurClicked = onUnblurClicked,
+        onUnblurClick = onUnblurClick,
     ) {
         Column(
             modifier = Modifier
@@ -115,11 +115,11 @@ fun PostEmbed(
                     presentation = presentation,
                     isBlurred = isBlurred,
                     paneTransitionScope = paneTransitionScope,
-                    onUriClicked = { uri ->
+                    onUriClick = { uri ->
                         uriHandler.openUri(uri.uri)
                     },
-                    onRecordClicked = { record ->
-                        onEmbeddedRecordClicked(
+                    onRecordClick = { record ->
+                        onEmbeddedRecordClick(
                             record,
                             null,
                         )
@@ -137,8 +137,8 @@ fun PostEmbed(
                     presentation = presentation,
                     isBlurred = isBlurred,
                     matchHeightConstraintsFirst = false,
-                    onMediaClicked = { index ->
-                        onPostMediaClicked(embed, index, null)
+                    onMediaClick = { index ->
+                        onPostMediaClick(embed, index, null)
                     },
                 )
                 UnknownEmbed -> UnknownPostPost(onClick = {})
@@ -152,8 +152,8 @@ fun PostEmbed(
                     isBlurred = isBlurred,
                     matchHeightConstraintsFirst = false,
                     presentation = presentation,
-                    onClicked = {
-                        onPostMediaClicked(embed, 0, null)
+                    onClick = {
+                        onPostMediaClick(embed, 0, null)
                     },
                 )
 
@@ -202,14 +202,14 @@ fun PostEmbed(
                                 )
                             },
                             paneTransitionScope = paneTransitionScope,
-                            onLinkTargetClicked = onLinkTargetClicked,
-                            onProfileClicked = onQuotedProfileClicked,
-                            onPostMediaClicked = onPostMediaClicked,
+                            onLinkTargetClick = onLinkTargetClick,
+                            onProfileClick = onQuotedProfileClick,
+                            onPostMediaClick = onPostMediaClick,
                             onClick = {
-                                onEmbeddedRecordClicked(nativeEmbeddedRecord, null)
+                                onEmbeddedRecordClick(nativeEmbeddedRecord, null)
                             },
-                            onEmbeddedRecordClicked = { record ->
-                                onEmbeddedRecordClicked(
+                            onEmbeddedRecordClick = { record ->
+                                onEmbeddedRecordClick(
                                     record,
                                     nativeEmbeddedRecord,
                                 )
@@ -219,7 +219,7 @@ fun PostEmbed(
                     }
                     is FeedGenerator -> FeatureContainer(
                         onClick = {
-                            onEmbeddedRecordClicked(nativeEmbeddedRecord, null)
+                            onEmbeddedRecordClick(nativeEmbeddedRecord, null)
                         },
                     ) {
                         FeedGenerator(
@@ -228,12 +228,12 @@ fun PostEmbed(
                             sharedElementPrefix = recordSharedElementPrefix,
                             feedGenerator = nativeEmbeddedRecord,
                             status = null,
-                            onFeedGeneratorStatusUpdated = {},
+                            onFeedGeneratorStatusUpdate = {},
                         )
                     }
                     is FeedList -> FeatureContainer(
                         onClick = {
-                            onEmbeddedRecordClicked(
+                            onEmbeddedRecordClick(
                                 nativeEmbeddedRecord,
                                 null,
                             )
@@ -245,12 +245,12 @@ fun PostEmbed(
                             sharedElementPrefix = recordSharedElementPrefix,
                             list = nativeEmbeddedRecord,
                             status = null,
-                            onListStatusUpdated = {},
+                            onListStatusUpdate = {},
                         )
                     }
                     is StarterPack -> FeatureContainer(
                         onClick = {
-                            onEmbeddedRecordClicked(
+                            onEmbeddedRecordClick(
                                 nativeEmbeddedRecord,
                                 null,
                             )

@@ -154,7 +154,7 @@ internal fun Route(
         modifier = Modifier
             .fillMaxSize(),
         snackBarMessages = state.messages,
-        onSnackBarMessageConsumed = {
+        onSnackBarMessageConsume = {
             stateHolder.accept(Action.SnackbarDismissed(it))
         },
         topBar = {
@@ -166,7 +166,7 @@ internal fun Route(
                         participants = state.conversation?.members.orEmpty(),
                         conversationName = state.conversation?.group?.name,
                         paneScaffoldState = this,
-                        onProfileClicked = { profile ->
+                        onProfileClick = { profile ->
                             stateHolder.accept(
                                 Action.Navigate.To(
                                     profileDestination(
@@ -188,7 +188,7 @@ internal fun Route(
                     )
                 },
                 transparencyFactor = paneScaffoldState::topAppBarTransparencyFactor,
-                onBackPressed = { stateHolder.accept(Action.Navigate.Pop) },
+                onBackPress = { stateHolder.accept(Action.Navigate.Pop) },
             )
         },
         navigationBar = {
@@ -225,7 +225,7 @@ internal fun Route(
                 removePendingRecordClicked = {
                     stateHolder.accept(Action.SharedRecord.Remove)
                 },
-                onTextChanged = {
+                onTextChange = {
                     stateHolder.accept(Action.TextChanged(it))
                 },
             )

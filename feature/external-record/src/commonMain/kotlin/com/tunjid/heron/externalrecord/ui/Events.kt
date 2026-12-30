@@ -117,7 +117,7 @@ internal fun EventHeader(
         sharedElementPrefix = sharedElementPrefix,
         event = event,
         isBlurred = false,
-        onRsvpClicked = { rsvpEvent, status ->
+        onRsvpClick = { rsvpEvent, status ->
             actions(
                 Action.RecordInteraction(
                     interaction = PostAction.OfRsvp(
@@ -214,7 +214,7 @@ internal fun RsvpProfiles(
                         .animateItem(),
                     paneScaffoldState = paneScaffoldState,
                     rsvp = rsvp,
-                    onProfileClicked = { profile ->
+                    onProfileClick = { profile ->
                         actions(
                             Action.Navigate.To(
                                 profileDestination(
@@ -262,14 +262,14 @@ internal fun RsvpProfiles(
 private fun RsvpProfile(
     paneScaffoldState: PaneScaffoldState,
     rsvp: Rsvp,
-    onProfileClicked: (Profile) -> Unit,
+    onProfileClick: (Profile) -> Unit,
     modifier: Modifier = Modifier,
 ) = with(paneScaffoldState) {
     val profile = rsvp.author
     AttributionLayout(
         modifier = modifier
             .shapedClickable {
-                onProfileClicked(profile)
+                onProfileClick(profile)
             },
         avatar = {
             PaneStickySharedElement(
@@ -341,7 +341,7 @@ internal fun EventComments(
     val threadGateSheetState = paneScaffoldState.rememberTimelineThreadGateSheetState()
     val mutedWordsSheetState = paneScaffoldState.rememberMutedWordsSheetState()
     val profileRestrictionDialogState = rememberProfileRestrictionDialogState(
-        onProfileRestricted = { profileRestriction ->
+        onProfileRestrict = { profileRestriction ->
             when (profileRestriction) {
                 is PostOption.Moderation.BlockAccount ->
                     actions(
@@ -362,7 +362,7 @@ internal fun EventComments(
         },
     )
     val postOptionsSheetState = paneScaffoldState.rememberPostOptionsSheetState(
-        onOptionClicked = { option ->
+        onOptionClick = { option ->
             when (option) {
                 is PostOption.ShareInConversation ->
                     navigateTo(

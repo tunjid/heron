@@ -12,14 +12,14 @@ import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun NotificationSettingsItem(
-    onNotificationSettingsClicked: () -> Unit,
+    onNotificationSettingsClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     SettingsItem(
         modifier = modifier
             .fillMaxWidth()
             .clickable {
-                onNotificationSettingsClicked()
+                onNotificationSettingsClick()
             }
             .settingsItemPaddingAndMinHeight(),
         title = stringResource(CommonStrings.notification_settings),

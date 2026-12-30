@@ -62,7 +62,7 @@ class ProfileSearchSheetState internal constructor(
         @Composable
         internal fun rememberUpdatedProfileSearchSheetState(
             stateHolder: ProfileSearchStateHolder,
-            onProfileClicked: (Profile) -> Unit,
+            onProfileClick: (Profile) -> Unit,
         ): ProfileSearchSheetState {
             val state = rememberBottomSheetState(
                 stateHolder = stateHolder,
@@ -72,7 +72,7 @@ class ProfileSearchSheetState internal constructor(
             state.ModalBottomSheet {
                 Results(
                     sheetState = state,
-                    onProfileClicked = onProfileClicked,
+                    onProfileClick = onProfileClick,
                 )
             }
 
@@ -89,7 +89,7 @@ class ProfileSearchSheetState internal constructor(
 @Composable
 internal fun Results(
     sheetState: ProfileSearchSheetState,
-    onProfileClicked: (Profile) -> Unit,
+    onProfileClick: (Profile) -> Unit,
 
 ) {
     val state = sheetState.stateHolder.produceState()
@@ -124,8 +124,8 @@ internal fun Results(
             modifier = Modifier
                 .fillMaxWidth(),
             results = state.searchResults,
-            onProfileClicked = { profile ->
-                onProfileClicked(profile)
+            onProfileClick = { profile ->
+                onProfileClick(profile)
                 sheetState.hide()
             },
         )

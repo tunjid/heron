@@ -148,7 +148,7 @@ internal fun Route(
                     )
                 },
                 transparencyFactor = paneScaffoldState::topAppBarTransparencyFactor,
-                onBackPressed = { stateHolder.accept(Action.Navigate.Pop) },
+                onBackPress = { stateHolder.accept(Action.Navigate.Pop) },
             )
         },
         navigationBar = {

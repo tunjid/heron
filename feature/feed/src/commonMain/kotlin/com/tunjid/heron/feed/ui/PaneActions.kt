@@ -54,7 +54,7 @@ internal fun PaneScaffoldState.PaneActions(
                 state.signedInProfileId == timeline.feedGenerator.creator.did
             if (isEditable) editFeedText else null
         },
-        onShareInConversationClicked = { recordUri, conversation ->
+        onShareInConversationClick = { recordUri, conversation ->
             actions(
                 Action.Navigate.To(
                     conversationDestination(
@@ -67,20 +67,20 @@ internal fun PaneScaffoldState.PaneActions(
                 ),
             )
         },
-        onEditClicked = onEditClicked@{
+        onEditClick = onEditClick@{
             actions(
                 Action.Navigate.To(
                     grazeEditorDestination(
                         feedGenerator = state.timelineState
                             ?.timeline
                             ?.withFeedTimelineOrNull(Timeline.Home.Feed::feedGenerator)
-                            ?: return@onEditClicked,
+                            ?: return@onEditClick,
                         sharedElementPrefix = state.sharedElementPrefix,
                     ),
                 ),
             )
         },
-        onShareInPostClicked = { recordUri ->
+        onShareInPostClick = { recordUri ->
             actions(
                 Action.Navigate.To(
                     composePostDestination(sharedUri = recordUri.asGenericUri()),
@@ -95,7 +95,7 @@ internal fun PaneScaffoldState.PaneActions(
             FeedGeneratorStatus(
                 status = state.feedStatus,
                 uri = feedTimeline.feedGenerator.uri,
-                onFeedGeneratorStatusUpdated = {
+                onFeedGeneratorStatusUpdate = {
                     actions(Action.UpdateFeedGeneratorStatus(it))
                 },
             )
@@ -111,7 +111,7 @@ internal fun PaneScaffoldState.PaneActions(
                     TimelineStrings.share_record,
                     stringResource(CommonStrings.record_feed),
                 ),
-                onShareClicked = {
+                onShareClick = {
                     recordOptionsSheetState.showOptions(recordUri)
                 },
             )

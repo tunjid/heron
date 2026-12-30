@@ -41,7 +41,7 @@ fun AppliedLabelDialog(
     label: Label,
     appliedLabels: AppliedLabels,
     onDismiss: () -> Unit,
-    onLabelerSummaryClicked: (AppliedLabels.LabelerSummary) -> Unit,
+    onLabelerSummaryClick: (AppliedLabels.LabelerSummary) -> Unit,
 ) {
     appliedLabels.withPreferredLabelerAndLocaleInfo(
         languageTag = languageTag,
@@ -77,7 +77,7 @@ fun AppliedLabelDialog(
                 PrimaryDialogButton(
                     text = stringResource(Res.string.view_labeler),
                     onClick = {
-                        onLabelerSummaryClicked(summary)
+                        onLabelerSummaryClick(summary)
                     },
                 )
             },

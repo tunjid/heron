@@ -44,8 +44,8 @@ class SearchFilterSheetState internal constructor(
 fun PaneScaffoldState.rememberUpdatedSearchFilterSheetState(
     queryText: String,
     filter: SearchFilter,
-    onQueryTextChanged: (String) -> Unit,
-    onFilterChanged: (SearchFilter) -> Unit,
+    onQueryTextChange: (String) -> Unit,
+    onFilterChange: (SearchFilter) -> Unit,
     onClear: () -> Unit,
     onApply: () -> Unit,
 ): SearchFilterSheetState {
@@ -59,8 +59,8 @@ fun PaneScaffoldState.rememberUpdatedSearchFilterSheetState(
             paneScaffoldState = this@rememberUpdatedSearchFilterSheetState,
             queryText = queryText,
             filter = filter,
-            onQueryTextChanged = onQueryTextChanged,
-            onFilterChanged = onFilterChanged,
+            onQueryTextChange = onQueryTextChange,
+            onFilterChange = onFilterChange,
             onCancel = state::hide,
             onClear = {
                 onClear()

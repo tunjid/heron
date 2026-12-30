@@ -91,24 +91,24 @@ internal fun GeneralSearchResults(
     pagerState: PagerState,
     state: State,
     paneScaffoldState: PaneScaffoldState,
-    onProfileClicked: (Profile, String) -> Unit,
-    onViewerStateClicked: (ProfileWithViewerState) -> Unit,
-    onLinkTargetClicked: (LinkTarget) -> Unit,
-    onPostSearchResultProfileClicked: (profile: Profile, post: Post, sharedElementPrefix: String) -> Unit,
-    onPostSearchResultClicked: (post: Post, sharedElementPrefix: String) -> Unit,
+    onProfileClick: (Profile, String) -> Unit,
+    onViewerStateClick: (ProfileWithViewerState) -> Unit,
+    onLinkTargetClick: (LinkTarget) -> Unit,
+    onPostSearchResultProfileClick: (profile: Profile, post: Post, sharedElementPrefix: String) -> Unit,
+    onPostSearchResultClick: (post: Post, sharedElementPrefix: String) -> Unit,
     onReplyToPost: (post: Post, sharedElementPrefix: String) -> Unit,
-    onPostRecordClicked: (record: Record, sharedElementPrefix: String) -> Unit,
+    onPostRecordClick: (record: Record, sharedElementPrefix: String) -> Unit,
     onRecordInteraction: (PostAction.RecordInteraction) -> Unit,
-    onMediaClicked: (media: Embed.Media, index: Int, post: Post, sharedElementPrefix: String) -> Unit,
+    onMediaClick: (media: Embed.Media, index: Int, post: Post, sharedElementPrefix: String) -> Unit,
     onNavigate: (NavigationAction.Destination) -> Unit,
-    onFeedGeneratorClicked: (FeedGenerator, String) -> Unit,
-    onStarterPackClicked: (StarterPack, String) -> Unit,
-    onListMemberClicked: (ListMember, String) -> Unit,
-    onTimelineUpdateClicked: (Timeline.Update) -> Unit,
-    onMuteAccountClicked: (signedInProfileId: ProfileId, profileId: ProfileId) -> Unit,
-    onBlockAccountClicked: (signedInProfileId: ProfileId, profileId: ProfileId) -> Unit,
-    onDeletePostClicked: (RecordUri) -> Unit,
-    onPresentationSelected: (Timeline.Presentation) -> Unit,
+    onFeedGeneratorClick: (FeedGenerator, String) -> Unit,
+    onStarterPackClick: (StarterPack, String) -> Unit,
+    onListMemberClick: (ListMember, String) -> Unit,
+    onTimelineUpdateClick: (Timeline.Update) -> Unit,
+    onMuteAccountClick: (signedInProfileId: ProfileId, profileId: ProfileId) -> Unit,
+    onBlockAccountClick: (signedInProfileId: ProfileId, profileId: ProfileId) -> Unit,
+    onDeletePostClick: (RecordUri) -> Unit,
+    onPresentationSelect: (Timeline.Presentation) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val scope = rememberCoroutineScope()
@@ -168,19 +168,19 @@ internal fun GeneralSearchResults(
                             ),
                             isCollapsed = tabsCollapsed,
                             selectedTabIndex = pagerState::tabIndex,
-                            onTabSelected = {
+                            onTabSelect = {
                                 scope.launch {
                                     pagerState.animateScrollToPage(it)
                                 }
                             },
-                            onTabReselected = { },
+                            onTabReselect = { },
                         ),
                     )
                 }
                 TimelinePresentationSelector(
                     selected = resolvedPresentation,
                     available = availablePresentations,
-                    onPresentationSelected = onPresentationSelected,
+                    onPresentationSelect = onPresentationSelect,
                 )
             }
         },
@@ -215,17 +215,17 @@ internal fun GeneralSearchResults(
                                 isActivePage = { pagerState.currentPage == page },
                                 showEngagementMetrics = state.preferences.local.showPostEngagementMetrics,
                                 paneScaffoldState = paneScaffoldState,
-                                onLinkTargetClicked = onLinkTargetClicked,
-                                onPostSearchResultProfileClicked = onPostSearchResultProfileClicked,
-                                onPostSearchResultClicked = onPostSearchResultClicked,
+                                onLinkTargetClick = onLinkTargetClick,
+                                onPostSearchResultProfileClick = onPostSearchResultProfileClick,
+                                onPostSearchResultClick = onPostSearchResultClick,
                                 onReplyToPost = onReplyToPost,
-                                onPostRecordClicked = onPostRecordClicked,
+                                onPostRecordClick = onPostRecordClick,
                                 onRecordInteraction = onRecordInteraction,
-                                onMediaClicked = onMediaClicked,
+                                onMediaClick = onMediaClick,
                                 onNavigate = onNavigate,
-                                onMuteAccountClicked = onMuteAccountClicked,
-                                onBlockAccountClicked = onBlockAccountClicked,
-                                onDeletePostClicked = onDeletePostClicked,
+                                onMuteAccountClick = onMuteAccountClick,
+                                onBlockAccountClick = onBlockAccountClick,
+                                onDeletePostClick = onDeletePostClick,
                             )
                             PagerTopGapCloseEffect(
                                 pagerState = pagerState,
@@ -242,9 +242,9 @@ internal fun GeneralSearchResults(
                                 listState = listState,
                                 modifier = modifier,
                                 paneScaffoldState = paneScaffoldState,
-                                onProfileClicked = onProfileClicked,
-                                onViewerStateClicked = {
-                                    onViewerStateClicked(it.profileWithViewerState)
+                                onProfileClick = onProfileClick,
+                                onViewerStateClick = {
+                                    onViewerStateClick(it.profileWithViewerState)
                                 },
                             )
                             PagerTopGapCloseEffect(
@@ -263,8 +263,8 @@ internal fun GeneralSearchResults(
                                 modifier = modifier,
                                 paneScaffoldState = paneScaffoldState,
                                 timelineRecordUrisToPinnedStatus = state.timelineRecordUrisToPinnedStatus,
-                                onFeedGeneratorClicked = onFeedGeneratorClicked,
-                                onTimelineUpdateClicked = onTimelineUpdateClicked,
+                                onFeedGeneratorClick = onFeedGeneratorClick,
+                                onTimelineUpdateClick = onTimelineUpdateClick,
                             )
                             PagerTopGapCloseEffect(
                                 pagerState = pagerState,
@@ -281,8 +281,8 @@ internal fun GeneralSearchResults(
                                 listState = listState,
                                 modifier = modifier,
                                 paneScaffoldState = paneScaffoldState,
-                                onStarterPackClicked = onStarterPackClicked,
-                                onListMemberClicked = onListMemberClicked,
+                                onStarterPackClick = onStarterPackClick,
+                                onListMemberClick = onListMemberClick,
                             )
                             PagerTopGapCloseEffect(
                                 pagerState = pagerState,

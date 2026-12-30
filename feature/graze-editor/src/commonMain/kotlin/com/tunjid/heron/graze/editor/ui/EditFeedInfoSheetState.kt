@@ -66,7 +66,7 @@ class EditFeedInfoSheetState(
 
 @Composable
 fun rememberEditFeedInfoSheetState(
-    onInfoConfirmed: (String, String?) -> Unit,
+    onInfoConfirm: (String, String?) -> Unit,
 ): EditFeedInfoSheetState {
     val state = rememberBottomSheetState { scope ->
         EditFeedInfoSheetState(
@@ -75,7 +75,7 @@ fun rememberEditFeedInfoSheetState(
     }
     EditFeedInfoBottomSheet(
         state = state,
-        onInfoConfirmed = onInfoConfirmed,
+        onInfoConfirm = onInfoConfirm,
     )
     return state
 }
@@ -83,7 +83,7 @@ fun rememberEditFeedInfoSheetState(
 @Composable
 private fun EditFeedInfoBottomSheet(
     state: EditFeedInfoSheetState,
-    onInfoConfirmed: (String, String?) -> Unit,
+    onInfoConfirm: (String, String?) -> Unit,
 ) {
     state.ModalBottomSheet {
         Column(
@@ -119,7 +119,7 @@ private fun EditFeedInfoBottomSheet(
                     val name = state.name
                     val description = state.description
                     if (name.isNotBlank()) {
-                        onInfoConfirmed(name, description.takeIf { it.isNotBlank() })
+                        onInfoConfirm(name, description.takeIf { it.isNotBlank() })
                         state.hide()
                     }
                 },
