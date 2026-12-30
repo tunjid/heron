@@ -56,8 +56,8 @@ import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun OpenSourceLibrariesItem(
-    modifier: Modifier = Modifier,
     libraries: Libs?,
+    modifier: Modifier = Modifier,
 ) {
     ExpandableSettingsItemRow(
         modifier = modifier
@@ -80,8 +80,8 @@ fun OpenSourceLibrariesItem(
 
 @Composable
 private fun LibrariesHorizontalGrid(
-    modifier: Modifier = Modifier,
     libraries: Libs?,
+    modifier: Modifier = Modifier,
 ) {
     val libs = remember(libraries) {
         libraries?.libraries.orEmpty().distinctBy(Library::name)

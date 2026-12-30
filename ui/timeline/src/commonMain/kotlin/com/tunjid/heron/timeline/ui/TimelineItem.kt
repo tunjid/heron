@@ -55,7 +55,6 @@ import kotlin.time.Instant
 
 @Composable
 fun TimelineItem(
-    modifier: Modifier = Modifier,
     paneTransitionScope: PaneTransitionScope,
     presentationLookaheadScope: LookaheadScope,
     now: Instant,
@@ -64,6 +63,7 @@ fun TimelineItem(
     showEngagementMetrics: Boolean,
     presentation: Timeline.Presentation,
     postActions: PostActions,
+    modifier: Modifier = Modifier,
 ) {
     TimelineCard(
         item = item,
@@ -165,8 +165,8 @@ fun Timeline(
 @Composable
 fun TimelineCard(
     item: TimelineItem,
-    modifier: Modifier = Modifier,
     presentation: Timeline.Presentation,
+    modifier: Modifier = Modifier,
     content: @Composable () -> Unit,
 ) {
     val cornerRadius =

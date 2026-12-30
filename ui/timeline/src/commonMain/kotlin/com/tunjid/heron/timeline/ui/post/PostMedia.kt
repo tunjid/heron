@@ -63,7 +63,6 @@ import com.tunjid.treenav.compose.UpdatedMovableStickySharedElementOf
 
 @Composable
 internal fun PostMedia(
-    modifier: Modifier = Modifier,
     feature: MediaList,
     postUri: PostUri,
     sharedElementPrefix: String,
@@ -72,6 +71,7 @@ internal fun PostMedia(
     paneTransitionScope: PaneTransitionScope,
     onMediaClicked: (Int) -> Unit,
     presentation: Timeline.Presentation,
+    modifier: Modifier = Modifier,
 ) {
     val shape = presentation.imageShape
     val baseModifier = Modifier.ifTrue(isBlurred) {

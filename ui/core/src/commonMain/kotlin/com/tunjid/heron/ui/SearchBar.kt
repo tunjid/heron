@@ -50,9 +50,9 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 fun SearchBar(
     searchQuery: String,
+    onQueryChanged: (String) -> Unit,
     searchHint: String = stringResource(Res.string.search),
     focusRequester: FocusRequester? = null,
-    onQueryChanged: (String) -> Unit,
     onQueryConfirmed: () -> Unit,
 ) {
     Box(

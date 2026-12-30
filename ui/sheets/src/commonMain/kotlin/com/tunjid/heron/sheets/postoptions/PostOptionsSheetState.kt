@@ -235,10 +235,10 @@ internal fun PostModerationMenuSection(
 
 @Composable
 private fun FeedInteractionMenuSection(
-    modifier: Modifier = Modifier,
     post: Post,
     interactionContext: FeedGenerator.Interaction.Context,
     state: PostOptionsSheetState,
+    modifier: Modifier = Modifier,
 ) {
     BottomSheetItemCard(modifier) {
         BottomSheetItemCardRow(

@@ -208,9 +208,9 @@ internal fun VideoPlayerController.PostVideo(
 
 @Composable
 private fun PlayerInfo(
-    modifier: Modifier = Modifier,
     videoPlayerState: VideoPlayerState,
     videoPlayerController: VideoPlayerController,
+    modifier: Modifier = Modifier,
 ) {
     AnimatedVisibility(
         modifier = modifier,

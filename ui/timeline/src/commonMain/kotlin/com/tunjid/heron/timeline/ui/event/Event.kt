@@ -177,8 +177,8 @@ private fun PaneTransitionScope.EventSharedElement(
  */
 @Composable
 fun EventDetails(
-    modifier: Modifier = Modifier,
     event: Event,
+    modifier: Modifier = Modifier,
 ) {
     val uriHandler = LocalUriHandler.current
     // The card shows the first location, so only the rest are listed here.
@@ -356,9 +356,9 @@ private fun PaneTransitionScope.EventInfo(
 
 @Composable
 private fun EventInfoRow(
-    modifier: Modifier = Modifier,
     icon: ImageVector,
     text: String,
+    modifier: Modifier = Modifier,
     color: Color = MaterialTheme.colorScheme.outline,
 ) {
     Row(

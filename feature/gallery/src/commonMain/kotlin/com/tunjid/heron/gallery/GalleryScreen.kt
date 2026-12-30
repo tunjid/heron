@@ -124,8 +124,8 @@ import kotlinx.coroutines.launch
 @Composable
 internal fun GalleryScreen(
     paneScaffoldState: PaneScaffoldState,
-    modifier: Modifier = Modifier,
     state: State,
+    modifier: Modifier = Modifier,
     actions: (Action) -> Unit,
 ) {
     val postInteractionSheetState = paneScaffoldState.rememberPostInteractionsSheetState(
@@ -351,7 +351,6 @@ internal fun GalleryScreen(
 
 @Composable
 private fun HorizontalItems(
-    modifier: Modifier = Modifier,
     item: GalleryItem,
     signedInProfileId: ProfileId?,
     showEngagementMetrics: Boolean,
@@ -364,6 +363,7 @@ private fun HorizontalItems(
     postInteractionSheetState: PostInteractionsSheetState,
     postOptionsSheetState: PostOptionsSheetState,
     playerControlsUiState: PlayerControlsUiState,
+    modifier: Modifier = Modifier,
 ) {
     val videoPlayerController = playerControlsUiState.videoPlayerController
     val imageDownloadState = remember(::ImageDownloadState)

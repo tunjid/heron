@@ -43,10 +43,10 @@ import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun EmptyContent(
-    modifier: Modifier = Modifier,
     titleRes: StringResource,
     descriptionRes: StringResource,
     icon: ImageVector,
+    modifier: Modifier = Modifier,
 ) {
     Box(
         modifier = modifier

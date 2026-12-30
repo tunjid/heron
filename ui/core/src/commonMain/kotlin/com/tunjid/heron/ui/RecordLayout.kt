@@ -37,7 +37,6 @@ import com.tunjid.heron.ui.text.rememberFormattedTextPost
 @OptIn(ExperimentalSharedTransitionApi::class)
 @Composable
 fun RecordLayout(
-    modifier: Modifier = Modifier,
     paneTransitionScope: PaneTransitionScope,
     title: String,
     subtitle: String,
@@ -46,6 +45,7 @@ fun RecordLayout(
     sharedElementPrefix: String?,
     sharedElementType: RecordUri,
     avatar: @Composable () -> Unit,
+    modifier: Modifier = Modifier,
     action: @Composable (() -> Unit)? = null,
 ) = with(paneTransitionScope) {
     Column(
@@ -104,8 +104,8 @@ fun RecordLayout(
 @Composable
 fun RecordTitle(
     title: String,
-    maxLines: Int = 1,
     modifier: Modifier = Modifier,
+    maxLines: Int = 1,
 ) {
     Text(
         modifier = modifier,

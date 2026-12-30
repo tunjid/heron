@@ -38,8 +38,8 @@ import kotlin.math.absoluteValue
 
 @Composable
 fun Indicator(
-    modifier: Modifier = Modifier,
     pagerState: PagerState,
+    modifier: Modifier = Modifier,
     activeColor: Color = MaterialTheme.colorScheme.primary,
     inactiveColor: Color = MaterialTheme.colorScheme.primary.withDim(true),
     indicatorSize: Dp = 6.dp,
@@ -60,8 +60,8 @@ fun Indicator(
 
 @Composable
 fun Indicator(
-    modifier: Modifier = Modifier,
     lazyListState: LazyListState,
+    modifier: Modifier = Modifier,
     activeColor: Color = MaterialTheme.colorScheme.primary,
     inactiveColor: Color = MaterialTheme.colorScheme.primary.withDim(true),
     indicatorSize: Dp = 6.dp,
@@ -88,8 +88,8 @@ fun Indicator(
 
 @Composable
 fun Indicator(
-    modifier: Modifier = Modifier,
     itemCount: Int,
+    modifier: Modifier = Modifier,
     activeColor: Color = MaterialTheme.colorScheme.primary,
     inactiveColor: Color = MaterialTheme.colorScheme.primary.withDim(true),
     indicatorSize: Dp = 6.dp,

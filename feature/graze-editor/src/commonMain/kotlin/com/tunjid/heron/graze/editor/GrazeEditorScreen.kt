@@ -264,7 +264,6 @@ fun GrazeEditorScreen(
 
 @Composable
 private fun Filter(
-    modifier: Modifier = Modifier,
     animatedVisibilityScope: AnimatedVisibilityScope,
     paneScaffoldState: PaneScaffoldState,
     filter: Filter,
@@ -275,6 +274,7 @@ private fun Filter(
     onUpdateFilter: (filter: Filter, path: List<Int>, index: Int) -> Unit,
     onRemoveFilter: (path: List<Int>, index: Int) -> Unit,
     index: Int,
+    modifier: Modifier = Modifier,
 ) {
     if (filter is Filter.Root) FilterRow(
         animatedVisibilityScope = animatedVisibilityScope,

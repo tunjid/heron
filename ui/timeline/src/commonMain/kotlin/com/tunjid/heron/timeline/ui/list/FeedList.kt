@@ -129,10 +129,10 @@ fun FeedList(
 
 @Composable
 fun StarterPack(
-    modifier: Modifier = Modifier,
     paneTransitionScope: PaneTransitionScope,
     sharedElementPrefix: String,
     starterPack: StarterPack,
+    modifier: Modifier = Modifier,
 ) = with(paneTransitionScope) {
     RecordLayout(
         modifier = modifier,

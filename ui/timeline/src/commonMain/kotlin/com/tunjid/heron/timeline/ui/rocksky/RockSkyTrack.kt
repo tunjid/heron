@@ -29,10 +29,10 @@ import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun RockskyTrack(
-    modifier: Modifier = Modifier,
     paneTransitionScope: PaneTransitionScope,
     sharedElementPrefix: String,
     track: RockskyTrack,
+    modifier: Modifier = Modifier,
 ) = with(paneTransitionScope) {
     RecordLayout(
         modifier = modifier,

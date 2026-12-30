@@ -140,8 +140,8 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 internal fun NotificationsScreen(
     paneScaffoldState: PaneScaffoldState,
-    modifier: Modifier = Modifier,
     state: State,
+    modifier: Modifier = Modifier,
     actions: (Action) -> Unit,
 ) {
     val postInteractionSheetState = paneScaffoldState.rememberPostInteractionsSheetState(

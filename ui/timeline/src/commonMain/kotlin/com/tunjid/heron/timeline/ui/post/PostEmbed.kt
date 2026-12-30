@@ -70,7 +70,6 @@ import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun PostEmbed(
-    modifier: Modifier = Modifier,
     now: Instant,
     embed: Embed?,
     nativeEmbeddedRecord: Record.Embeddable.Native?,
@@ -91,6 +90,7 @@ fun PostEmbed(
     onQuotedProfileClicked: (Post, Profile) -> Unit,
     onRecordInteraction: (PostAction.RecordInteraction) -> Unit,
     presentation: Timeline.Presentation,
+    modifier: Modifier = Modifier,
 ) {
     val uriHandler = LocalUriHandler.current
     SensitiveContentBox(

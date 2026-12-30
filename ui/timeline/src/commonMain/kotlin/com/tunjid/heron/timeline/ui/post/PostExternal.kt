@@ -276,10 +276,10 @@ private fun PaneTransitionScope.ContentPreview(
 
 @Composable
 fun PostFeatureTextContent(
-    modifier: Modifier = Modifier,
     title: String?,
     description: String?,
     uri: GenericUri?,
+    modifier: Modifier = Modifier,
 ) {
     Column(
         modifier = modifier,

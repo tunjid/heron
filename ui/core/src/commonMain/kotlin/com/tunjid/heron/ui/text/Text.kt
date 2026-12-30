@@ -10,8 +10,8 @@ import androidx.compose.ui.text.style.TextOverflow
 
 @Composable
 fun EmphasizedSingleLineOutlinedText(
-    modifier: Modifier = Modifier,
     text: String,
+    modifier: Modifier = Modifier,
     ellipsize: Boolean = true,
 ) {
     Text(
@@ -26,8 +26,8 @@ fun EmphasizedSingleLineOutlinedText(
 
 @Composable
 fun BoldedText(
-    modifier: Modifier = Modifier,
     text: String,
+    modifier: Modifier = Modifier,
     ellipsize: Boolean = true,
 ) {
     Text(
@@ -41,8 +41,8 @@ fun BoldedText(
 
 @Composable
 fun SmallOutlinedText(
-    modifier: Modifier = Modifier,
     text: String,
+    modifier: Modifier = Modifier,
 ) {
     Text(
         modifier = modifier,

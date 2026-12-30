@@ -283,8 +283,8 @@ internal fun EditProfileScreen(
 
 @Composable
 private fun ProfileBio(
-    modifier: Modifier = Modifier,
     state: State,
+    modifier: Modifier = Modifier,
     actions: (Action) -> Unit,
 ) {
     val focusManager = LocalFocusManager.current

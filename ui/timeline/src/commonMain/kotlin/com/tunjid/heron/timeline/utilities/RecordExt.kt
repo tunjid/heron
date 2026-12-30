@@ -64,12 +64,12 @@ import kotlin.time.Clock
 
 @Composable
 fun EmbeddedRecord(
-    modifier: Modifier = Modifier,
     record: Record.Embeddable.Native,
     appliedLabels: AppliedLabels,
     sharedElementPrefix: String,
     paneTransitionScope: PaneTransitionScope,
     postActions: PostActions,
+    modifier: Modifier = Modifier,
 ) {
     val now = remember { Clock.System.now() }
     OutlinedCard(

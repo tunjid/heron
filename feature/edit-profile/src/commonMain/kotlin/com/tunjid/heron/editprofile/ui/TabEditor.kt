@@ -154,8 +154,8 @@ fun TabEditor(
 @Composable
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 private fun SectionTitle(
-    modifier: Modifier = Modifier,
     title: String,
+    modifier: Modifier = Modifier,
 ) {
     Text(
         modifier = modifier
@@ -170,10 +170,10 @@ private fun SectionTitle(
 
 @Composable
 private fun TabChip(
-    modifier: Modifier = Modifier,
     tabEditorState: TabEditorState,
     tab: ProfileTab,
     feedUrisToFeeds: Map<FeedGeneratorUri, FeedGenerator>,
+    modifier: Modifier = Modifier,
 ) {
     JiggleBox(
         modifier = modifier,
@@ -212,8 +212,8 @@ private fun TabChip(
 
 @Composable
 private fun DropTargetBox(
-    modifier: Modifier = Modifier,
     isHovered: Boolean,
+    modifier: Modifier = Modifier,
 ) {
     Box(
         modifier = modifier

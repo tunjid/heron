@@ -103,11 +103,11 @@ import org.jetbrains.compose.resources.stringResource
 
 @Composable
 internal fun GalleryImage(
-    modifier: Modifier = Modifier,
     scaffoldState: PaneScaffoldState,
     item: GalleryItem.Media.Photo,
     postUri: PostUri,
     sharedElementPrefix: String,
+    modifier: Modifier = Modifier,
     isInViewport: (GalleryItem.Media) -> Boolean,
 ) {
     scaffoldState.UpdatedMovableStickySharedElementOf(
@@ -144,11 +144,11 @@ internal fun GalleryImage(
 
 @Composable
 internal fun GalleryVideo(
-    modifier: Modifier = Modifier,
     paneTransitionScope: PaneScaffoldState,
     item: GalleryItem.Media.Video,
     postUri: PostUri,
     sharedElementPrefix: String,
+    modifier: Modifier = Modifier,
     isInViewport: (GalleryItem.Media) -> Boolean,
 ) {
     val videoPlayerState = LocalVideoPlayerController.current.rememberUpdatedVideoPlayerState(
@@ -298,8 +298,8 @@ internal fun MediaCreatorAndDescription(
 
 @Composable
 private fun MediaAltText(
-    modifier: Modifier = Modifier,
     altText: String,
+    modifier: Modifier = Modifier,
 ) {
     var isExpanded by remember(altText) { mutableStateOf(false) }
     var hasOverflow by remember(altText) { mutableStateOf(false) }
@@ -351,10 +351,10 @@ private fun MediaAltText(
 
 @Composable
 internal fun MediaOverlayBox(
-    modifier: Modifier = Modifier,
     media: GalleryItem.Media,
     isVisible: () -> Boolean,
     alpha: () -> Float,
+    modifier: Modifier = Modifier,
     content: @Composable BoxScope.(item: GalleryItem.Media) -> Unit,
 ) {
     ScrimmedContent {
@@ -440,7 +440,6 @@ private fun GalleryText(
 
 @Composable
 internal fun MediaInteractions(
-    modifier: Modifier = Modifier,
     media: GalleryItem.Media,
     imageDownloadState: ImageDownloadState,
     videoPlayerController: VideoPlayerController,
@@ -451,6 +450,7 @@ internal fun MediaInteractions(
     postInteractionSheetState: PostInteractionsSheetState,
     postOptionsSheetState: PostOptionsSheetState,
     commentsState: CommentsState,
+    modifier: Modifier = Modifier,
 ) = Column(
     modifier = modifier,
     verticalArrangement = Arrangement.SpaceBetween,

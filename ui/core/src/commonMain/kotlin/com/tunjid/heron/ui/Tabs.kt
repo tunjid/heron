@@ -100,9 +100,9 @@ class TabsState private constructor(
         @Composable
         fun rememberTabsState(
             tabs: List<Tab>,
-            isCollapsed: Boolean = false,
             selectedTabIndex: () -> Float,
             onTabSelected: (Int) -> Unit,
+            isCollapsed: Boolean = false,
             onTabReselected: (Int) -> Unit,
         ) = remember {
             TabsState(
@@ -127,8 +127,8 @@ class TabsState private constructor(
 
 @Composable
 fun Tabs(
-    modifier: Modifier = Modifier,
     tabsState: TabsState,
+    modifier: Modifier = Modifier,
     tabContent: @Composable TabsState.(Tab) -> Unit = { Tab(tab = it) },
 ) = with(tabsState) {
     Box(modifier = modifier) {
@@ -163,8 +163,8 @@ fun Tabs(
 
 @Composable
 fun TabsState.Tab(
-    modifier: Modifier = Modifier,
     tab: Tab,
+    modifier: Modifier = Modifier,
 ) {
     FilterChip(
         modifier = modifier,

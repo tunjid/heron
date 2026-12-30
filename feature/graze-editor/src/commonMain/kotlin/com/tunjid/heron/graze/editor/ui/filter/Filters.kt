@@ -80,10 +80,10 @@ import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun FilterCard(
+    onRemove: () -> Unit,
     modifier: Modifier = Modifier,
     title: @Composable () -> Unit = {},
     tint: Color = Color.Unspecified,
-    onRemove: () -> Unit,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     Card(
@@ -128,11 +128,11 @@ fun FilterCard(
 
 @Composable
 fun StandardFilter(
-    modifier: Modifier = Modifier,
     title: String,
-    tint: Color = Color.Unspecified,
     onRemove: () -> Unit,
     rowContent: @Composable RowScope.() -> Unit,
+    modifier: Modifier = Modifier,
+    tint: Color = Color.Unspecified,
     additionalContent: @Composable () -> Unit = {},
 ) {
     FilterCard(
@@ -160,12 +160,12 @@ fun StandardFilter(
 
 @Composable
 fun StandardFilter(
-    modifier: Modifier = Modifier,
     title: String,
-    tint: Color = Color.Unspecified,
     onRemove: () -> Unit,
     startContent: @Composable () -> Unit,
     endContent: @Composable () -> Unit,
+    modifier: Modifier = Modifier,
+    tint: Color = Color.Unspecified,
     additionalContent: @Composable () -> Unit = {},
 ) {
     StandardFilter(
@@ -193,14 +193,14 @@ fun StandardFilter(
 
 @Composable
 fun ChipFilter(
-    modifier: Modifier = Modifier,
     title: String,
-    tint: Color = Color.Unspecified,
-    buttonStringResource: StringResource = Res.string.add_profile,
     items: List<String>,
     onItemsUpdated: (List<String>) -> Unit,
     onRemove: () -> Unit,
     startContent: @Composable () -> Unit,
+    modifier: Modifier = Modifier,
+    tint: Color = Color.Unspecified,
+    buttonStringResource: StringResource = Res.string.add_profile,
     endContent: @Composable () -> Unit,
 ) {
     StandardFilter(
@@ -317,11 +317,11 @@ fun ThresholdSlider(
 
 @Composable
 fun FilterTextChips(
-    modifier: Modifier = Modifier,
     selectTextSheetState: SelectTextSheetState,
-    buttonStringResource: StringResource = Res.string.add_item,
     onItemsUpdated: (List<String>) -> Unit,
     items: List<String>,
+    modifier: Modifier = Modifier,
+    buttonStringResource: StringResource = Res.string.add_item,
 ) {
     FilterTextChips(
         modifier = modifier,

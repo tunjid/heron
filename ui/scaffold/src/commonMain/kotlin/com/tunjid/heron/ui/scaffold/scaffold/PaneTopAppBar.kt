@@ -126,11 +126,11 @@ import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun PaneScaffoldState.RootDestinationTopAppBar(
+    onSignedInProfileClicked: (Profile, String) -> Unit,
     modifier: Modifier = Modifier,
     title: @Composable () -> Unit = {},
     actions: (@Composable RowScope.() -> Unit)? = null,
     transparencyFactor: () -> Float = { 0f },
-    onSignedInProfileClicked: (Profile, String) -> Unit,
     onLogoClicked: (() -> Unit)? = null,
 ) {
     val identityState = appScaffoldState.staticStates.identityState
@@ -428,12 +428,12 @@ private fun PaneScaffoldState.SwitchStatus(
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun PaneScaffoldState.SessionAvatar(
-    modifier: Modifier = Modifier,
     isLive: Boolean,
     profileAvatar: ImageUri?,
     profileDescription: String?,
     profileId: ProfileId,
     signedInProfileId: ProfileId?,
+    modifier: Modifier = Modifier,
     onLongClick: (() -> Unit)? = null,
     onClick: () -> Unit = {},
 ) {
@@ -593,8 +593,8 @@ internal fun PaneScaffoldState.NavigationIconBox(
 
 @Composable
 private fun PaneScaffoldState.NavigationIconPopoverButton(
-    modifier: Modifier = Modifier,
     icon: ImageVector,
+    modifier: Modifier = Modifier,
     popOverContent: @Composable (onClose: () -> Unit) -> Unit,
 ) {
     var expanded by remember { mutableStateOf(false) }
@@ -688,8 +688,8 @@ fun PaneScaffoldState.fullAppbarTransparency() = Float.NaN
 
 @Composable
 fun AppBarTitle(
-    modifier: Modifier = Modifier,
     title: String,
+    modifier: Modifier = Modifier,
 ) {
     Text(
         modifier = modifier,

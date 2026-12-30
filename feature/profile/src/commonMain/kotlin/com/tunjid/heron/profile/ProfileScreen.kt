@@ -809,11 +809,11 @@ private fun ProfileBio(
 
 @Composable
 private fun ProfileBanner(
-    modifier: Modifier = Modifier,
     paneScaffoldState: PaneScaffoldState,
     headerState: HeaderState,
     profile: Profile,
     avatarSharedElementKey: String,
+    modifier: Modifier = Modifier,
 ) = with(paneScaffoldState) {
     paneScaffoldState.UpdatedMovableStickySharedElementOf(
         sharedContentState = rememberSharedContentState(
@@ -1617,9 +1617,9 @@ private fun ProfileTimeline(
 
 @Composable
 private fun TimelinePresentationSelector(
-    modifier: Modifier = Modifier,
     page: Int,
     profileScreenStateHolders: List<ProfileScreenStateHolders>,
+    modifier: Modifier = Modifier,
 ) {
     val timeline by remember(page, profileScreenStateHolders) {
         derivedStateOf {

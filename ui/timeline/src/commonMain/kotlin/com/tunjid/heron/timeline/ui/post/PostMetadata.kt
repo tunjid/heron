@@ -172,11 +172,11 @@ internal fun PostMetadata(
 
 @Composable
 internal fun MetadataText(
-    modifier: Modifier = Modifier,
     count: Long,
     singularResource: StringResource,
     pluralResource: StringResource,
     textStyle: TextStyle,
+    modifier: Modifier = Modifier,
 ) {
     Row(
         modifier = modifier,
@@ -200,8 +200,8 @@ internal fun MetadataText(
 
 @Composable
 fun PostInteractionStatus(
-    modifier: Modifier = Modifier,
     preference: PostInteractionSettingsPreference?,
+    modifier: Modifier = Modifier,
 ) {
     PostInteractionStatus(
         modifier = modifier,
@@ -218,11 +218,11 @@ fun PostInteractionStatus(
 
 @Composable
 private fun PostInteractionStatus(
-    modifier: Modifier = Modifier,
     interactionStatus: PostInteractionStatus,
     iconSize: Dp,
     textColor: Color,
     textStyle: TextStyle,
+    modifier: Modifier = Modifier,
 ) {
     Row(
         modifier = modifier

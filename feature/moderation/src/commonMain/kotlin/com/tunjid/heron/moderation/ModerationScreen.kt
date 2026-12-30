@@ -328,9 +328,9 @@ private fun LazyListScope.moderationToolsMenuSection(
 
 @Composable
 private fun ElevatedItem(
-    modifier: Modifier = Modifier,
     shape: Shape,
     showDivider: Boolean,
+    modifier: Modifier = Modifier,
     onItemClicked: (() -> Unit)? = null,
     content: @Composable () -> Unit,
 ) {
@@ -362,8 +362,8 @@ private fun ElevatedItem(
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun SectionTitle(
-    modifier: Modifier = Modifier,
     title: String,
+    modifier: Modifier = Modifier,
 ) {
     Text(
         modifier = modifier
@@ -375,9 +375,9 @@ private fun SectionTitle(
 
 @Composable
 private fun ModerationItemRow(
-    modifier: Modifier = Modifier,
     title: String,
     icon: ImageVector,
+    modifier: Modifier = Modifier,
 ) {
     Row(
         modifier = modifier

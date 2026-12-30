@@ -192,10 +192,10 @@ private fun VideoUpload(
 
 @Composable
 private fun MediaUpload(
-    modifier: Modifier = Modifier,
     media: RestrictedFile.Media,
     removeMediaItem: (RestrictedFile.Media) -> Unit,
     onAltClicked: () -> Unit,
+    modifier: Modifier = Modifier,
     content: @Composable BoxScope.() -> Unit,
 ) {
     Box(

@@ -173,8 +173,8 @@ internal fun MediaOverlayBackground(
 
 @Composable
 internal fun MediaOverlayText(
-    modifier: Modifier = Modifier,
     text: String,
+    modifier: Modifier = Modifier,
 ) {
     MediaOverlayBackground(
         modifier = modifier,

@@ -70,9 +70,9 @@ import com.tunjid.heron.ui.shapes.Circle
 
 @Composable
 fun ProfileLinkIcon(
-    modifier: Modifier = Modifier,
     url: GenericUri,
     favicon: ImageUri?,
+    modifier: Modifier = Modifier,
 ) {
     val siteIcon = remember(url) {
         url.siteIcon()

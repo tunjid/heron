@@ -175,11 +175,11 @@ fun Comments(
     paneScaffoldState: PaneScaffoldState,
     state: CommentsState,
     postOptionsSheetState: PostOptionsSheetState,
-    modifier: Modifier = Modifier,
     comments: List<TimelineItem>,
     inputText: TextFieldValue,
     onTextChanged: (TextFieldValue) -> Unit,
     onSendReply: () -> Unit,
+    modifier: Modifier = Modifier,
     actions: (Action) -> Unit,
 ) {
     val commentSharedElementPrefix = rememberSaveable {

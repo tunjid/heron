@@ -203,9 +203,9 @@ internal fun BottomSheetItemCard(
 
 @Composable
 internal fun BottomSheetItemCardRow(
-    modifier: Modifier = Modifier,
     icon: ImageVector,
     text: String,
+    modifier: Modifier = Modifier,
     iconTint: Color = MaterialTheme.colorScheme.onSurfaceVariant,
     onClick: (() -> Unit)? = null,
 ) {

@@ -153,9 +153,9 @@ private fun MutedWordsBottomSheet(
 
 @Composable
 private fun MutedWordsContent(
-    modifier: Modifier = Modifier,
     sheetState: MutedWordsSheetState,
     state: MutedWordsState,
+    modifier: Modifier = Modifier,
     actions: (MutedWordsAction) -> Unit,
 ) {
     LazyColumn(
@@ -600,8 +600,8 @@ private fun EmptyState(
 
 @Composable
 private fun ErrorMessage(
-    modifier: Modifier = Modifier,
     error: String,
+    modifier: Modifier = Modifier,
 ) {
     Card(
         modifier = modifier.fillMaxWidth(),

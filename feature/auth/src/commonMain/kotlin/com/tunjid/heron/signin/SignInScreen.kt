@@ -206,10 +206,10 @@ internal fun SignInScreen(
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun LoadingIcon(
-    modifier: Modifier = Modifier,
     field: FormField,
     mostRecentSession: SessionSummary?,
     isResolvingServer: Boolean,
+    modifier: Modifier = Modifier,
 ) {
     Box(
         modifier = modifier

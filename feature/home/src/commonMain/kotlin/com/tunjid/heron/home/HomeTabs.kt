@@ -522,12 +522,12 @@ private fun CollapsedTabs(
 
 @Composable
 private fun TabsState.ExpandedTab(
-    modifier: Modifier = Modifier,
     editableTimelineState: EditableTimelineState,
     currentTimelines: List<Timeline.Home>,
     sharedTransitionScope: PaneTransitionScope,
     animatedContentScope: AnimatedContentScope,
     timeline: Timeline.Home,
+    modifier: Modifier = Modifier,
     isRunning: () -> Boolean,
 ) = with(sharedTransitionScope) {
     JiggleBox {
@@ -652,8 +652,8 @@ private fun TabsState.CollapsedTab(
 
 @Composable
 private fun DropTargetBox(
-    modifier: Modifier = Modifier,
     isHovered: Boolean,
+    modifier: Modifier = Modifier,
 ) {
     Box(
         modifier = modifier
@@ -680,8 +680,8 @@ private fun DropTargetBox(
 
 @Composable
 private fun SectionTitle(
-    modifier: Modifier = Modifier,
     title: String,
+    modifier: Modifier = Modifier,
 ) {
     Text(
         modifier = modifier

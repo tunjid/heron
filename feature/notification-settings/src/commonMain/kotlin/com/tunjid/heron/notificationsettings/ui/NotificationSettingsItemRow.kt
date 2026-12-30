@@ -127,10 +127,10 @@ internal fun <T> NotificationSettingsSelector(
 internal fun SettingsItemRow(
     title: String,
     icon: ImageVector,
-    modifier: Modifier = Modifier,
-    titleColor: Color = MaterialTheme.colorScheme.onSurface,
     showSecondaryContent: Boolean,
     secondary: @Composable () -> Unit,
+    modifier: Modifier = Modifier,
+    titleColor: Color = MaterialTheme.colorScheme.onSurface,
     trailing: @Composable RowScope.() -> Unit = {},
 ) {
     Row(

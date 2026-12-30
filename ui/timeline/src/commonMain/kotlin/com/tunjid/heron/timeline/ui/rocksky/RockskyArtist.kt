@@ -29,10 +29,10 @@ import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun RockskyArtist(
-    modifier: Modifier = Modifier,
     paneTransitionScope: PaneTransitionScope,
     sharedElementPrefix: String,
     artist: RockskyArtist,
+    modifier: Modifier = Modifier,
 ) = with(paneTransitionScope) {
     RecordLayout(
         modifier = modifier,
