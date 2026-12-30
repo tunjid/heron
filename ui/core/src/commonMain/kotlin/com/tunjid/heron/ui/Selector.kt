@@ -25,6 +25,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -68,7 +69,7 @@ class SelectorState<T>(
     internal var itemCenters by mutableStateOf(IntArray(0))
         private set
 
-    internal var trackTop by mutableStateOf(0)
+    internal var trackTop by mutableIntStateOf(0)
         private set
 
     internal fun itemNearestTrackOffset(

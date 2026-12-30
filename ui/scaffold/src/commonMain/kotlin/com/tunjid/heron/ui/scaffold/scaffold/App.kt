@@ -117,7 +117,9 @@ fun AppScaffold(
                     )
                 }
                 val windowSizeState = windowSizeAsState()
-                val windowWidthDpState = windowWidthDpAsState(windowSizeState)
+                val windowWidthDpState = windowWidthDpAsState(
+                    size = windowSizeState::value,
+                )
                 if (!sharedElementsCoordinatesSet()) return@SharedTransitionLayout
 
                 val saveableStateHolderNavEntryDecorator =
@@ -272,12 +274,12 @@ private fun windowSizeAsState(): State<IntSize> =
 
 @Composable
 private fun windowWidthDpAsState(
-    sizeState: State<IntSize>,
+    size: () -> IntSize,
 ): State<Dp> {
     val density = LocalDensity.current
     return rememberUpdatedState(
         with(density) {
-            sizeState.value.width.toDp()
+            size().width.toDp()
         },
     )
 }
