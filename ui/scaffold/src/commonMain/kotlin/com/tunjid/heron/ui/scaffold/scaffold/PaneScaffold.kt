@@ -541,7 +541,7 @@ fun PaneScaffoldState.PaneScaffold(
     SnackbarConsumptionEffect()
     SnackbarDisplayEffect(
         messages = snackBarMessages,
-        onMessageConsume = onConsumeSnackBarMessage,
+        onConsumeMessage = onConsumeSnackBarMessage,
     )
 }
 
@@ -565,7 +565,7 @@ fun PaneScaffoldState.PaneSnackbarHost(
 @Composable
 fun PaneScaffoldState.SnackbarDisplayEffect(
     messages: List<Memo>,
-    onMessageConsume: (Memo) -> Unit,
+    onConsumeMessage: (Memo) -> Unit,
 ) {
     val incomingState = remember {
         mutableStateOf(
@@ -575,7 +575,7 @@ fun PaneScaffoldState.SnackbarDisplayEffect(
             policy = referentialEqualityPolicy(),
         )
     }.apply { value = messages.firstOrNull() }
-    val onConsumedState = rememberUpdatedState(onMessageConsume)
+    val onConsumedState = rememberUpdatedState(onConsumeMessage)
 
     LaunchedEffect(this) {
         snapshotFlow { incomingState.value }

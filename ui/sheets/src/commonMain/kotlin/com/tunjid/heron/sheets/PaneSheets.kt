@@ -55,7 +55,7 @@ fun PaneScaffoldState.rememberMutedWordsSheetState(): MutedWordsSheetState {
     )
     SnackbarDisplayEffect(
         messages = sheetState.messages,
-        onMessageConsume = sheetState::onSnackbarMessageConsumed,
+        onConsumeMessage = sheetState::onSnackbarMessageConsumed,
     )
     return sheetState
 }
@@ -70,7 +70,7 @@ fun PaneScaffoldState.rememberPostOptionsSheetState(
     )
     SnackbarDisplayEffect(
         messages = sheetState.messages,
-        onMessageConsume = sheetState::onSnackbarMessageConsumed,
+        onConsumeMessage = sheetState::onSnackbarMessageConsumed,
     )
     return sheetState
 }
@@ -82,7 +82,7 @@ fun PaneScaffoldState.rememberTimelineThreadGateSheetState(): ThreadGateSheetSta
     )
     SnackbarDisplayEffect(
         messages = sheetState.messages,
-        onMessageConsume = sheetState::onSnackbarMessageConsumed,
+        onConsumeMessage = sheetState::onSnackbarMessageConsumed,
     )
     return sheetState
 }
@@ -130,7 +130,7 @@ fun PaneScaffoldState.rememberPostInteractionsSheetState(
     )
     SnackbarDisplayEffect(
         messages = sheetState.messages,
-        onMessageConsume = sheetState::onSnackbarMessageConsumed,
+        onConsumeMessage = sheetState::onSnackbarMessageConsumed,
     )
     return sheetState
 }
