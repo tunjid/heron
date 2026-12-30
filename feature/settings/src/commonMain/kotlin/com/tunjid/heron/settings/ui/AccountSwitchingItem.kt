@@ -149,9 +149,9 @@ private fun MultiSessionLayout(
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         val settingsItemRow = remember {
-            movableContentOf { modifier: Modifier ->
+            movableContentOf { itemModifier: Modifier ->
                 SettingsItem(
-                    modifier = modifier
+                    modifier = itemModifier
                         .settingsItemMinHeight(),
                     title = stringResource(Res.string.switch_account),
                     icon = HeronIcons.Regular.SwitchAccount,

@@ -22,6 +22,7 @@ import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -209,7 +210,9 @@ internal fun GeneralSearchResults(
                             PostSearchResults(
                                 timelineStateHolder = searchResultStateHolder,
                                 gridState = gridState,
-                                modifier = modifier,
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .padding(horizontal = 8.dp),
                                 presentation = resolvedPresentation,
                                 autoPlayTimelineVideos = state.preferences.local.autoPlayTimelineVideos,
                                 isActivePage = { pagerState.currentPage == page },
@@ -240,7 +243,9 @@ internal fun GeneralSearchResults(
                             ProfileSearchResults(
                                 stateHolder = searchResultStateHolder,
                                 listState = listState,
-                                modifier = modifier,
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .padding(horizontal = 8.dp),
                                 paneScaffoldState = paneScaffoldState,
                                 onProfileClick = onProfileClick,
                                 onViewerStateClick = {
@@ -260,7 +265,9 @@ internal fun GeneralSearchResults(
                             FeedSearchResults(
                                 stateHolder = searchResultStateHolder,
                                 listState = listState,
-                                modifier = modifier,
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .padding(horizontal = 8.dp),
                                 paneScaffoldState = paneScaffoldState,
                                 timelineRecordUrisToPinnedStatus = state.timelineRecordUrisToPinnedStatus,
                                 onFeedGeneratorClick = onFeedGeneratorClick,
@@ -279,7 +286,9 @@ internal fun GeneralSearchResults(
                             StarterPackSearchResults(
                                 stateHolder = searchResultStateHolder,
                                 listState = listState,
-                                modifier = modifier,
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .padding(horizontal = 8.dp),
                                 paneScaffoldState = paneScaffoldState,
                                 onStarterPackClick = onStarterPackClick,
                                 onListMemberClick = onListMemberClick,

@@ -598,7 +598,9 @@ private fun PaneScaffoldState.NavigationIconPopoverButton(
     popOverContent: @Composable (onClose: () -> Unit) -> Unit,
 ) {
     var expanded by remember { mutableStateOf(false) }
-    Box {
+    Box(
+        modifier = modifier,
+    ) {
         ElevatedCard(
             modifier = Modifier
                 .renderInSharedTransitionScopeOverlay(
@@ -617,7 +619,7 @@ private fun PaneScaffoldState.NavigationIconPopoverButton(
             ),
             content = {
                 Box(
-                    modifier = modifier
+                    modifier = Modifier
                         .size(20.dp),
                 ) {
                     Icon(

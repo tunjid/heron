@@ -147,7 +147,6 @@ internal fun EditProfileScreen(
             localFile = state.updatedBanner,
         )
         CollapsingHeaderLayout(
-            modifier = modifier,
             state = collapsingHeaderState,
             headerContent = {
                 EditProfileHeader(
