@@ -153,7 +153,6 @@ internal fun ComposeScreen(
             paneTransitionScope = paneScaffoldState,
             onPostTextChanged = { actions(Action.PostTextChanged(it)) },
             onMentionDetected = {
-                // Edits can't add mentions, so there's nothing to suggest.
                 if (!state.isEditing) actions(Action.SearchProfiles(it))
             },
             onRemoveUriClicked = {
