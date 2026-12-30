@@ -62,6 +62,14 @@ transaction, so it does no suspending lookups. `heron:entity-saver-shape` enforc
   `decrementRecommendationCount(recommendationUri)`; `EventDao.adjustRsvpCounts(eventUri, …)` and
   `decrementRsvpCounts(rsvpUri, …)`.
 
+## Migrations
+
+- **Label every `AutoMigration` in `AppDatabase.kt`** with a comment directly above it, briefly
+  saying what changed in the schema: `// Add index to ImageEntity and VideoEntity`. One line is
+  the norm. If later work on the same version adds to the change, update the comment.
+- **Mark manual migrations in the same list**, so the version sequence has no gaps:
+  `// Migration 45 - 46 is a manual migration`.
+
 ## Writes
 
 All writes go through the `WriteQueue` as a `Writable`.
