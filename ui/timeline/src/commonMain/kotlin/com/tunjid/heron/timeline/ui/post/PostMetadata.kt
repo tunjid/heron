@@ -51,9 +51,11 @@ import com.tunjid.heron.timeline.utilities.formatDate
 import com.tunjid.heron.timeline.utilities.formatTime
 import com.tunjid.heron.ui.icons.HeronIcons
 import com.tunjid.heron.ui.icons.regular.Block
+import com.tunjid.heron.ui.icons.regular.Edit
 import com.tunjid.heron.ui.icons.regular.Groups
 import com.tunjid.heron.ui.icons.regular.Public
 import heron.ui.timeline.generated.resources.Res
+import heron.ui.timeline.generated.resources.edited
 import heron.ui.timeline.generated.resources.like
 import heron.ui.timeline.generated.resources.likes
 import heron.ui.timeline.generated.resources.post_replies_all
@@ -71,6 +73,7 @@ import org.jetbrains.compose.resources.stringResource
 internal fun PostMetadata(
     modifier: Modifier = Modifier,
     time: Instant,
+    editedAt: Instant?,
     interactionStatus: PostInteractionStatus,
     postUri: PostUri,
     profileId: ProfileId,
@@ -96,6 +99,22 @@ internal fun PostMetadata(
                 text = "${time.formatDate()} • ${time.formatTime()}",
                 style = textStyle,
             )
+            if (editedAt != null) Row(
+                horizontalArrangement = Arrangement.spacedBy(2.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Icon(
+                    modifier = Modifier
+                        .size(12.dp),
+                    imageVector = HeronIcons.Regular.Edit,
+                    contentDescription = null,
+                    tint = textColor,
+                )
+                Text(
+                    text = stringResource(Res.string.edited),
+                    style = textStyle,
+                )
+            }
             PostInteractionStatus(
                 modifier = Modifier
                     .clickable {

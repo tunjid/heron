@@ -263,6 +263,7 @@ private fun AttributionContent(
                 PostHeadline(
                     now = data.now,
                     createdAt = data.createdAt,
+                    editedAt = data.post.editedAt,
                     author = data.post.author,
                     postId = data.post.cid,
                     sharedElementPrefix = data.sharedElementPrefix,
@@ -466,6 +467,7 @@ private fun EmbedContent(
         now = data.now,
         embed = data.post.embed,
         nativeEmbeddedRecord = data.post.nativeEmbeddedRecord,
+        embeddedRecordReference = data.post.record?.embeddedRecordReference,
         externalEmbeddedRecord = data.post.externalEmbeddedRecord,
         postUri = data.post.uri,
         isBlurred = data.mediaBlurred,
@@ -561,6 +563,7 @@ private fun MetadataContent(
                 vertical = 4.dp,
             ),
         time = data.post.createdAt,
+        editedAt = data.post.editedAt,
         interactionStatus = data.interactionStatus,
         postUri = data.post.uri,
         profileId = data.post.author.did,

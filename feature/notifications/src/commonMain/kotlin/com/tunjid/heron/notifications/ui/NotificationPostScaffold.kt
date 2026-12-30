@@ -188,6 +188,7 @@ private fun PostAttribution(
             PostHeadline(
                 now = now,
                 createdAt = createdAt,
+                editedAt = post.editedAt,
                 author = post.author,
                 postId = post.cid,
                 sharedElementPrefix = sharedElementPrefix,
