@@ -84,6 +84,14 @@ android {
                 "proguard-rules.pro",
             )
         }
+        // The convention plugin creates staging with initWith(release) before the
+        // proguardFiles above are set, so staging needs them declared too.
+        getByName("staging") {
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro",
+            )
+        }
     }
 }
 
