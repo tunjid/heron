@@ -174,10 +174,13 @@ inline fun FormField(
 }
 
 @Composable
-fun FormField.LeadingIcon() {
+fun FormField.LeadingIcon(
+    modifier: Modifier = Modifier,
+) {
     leadingIcon?.let {
         Icon(
-            modifier = LeadingIconSizeModifier,
+            modifier = modifier
+                .then(LeadingIconSizeModifier),
             imageVector = it,
             contentDescription = contentDescription?.message,
         )

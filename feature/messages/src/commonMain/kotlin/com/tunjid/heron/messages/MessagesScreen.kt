@@ -239,7 +239,7 @@ fun Conversation(
 }
 
 @Composable
-fun ConversationMembers(
+private fun ConversationMembers(
     paneScaffoldState: PaneScaffoldState,
     conversationId: ConversationId,
     members: List<Profile>,

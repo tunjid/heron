@@ -106,8 +106,10 @@ inline fun Label(
 @Composable
 fun LabelText(
     text: String,
+    modifier: Modifier = Modifier,
 ) {
     Text(
+        modifier = modifier,
         text = text,
         overflow = TextOverflow.Ellipsis,
         maxLines = 1,

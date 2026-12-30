@@ -190,7 +190,7 @@ fun PostTextLimit(
 }
 
 @Composable
-fun TextCircularProgress(
+internal fun TextCircularProgress(
     byteCount: Int,
     characterLimit: Int,
 ) {

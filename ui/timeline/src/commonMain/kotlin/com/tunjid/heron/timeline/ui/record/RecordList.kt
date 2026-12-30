@@ -93,6 +93,7 @@ inline fun <reified T : Record, State : TilingState<out CursorQuery, T>> RecordL
     collectionStateHolder: ActionSuspendingStateMutator<TilingState.Action, State>,
     prefersCompactBottomNav: Boolean,
     crossinline itemKey: (T) -> Any,
+    modifier: Modifier = Modifier,
     emptyTitleRes: StringResource = T::class.emptyTitleRes,
     emptyDescriptionRes: StringResource = T::class.emptyDescriptionRes,
     emptyIcon: ImageVector = T::class.emptyIcon,
@@ -106,7 +107,7 @@ inline fun <reified T : Record, State : TilingState<out CursorQuery, T>> RecordL
     }
 
     LazyColumn(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxSize(),
         state = listState,
         contentPadding = UiTokens.bottomNavAndInsetPaddingValues(

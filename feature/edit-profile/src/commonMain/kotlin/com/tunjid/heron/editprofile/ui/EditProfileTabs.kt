@@ -36,7 +36,7 @@ import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
-fun rememberEditProfileTabs(
+internal fun rememberEditProfileTabs(
     tabs: List<EditProfileScreenTabs>,
 ) = tabs.map {
     Tab(title = stringResource(it.stringResource), hasUpdate = false)

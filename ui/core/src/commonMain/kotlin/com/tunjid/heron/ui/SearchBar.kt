@@ -51,12 +51,13 @@ import org.jetbrains.compose.resources.stringResource
 fun SearchBar(
     searchQuery: String,
     onQueryChange: (String) -> Unit,
+    onQueryConfirm: () -> Unit,
+    modifier: Modifier = Modifier,
     searchHint: String = stringResource(Res.string.search),
     focusRequester: FocusRequester? = null,
-    onQueryConfirm: () -> Unit,
 ) {
     Box(
-        modifier = Modifier
+        modifier = modifier
             .padding(
                 horizontal = 8.dp,
             )
