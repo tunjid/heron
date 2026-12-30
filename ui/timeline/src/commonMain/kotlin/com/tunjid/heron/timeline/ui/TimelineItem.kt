@@ -162,6 +162,7 @@ fun Timeline(
     }
 }
 
+@Suppress("ktlint:compose:content-slot-reused")
 @Composable
 fun TimelineCard(
     item: TimelineItem,

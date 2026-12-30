@@ -40,6 +40,7 @@ import com.tunjid.treenav.compose.threepane.threePaneEntry
 import com.tunjid.treenav.strings.Route
 import kotlin.reflect.KClass
 
+@Suppress("ktlint:compose:modifier-missing-check")
 @Composable
 fun RoutePreview(
     route: Route,
