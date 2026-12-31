@@ -14,7 +14,6 @@
  *    limitations under the License.
  */
 
-
 package com.tunjid.heron.compose
 
 import com.tunjid.heron.data.core.models.Embed
