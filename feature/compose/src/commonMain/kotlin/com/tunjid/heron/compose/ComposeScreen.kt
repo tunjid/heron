@@ -55,6 +55,8 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
+import com.tunjid.heron.compose.ui.MediaAltTextSheetState
+import com.tunjid.heron.compose.ui.MediaAltTextSheetState.Companion.rememberMediaAltTextSheetState
 import com.tunjid.heron.compose.ui.MediaUploadItems
 import com.tunjid.heron.data.core.models.AppliedLabels
 import com.tunjid.heron.data.core.models.FeedGenerator
@@ -123,6 +125,15 @@ internal fun ComposeScreen(
     actions: (Action) -> Unit,
 ) {
     val scrollState = rememberScrollState()
+    val altTextSheetState = rememberMediaAltTextSheetState(
+        onAltTextSaved = { target, altText ->
+            when (target) {
+                is MediaAltTextSheetState.Target.Upload -> actions(
+                    Action.EditMedia.UpdateMedia(target.media.withAltText(altText)),
+                )
+            }
+        },
+    )
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -169,8 +180,10 @@ internal fun ComposeScreen(
             removeMediaItem = { item ->
                 actions(Action.EditMedia.RemoveMedia(item))
             },
-            onMediaItemUpdate = { item ->
-                actions(Action.EditMedia.UpdateMedia(item))
+            onAltClick = { item ->
+                altTextSheetState.editAltText(
+                    target = MediaAltTextSheetState.Target.Upload(item),
+                )
             },
         )
         (state.postType as? Post.Create.Edit)?.let { edit ->
@@ -233,7 +246,7 @@ private fun Post(
     onRemoveUriClick: (Uri) -> Unit,
     onUriDetect: (String) -> Unit,
     removeMediaItem: (RestrictedFile.Media) -> Unit,
-    onMediaItemUpdate: (RestrictedFile.Media) -> Unit,
+    onAltClick: (RestrictedFile.Media) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(
@@ -273,7 +286,7 @@ private fun Post(
             photos = photos,
             video = video,
             removeMediaItem = removeMediaItem,
-            onMediaItemUpdate = onMediaItemUpdate,
+            onAltClick = onAltClick,
         )
 
         if (photos.isEmpty() && video == null) {
