@@ -74,9 +74,16 @@ internal fun MediaUploadItems(
     onMediaItemUpdate: (RestrictedFile.Media) -> Unit,
     modifier: Modifier = Modifier,
 ) = LookaheadScope {
-    val altTextSheetState = rememberMediaAltTextSheetState(
-        onMediaItemUpdate = onMediaItemUpdate,
-    )
+    val altTextSheetState = rememberMediaAltTextSheetState()
+    val editAltText = { media: RestrictedFile.Media ->
+        altTextSheetState.editAltText(
+            preview = media.altTextPreview(),
+            altText = media.altText.orEmpty(),
+            onAltTextSaved = { altText ->
+                onMediaItemUpdate(media.withAltText(altText))
+            },
+        )
+    }
     Box(modifier = modifier) {
         val itemSum = photos.size + if (video == null) 0 else 1
         if (video != null) VideoUpload(
@@ -85,7 +92,7 @@ internal fun MediaUploadItems(
                 .aspectRatio(1f),
             video = video,
             removeMediaItem = removeMediaItem,
-            onAltClick = { altTextSheetState.editAltText(video) },
+            onAltClick = { editAltText(video) },
         )
         else FlowRow(
             modifier = Modifier
@@ -107,7 +114,7 @@ internal fun MediaUploadItems(
                             ),
                         photo = it,
                         removeMediaItem = removeMediaItem,
-                        onAltClick = { altTextSheetState.editAltText(it) },
+                        onAltClick = { editAltText(it) },
                     )
                 }
             }

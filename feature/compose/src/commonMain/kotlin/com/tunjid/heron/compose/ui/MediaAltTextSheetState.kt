@@ -65,28 +65,49 @@ import heron.ui.core.generated.resources.save
 import kotlinx.coroutines.flow.first
 import org.jetbrains.compose.resources.stringResource
 
+internal sealed class AltTextPreview {
+    data class Image(
+        val args: ImageArgs,
+    ) : AltTextPreview()
+
+    data class Video(
+        val url: String?,
+        val thumbnail: String?,
+    ) : AltTextPreview()
+}
+
 @Stable
 class MediaAltTextSheetState(
     scope: BottomSheetScope,
 ) : BottomSheetState(scope) {
-    internal var media by mutableStateOf<RestrictedFile.Media?>(null)
+    internal var target by mutableStateOf<Target?>(null)
 
     override fun onHidden() {
-        media = null
+        target = null
     }
 
-    fun editAltText(
-        media: RestrictedFile.Media,
+    internal fun editAltText(
+        preview: AltTextPreview,
+        altText: String,
+        onAltTextSaved: (String) -> Unit,
     ) {
-        this.media = media
+        target = Target(
+            preview = preview,
+            altText = altText,
+            onAltTextSaved = onAltTextSaved,
+        )
         show()
     }
 
+    internal class Target(
+        val preview: AltTextPreview,
+        val altText: String,
+        val onAltTextSaved: (String) -> Unit,
+    )
+
     companion object {
         @Composable
-        fun rememberMediaAltTextSheetState(
-            onMediaItemUpdate: (RestrictedFile.Media) -> Unit,
-        ): MediaAltTextSheetState {
+        fun rememberMediaAltTextSheetState(): MediaAltTextSheetState {
             val state = rememberBottomSheetState {
                 MediaAltTextSheetState(
                     scope = it,
@@ -95,7 +116,6 @@ class MediaAltTextSheetState(
 
             MediaAltTextBottomSheet(
                 state = state,
-                onMediaItemUpdate = onMediaItemUpdate,
             )
 
             return state
@@ -103,20 +123,29 @@ class MediaAltTextSheetState(
     }
 }
 
+internal fun RestrictedFile.Media.altTextPreview(): AltTextPreview = when (this) {
+    is RestrictedFile.Media.Photo -> AltTextPreview.Image(
+        args = ImageArgs(
+            item = this,
+            contentDescription = null,
+            contentScale = ContentScale.Crop,
+            shape = MediaUploadItemShape,
+        ),
+    )
+    is RestrictedFile.Media.Video -> AltTextPreview.Video(
+        url = path,
+        thumbnail = null,
+    )
+}
+
 @Composable
 private fun MediaAltTextBottomSheet(
     state: MediaAltTextSheetState,
-    onMediaItemUpdate: (RestrictedFile.Media) -> Unit,
 ) {
-    val media = state.media
-    if (media != null) state.ModalBottomSheet {
-        var altText by remember(media) {
-            mutableStateOf(
-                when (media) {
-                    is RestrictedFile.Media.Photo -> media.altText
-                    is RestrictedFile.Media.Video -> media.altText
-                } ?: "",
-            )
+    val target = state.target
+    if (target != null) state.ModalBottomSheet {
+        var altText by remember(target) {
+            mutableStateOf(target.altText)
         }
         Column(
             modifier = Modifier
@@ -130,30 +159,25 @@ private fun MediaAltTextBottomSheet(
                 style = MaterialTheme.typography.titleLarge,
             )
 
-            when (media) {
-                is RestrictedFile.Media.Photo -> {
+            when (val preview = target.preview) {
+                is AltTextPreview.Image -> {
                     AsyncImage(
                         modifier = Modifier
                             .fillMaxWidth()
                             .heightIn(max = 200.dp)
                             .background(MaterialTheme.colorScheme.surfaceContainer),
                         state = rememberUpdatedImageState(
-                            args = ImageArgs(
-                                item = media,
-                                contentDescription = null,
-                                contentScale = ContentScale.Crop,
-                                shape = MediaUploadItemShape,
-                            ),
+                            args = preview.args,
                         ),
                     )
                 }
-                is RestrictedFile.Media.Video -> {
-                    media.path?.let { videoPath ->
+                is AltTextPreview.Video -> {
+                    preview.url?.let { videoPath ->
                         val videoPlayerController = LocalVideoPlayerController.current
                         val videoPlayerState =
                             videoPlayerController.rememberUpdatedVideoPlayerState(
                                 videoUrl = videoPath,
-                                thumbnail = null,
+                                thumbnail = preview.thumbnail,
                                 shape = MediaUploadItemShape,
                             )
                         VideoPlayer(
@@ -162,7 +186,7 @@ private fun MediaAltTextBottomSheet(
                                 .heightIn(max = 200.dp),
                             state = videoPlayerState,
                         )
-                        LaunchedEffect(media) {
+                        LaunchedEffect(preview) {
                             videoPlayerController.play(videoPath)
                             snapshotFlow { videoPlayerState.hasRenderedFirstFrame }
                                 .first(true::equals)
@@ -203,7 +227,7 @@ private fun MediaAltTextBottomSheet(
                 modifier = Modifier
                     .fillMaxWidth(),
                 onClick = {
-                    onMediaItemUpdate(media.withAltText(altText))
+                    target.onAltTextSaved(altText)
                     state.hide()
                 },
             ) {
