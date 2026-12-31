@@ -44,6 +44,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
+import com.tunjid.heron.data.core.models.Image
+import com.tunjid.heron.data.core.models.MediaItem
+import com.tunjid.heron.data.core.models.Video
 import com.tunjid.heron.data.files.RestrictedFile
 import com.tunjid.heron.media.images.AsyncImage
 import com.tunjid.heron.media.images.ImageArgs
@@ -86,6 +89,12 @@ class MediaAltTextSheetState(
         data class Upload(
             val media: RestrictedFile.Media,
         ) : Target
+
+        data class Published(
+            val index: Int,
+            val item: MediaItem,
+            val altText: String,
+        ) : Target
     }
 
     companion object {
@@ -119,8 +128,9 @@ private fun MediaAltTextBottomSheet(
         var altText by remember(target) {
             mutableStateOf(
                 when (target) {
-                    is MediaAltTextSheetState.Target.Upload -> target.media.altText
-                }.orEmpty(),
+                    is MediaAltTextSheetState.Target.Upload -> target.media.altText.orEmpty()
+                    is MediaAltTextSheetState.Target.Published -> target.altText
+                },
             )
         }
         Column(
@@ -136,9 +146,37 @@ private fun MediaAltTextBottomSheet(
             )
 
             when (target) {
-                is MediaAltTextSheetState.Target.Upload -> UploadPreview(
-                    media = target.media,
-                )
+                is MediaAltTextSheetState.Target.Upload -> when (val media = target.media) {
+                    is RestrictedFile.Media.Photo -> ImagePreview(
+                        args = ImageArgs(
+                            item = media,
+                            contentDescription = null,
+                            contentScale = ContentScale.Crop,
+                            shape = MediaUploadItemShape,
+                        ),
+                    )
+                    is RestrictedFile.Media.Video -> media.path?.let { path ->
+                        VideoPreview(
+                            videoUrl = path,
+                            thumbnail = null,
+                        )
+                    }
+                }
+                is MediaAltTextSheetState.Target.Published -> when (val item = target.item) {
+                    is Image -> ImagePreview(
+                        args = ImageArgs(
+                            url = item.fullsize.uri,
+                            thumbnailUrl = item.thumb.uri,
+                            contentDescription = null,
+                            contentScale = ContentScale.Crop,
+                            shape = MediaUploadItemShape,
+                        ),
+                    )
+                    is Video -> VideoPreview(
+                        videoUrl = item.playlist.uri,
+                        thumbnail = item.thumbnail?.uri,
+                    )
+                }
             }
 
             Row(
@@ -185,49 +223,42 @@ private fun MediaAltTextBottomSheet(
 }
 
 @Composable
-private fun UploadPreview(
-    media: RestrictedFile.Media,
+private fun ImagePreview(
+    args: ImageArgs,
 ) {
-    when (media) {
-        is RestrictedFile.Media.Photo -> {
-            AsyncImage(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .heightIn(max = 200.dp)
-                    .background(MaterialTheme.colorScheme.surfaceContainer),
-                state = rememberUpdatedImageState(
-                    args = ImageArgs(
-                        item = media,
-                        contentDescription = null,
-                        contentScale = ContentScale.Crop,
-                        shape = MediaUploadItemShape,
-                    ),
-                ),
-            )
-        }
-        is RestrictedFile.Media.Video -> {
-            media.path?.let { videoPath ->
-                val videoPlayerController = LocalVideoPlayerController.current
-                val videoPlayerState =
-                    videoPlayerController.rememberUpdatedVideoPlayerState(
-                        videoUrl = videoPath,
-                        thumbnail = null,
-                        shape = MediaUploadItemShape,
-                    )
-                VideoPlayer(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .heightIn(max = 200.dp),
-                    state = videoPlayerState,
-                )
-                LaunchedEffect(media) {
-                    videoPlayerController.play(videoPath)
-                    snapshotFlow { videoPlayerState.hasRenderedFirstFrame }
-                        .first(true::equals)
-                    videoPlayerController.pauseActiveVideo()
-                }
-            }
-        }
+    AsyncImage(
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(max = 200.dp)
+            .background(MaterialTheme.colorScheme.surfaceContainer),
+        state = rememberUpdatedImageState(
+            args = args,
+        ),
+    )
+}
+
+@Composable
+private fun VideoPreview(
+    videoUrl: String,
+    thumbnail: String?,
+) {
+    val videoPlayerController = LocalVideoPlayerController.current
+    val videoPlayerState = videoPlayerController.rememberUpdatedVideoPlayerState(
+        videoUrl = videoUrl,
+        thumbnail = thumbnail,
+        shape = MediaUploadItemShape,
+    )
+    VideoPlayer(
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(max = 200.dp),
+        state = videoPlayerState,
+    )
+    LaunchedEffect(videoUrl) {
+        videoPlayerController.play(videoUrl)
+        snapshotFlow { videoPlayerState.hasRenderedFirstFrame }
+            .first(true::equals)
+        videoPlayerController.pauseActiveVideo()
     }
 }
 

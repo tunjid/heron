@@ -58,17 +58,20 @@ import androidx.compose.ui.unit.dp
 import com.tunjid.heron.compose.ui.MediaAltTextSheetState
 import com.tunjid.heron.compose.ui.MediaAltTextSheetState.Companion.rememberMediaAltTextSheetState
 import com.tunjid.heron.compose.ui.MediaUploadItems
+import com.tunjid.heron.compose.ui.PublishedMediaItems
 import com.tunjid.heron.data.core.models.AppliedLabels
 import com.tunjid.heron.data.core.models.FeedGenerator
 import com.tunjid.heron.data.core.models.FeedList
 import com.tunjid.heron.data.core.models.Labeler
 import com.tunjid.heron.data.core.models.LinkPreview
 import com.tunjid.heron.data.core.models.LinkTarget
+import com.tunjid.heron.data.core.models.MediaList
 import com.tunjid.heron.data.core.models.Post
 import com.tunjid.heron.data.core.models.Profile
 import com.tunjid.heron.data.core.models.Record
 import com.tunjid.heron.data.core.models.StarterPack
 import com.tunjid.heron.data.core.models.Timeline
+import com.tunjid.heron.data.core.models.Video
 import com.tunjid.heron.data.core.models.contentDescription
 import com.tunjid.heron.data.core.models.externalEmbeddedRecord
 import com.tunjid.heron.data.core.models.nativeEmbeddedRecord
@@ -131,6 +134,12 @@ internal fun ComposeScreen(
                 is MediaAltTextSheetState.Target.Upload -> actions(
                     Action.EditMedia.UpdateMedia(target.media.withAltText(altText)),
                 )
+                is MediaAltTextSheetState.Target.Published -> actions(
+                    Action.EditAltText(
+                        index = target.index,
+                        altText = altText,
+                    ),
+                )
             }
         },
     )
@@ -187,6 +196,21 @@ internal fun ComposeScreen(
             },
         )
         (state.postType as? Post.Create.Edit)?.let { edit ->
+            val mediaItems = edit.mediaItems
+            if (mediaItems.isNotEmpty()) PublishedMediaItems(
+                modifier = Modifier
+                    .padding(horizontal = 16.dp),
+                items = mediaItems,
+                onAltClick = { index ->
+                    altTextSheetState.editAltText(
+                        target = MediaAltTextSheetState.Target.Published(
+                            index = index,
+                            item = mediaItems[index],
+                            altText = edit.altText(index = index),
+                        ),
+                    )
+                },
+            )
             EditedPostEmbed(
                 modifier = Modifier
                     .padding(horizontal = 16.dp),
@@ -535,11 +559,12 @@ private fun EditedPostEmbed(
     paneTransitionScope: PaneTransitionScope,
     modifier: Modifier = Modifier,
 ) {
-    if (post.embed == null && post.nativeEmbeddedRecord == null) return
+    val embed = post.embed.takeUnless { it is MediaList || it is Video }
+    if (embed == null && post.nativeEmbeddedRecord == null) return
     PostEmbed(
         modifier = modifier,
         now = remember { Clock.System.now() },
-        embed = post.embed,
+        embed = embed,
         nativeEmbeddedRecord = post.nativeEmbeddedRecord,
         embeddedRecordReference = post.record?.embeddedRecordReference,
         externalEmbeddedRecord = post.externalEmbeddedRecord,
