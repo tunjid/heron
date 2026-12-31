@@ -126,7 +126,7 @@ internal fun ComposeScreen(
 ) {
     val scrollState = rememberScrollState()
     val altTextSheetState = rememberMediaAltTextSheetState(
-        onAltTextSaved = { target, altText ->
+        onAltTextSave = { target, altText ->
             when (target) {
                 is MediaAltTextSheetState.Target.Upload -> actions(
                     Action.EditMedia.UpdateMedia(target.media.withAltText(altText)),

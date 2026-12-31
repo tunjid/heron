@@ -91,7 +91,7 @@ class MediaAltTextSheetState(
     companion object {
         @Composable
         internal fun rememberMediaAltTextSheetState(
-            onAltTextSaved: (target: Target, altText: String) -> Unit,
+            onAltTextSave: (target: Target, altText: String) -> Unit,
         ): MediaAltTextSheetState {
             val state = rememberBottomSheetState {
                 MediaAltTextSheetState(
@@ -101,7 +101,7 @@ class MediaAltTextSheetState(
 
             MediaAltTextBottomSheet(
                 state = state,
-                onAltTextSaved = onAltTextSaved,
+                onAltTextSave = onAltTextSave,
             )
 
             return state
@@ -112,7 +112,7 @@ class MediaAltTextSheetState(
 @Composable
 private fun MediaAltTextBottomSheet(
     state: MediaAltTextSheetState,
-    onAltTextSaved: (target: MediaAltTextSheetState.Target, altText: String) -> Unit,
+    onAltTextSave: (target: MediaAltTextSheetState.Target, altText: String) -> Unit,
 ) {
     val target = state.target
     if (target != null) state.ModalBottomSheet {
@@ -172,7 +172,7 @@ private fun MediaAltTextBottomSheet(
                 modifier = Modifier
                     .fillMaxWidth(),
                 onClick = {
-                    onAltTextSaved(target, altText)
+                    onAltTextSave(target, altText)
                     state.hide()
                 },
             ) {
