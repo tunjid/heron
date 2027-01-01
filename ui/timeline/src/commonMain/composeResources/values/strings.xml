@@ -54,6 +54,11 @@
     <string name="quote_post">quote post</string>
     <string name="delete_post">Delete post</string>
     <string name="edited">Edited</string>
+    <string name="edit_history">Edit history</string>
+    <string name="edit_history_current">Current</string>
+    <string name="edit_history_original">Original</string>
+    <string name="edit_history_unavailable">Couldn't load the edit history</string>
+    <string name="edit_history_alt_text">Alt text: %1$s</string>
     <string name="edited_after_quoted">Post was edited after being quoted</string>
     <string name="edit_post_time_left">Edit post (%1$s left)</string>
     <string name="delete_post_prompt">Are you sure you want to delete this post?</string>

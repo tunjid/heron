@@ -34,6 +34,9 @@ import com.tunjid.heron.sheets.postinteractions.PostInteractionsStateHolder
 import com.tunjid.heron.sheets.postoptions.PostOptionsAction
 import com.tunjid.heron.sheets.postoptions.PostOptionsState
 import com.tunjid.heron.sheets.postoptions.PostOptionsStateHolder
+import com.tunjid.heron.sheets.postversions.PostVersionsAction
+import com.tunjid.heron.sheets.postversions.PostVersionsState
+import com.tunjid.heron.sheets.postversions.PostVersionsStateHolder
 import com.tunjid.heron.sheets.profile.ProfileSearchAction
 import com.tunjid.heron.sheets.profile.ProfileSearchState
 import com.tunjid.heron.sheets.profile.ProfileSearchStateHolder
@@ -109,6 +112,12 @@ fun stubSheetStateHolder(
             InferenceStateHolder,
             ActionSuspendingStateMutator<InferenceAction, InferenceState>
             by InferenceState.Immutable().asNoOpActionSuspendingStateMutator() {}
+
+    PostVersionsStateHolder::class ->
+        object :
+            PostVersionsStateHolder,
+            ActionSuspendingStateMutator<PostVersionsAction, PostVersionsState>
+            by PostVersionsState.Immutable().asNoOpActionSuspendingStateMutator() {}
 
     ProfileSearchStateHolder::class ->
         object :
