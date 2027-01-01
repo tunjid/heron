@@ -49,6 +49,9 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.tunjid.heron.data.core.models.Image
+import com.tunjid.heron.data.core.models.MediaItem
+import com.tunjid.heron.data.core.models.Video
 import com.tunjid.heron.data.files.RestrictedFile
 import com.tunjid.heron.media.images.AsyncImage
 import com.tunjid.heron.media.images.ImageArgs
@@ -212,37 +215,104 @@ private fun MediaUpload(
             imageVector = HeronIcons.Regular.DoNotDisturbOn,
             contentDescription = stringResource(Res.string.remove_media),
         )
-        val addAltTextContentDescription = stringResource(Res.string.alt_text_add)
-        Row(
+        AltTextButton(
             modifier = Modifier
-                .align(Alignment.BottomEnd)
-                .offset(x = (-8).dp, y = (-8).dp)
-                .background(
-                    color = Color.Black.copy(alpha = 0.6f),
-                    shape = CircleShape,
-                )
-                .padding(horizontal = 8.dp)
-                .height(32.dp)
-                .clip(CircleShape)
-                .semantics { contentDescription = addAltTextContentDescription }
-                .clickable { onAltClick() },
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(1.dp),
-        ) {
-            Icon(
+                .align(Alignment.BottomEnd),
+            onClick = onAltClick,
+        )
+    }
+}
+
+@Composable
+internal fun PublishedMediaItems(
+    items: List<MediaItem>,
+    onAltClick: (index: Int) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    FlowRow(
+        modifier = modifier
+            .fillMaxWidth(if (items.size < 2) 0.6f else 1f),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+        maxItemsInEachRow = MaxItemsInRow,
+    ) {
+        items.forEachIndexed { index, item ->
+            Box(
                 modifier = Modifier
-                    .size(16.dp),
-                imageVector = HeronIcons.Regular.Add,
-                contentDescription = null,
-            )
-            Text(
-                modifier = Modifier,
-                text = AltTextSymbol,
-                style = MaterialTheme.typography.labelMedium,
-                fontWeight = FontWeight.Bold,
-                color = Color.White,
+                    .weight(1f)
+                    .aspectRatio(
+                        ratio = 1f,
+                        matchHeightConstraintsFirst = true,
+                    ),
+            ) {
+                AsyncImage(
+                    modifier = Modifier
+                        .matchParentSize(),
+                    args = ImageArgs(
+                        url = when (item) {
+                            is Image -> item.thumb.uri
+                            is Video -> item.thumbnail?.uri
+                        },
+                        contentDescription = null,
+                        contentScale = ContentScale.Crop,
+                        shape = MediaUploadItemShape,
+                    ),
+                )
+                AltTextButton(
+                    modifier = Modifier
+                        .align(Alignment.BottomEnd),
+                    onClick = { onAltClick(index) },
+                )
+            }
+        }
+        val remainder = items.size % MaxItemsInRow
+        if (items.size > MaxItemsInRow && remainder != 0) repeat(MaxItemsInRow - remainder) {
+            Box(
+                modifier = Modifier
+                    .weight(1f)
+                    .aspectRatio(
+                        ratio = 1f,
+                        matchHeightConstraintsFirst = true,
+                    ),
             )
         }
+    }
+}
+
+@Composable
+private fun AltTextButton(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val addAltTextContentDescription = stringResource(Res.string.alt_text_add)
+    Row(
+        modifier = modifier
+            .offset(x = (-8).dp, y = (-8).dp)
+            .background(
+                color = Color.Black.copy(alpha = 0.6f),
+                shape = CircleShape,
+            )
+            .padding(horizontal = 8.dp)
+            .height(32.dp)
+            .clip(CircleShape)
+            .semantics { contentDescription = addAltTextContentDescription }
+            .clickable { onClick() },
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(1.dp),
+    ) {
+        Icon(
+            modifier = Modifier
+                .size(16.dp),
+            imageVector = HeronIcons.Regular.Add,
+            contentDescription = null,
+        )
+        Text(
+            modifier = Modifier,
+            text = AltTextSymbol,
+            style = MaterialTheme.typography.labelMedium,
+            fontWeight = FontWeight.Bold,
+            color = Color.White,
+        )
     }
 }
 

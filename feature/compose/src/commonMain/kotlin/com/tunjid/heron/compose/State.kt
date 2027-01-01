@@ -24,12 +24,16 @@ import com.tunjid.heron.compose.di.ComposeRequest
 import com.tunjid.heron.compose.di.composeRequest
 import com.tunjid.heron.data.core.models.Event
 import com.tunjid.heron.data.core.models.Gif
+import com.tunjid.heron.data.core.models.Image
 import com.tunjid.heron.data.core.models.Link
 import com.tunjid.heron.data.core.models.LinkPreview
+import com.tunjid.heron.data.core.models.MediaItem
+import com.tunjid.heron.data.core.models.MediaList
 import com.tunjid.heron.data.core.models.Post
 import com.tunjid.heron.data.core.models.PostInteractionSettingsPreference
 import com.tunjid.heron.data.core.models.Profile
 import com.tunjid.heron.data.core.models.Record
+import com.tunjid.heron.data.core.models.Video
 import com.tunjid.heron.data.core.models.asEmbeddedGifOrNull
 import com.tunjid.heron.data.core.types.DraftId
 import com.tunjid.heron.data.core.types.ProfileId
@@ -138,6 +142,31 @@ interface State {
 val State.isEditing
     get() = postType is Post.Create.Edit
 
+internal val Post.Create.Edit.mediaItems: List<MediaItem>
+    get() = when (val embed = post.embed) {
+        is MediaList -> embed.media
+        is Video -> listOf(embed)
+        else -> emptyList()
+    }
+
+internal fun Post.Create.Edit.altText(
+    index: Int,
+): String = altTexts.getOrNull(index) ?: when (val item = mediaItems.getOrNull(index)) {
+    is Image -> item.alt
+    is Video -> item.alt.orEmpty()
+    null -> ""
+}
+
+internal fun Post.Create.Edit.withAltText(
+    index: Int,
+    altText: String,
+): Post.Create.Edit = copy(
+    altTexts = mediaItems.indices.map { itemIndex ->
+        if (itemIndex == index) altText
+        else altText(index = itemIndex)
+    },
+)
+
 val State.canDraft
     get() = postType !is Post.Create.Reply && postType !is Post.Create.Quote && !isEditing
 
@@ -216,6 +245,11 @@ sealed class Action(val key: String) {
     data class UpdateInteractionSettings(
         val interactionSettingsPreference: PostInteractionSettingsPreference?,
     ) : Action("UpdateInteractionSettings")
+
+    data class EditAltText(
+        val index: Int,
+        val altText: String,
+    ) : Action("EditAltText")
 
     data class SnackbarDismissed(
         val message: Memo,

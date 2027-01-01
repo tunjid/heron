@@ -179,6 +179,9 @@ class ActualComposeViewModel(
                         is Action.SetPostLanguages -> action.flow.launchPostLanguageMutations(
                             state = state,
                         )
+                        is Action.EditAltText -> action.flow.launchEditAltTextMutations(
+                            state = state,
+                        )
                         is Action.SnackbarDismissed -> action.flow.launchSnackbarDismissalMutations(
                             state = state,
                         )
@@ -389,6 +392,17 @@ private fun Flow<Action.SetPostLanguages>.launchPostLanguageMutations(
 ) = launchedCollect { action ->
     state.postLanguages = action.languages
     state.languagesManuallySet = true
+}
+
+context(productionScope: CoroutineScope)
+private fun Flow<Action.EditAltText>.launchEditAltTextMutations(
+    state: State.Mutable,
+) = launchedCollect { action ->
+    val edit = state.postType as? Post.Create.Edit ?: return@launchedCollect
+    state.postType = edit.withAltText(
+        index = action.index,
+        altText = action.altText,
+    )
 }
 
 context(productionScope: CoroutineScope)
