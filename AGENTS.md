@@ -83,6 +83,22 @@ error with a clear message — *building the feature is the test*. The three pla
 Don't edit `AppGraph`, `AppNavigationGraph` or `EntryPoint.kt`; the `@ContributesTo` annotations in
 `di/Bindings.kt` are the wiring.
 
+## Recipe: add a sheet
+
+A sheet that loads data lives in `ui/sheets/<name>/` as a `<Name>SheetState` and a
+`<Name>StateHolder`; copy `profileverifications`. Wire it in three places:
+
+1. **`ui/sheets/.../di/Bindings.kt`**: contribute its `<Name>ViewModelInitializer` to
+   `SheetBindings`, keyed by the state holder interface.
+2. **`ui/sheets/.../PaneSheets.kt`**: add the `PaneScaffoldState.remember<Name>SheetState()` that
+   features call.
+3. **`ui/sheets/.../preview/StubSheetStateHolders.kt`**: add a no-op case to
+   `stubSheetStateHolder`.
+
+Metro catches a missed binding at compile time, but nothing catches a missed stub. Previews of any
+screen that remembers the sheet fail at runtime with "No stub SheetStateHolder registered", so it's
+the step most often missed.
+
 ## Build, test & format
 
 Use the Gradle wrapper (`./gradlew`). Dependencies are versioned in
