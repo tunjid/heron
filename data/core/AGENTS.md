@@ -97,6 +97,13 @@ is persisted as protobuf with positional field numbers.
 
 - **Don't reshape `RecordResolver` to fix one path.** Add a DAO query and do the extra work at the
   few call sites that need it. Reference: `TimelineRepository.searchTimelineItems`.
+- **At most two hops per read.** A read's first Room query is one hop, and each query that needs an
+  earlier one's results in Kotlin (usually through `flatMapLatest`) is another. The first hop reads
+  the rows; the second reads what they point to. Work inside SQL is free (joins, subqueries,
+  `@Relation`), and queries running side by side in a `combine` share a hop. If a read seems to
+  need a third, join in the DAO, or have the first hop's rows carry every ID the second needs; an
+  AT URI already carries its author's DID (`RecordUri.profileId()`). Reference:
+  `NotificationsRepository.observeGroupedNotifications`.
 - **`embeddableRecords` is the hottest read path.** It only gets more work if it clearly pays for
   it. Quoted posts stay one level deep: no second pass, no recursion.
 - **Never store invalid or malformed data as a workaround.** Resolve it on the read path, where
