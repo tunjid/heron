@@ -31,7 +31,6 @@ import com.tunjid.mutator.coroutines.actionSuspendingStateMutator
 import com.tunjid.mutator.coroutines.launchedCollect
 import com.tunjid.mutator.coroutines.mapToMutation
 import com.tunjid.treenav.MultiStackNav
-import com.tunjid.treenav.StackNav
 import com.tunjid.treenav.current
 import com.tunjid.treenav.strings.Route
 import com.tunjid.treenav.strings.RouteParser
@@ -101,13 +100,11 @@ internal class PersistedNavigationStateHolder(
                     isSignedIn = false,
                     isGuest = true,
                 )
+                routeParser.wasInOauthFlow(savedNavigation) -> NavigationState.SignedOut
                 else -> routeParser.parseMultiStackNav(
                     navigation = savedNavigation,
                     isSignedIn = true,
-                ).let {
-                    val wasInOauthFlow = it.current?.id?.contains(NavigationState.OAuthUrlPathSegment) == true
-                    if (wasInOauthFlow) NavigationState.SignedOut else it
-                }
+                )
             }
 
             val elapsed = startTime.elapsedNow()
@@ -198,37 +195,47 @@ internal fun RouteParser.parseMultiStackNav(
         isSignedIn || isGuest -> NavigationState.SignedIn
         else -> NavigationState.SignedOut
     }
-    val restored = navigation.backStacks
-        .foldIndexed(
-            initial = MultiStackNav(
-                name = templateNav.name,
-            ),
-            operation = { index, multiStackNav, routesForStack ->
-                multiStackNav.copy(
-                    stacks = multiStackNav.stacks +
-                        routesForStack.fold(
-                            initial = StackNav(
-                                name = templateNav.stacks.getOrNull(index)?.name ?: "Unknown",
-                            ),
-                            operation = innerFold@{ stackNav, route ->
-                                val resolvedRoute =
-                                    parse(pathAndQueries = route) ?: unknownRoute()
-                                stackNav.copy(
-                                    children = stackNav.children + resolvedRoute,
-                                )
-                            },
-                        ),
-                )
-            },
-        )
-        .copy(
-            currentIndex = navigation.activeNav,
-        )
+    // Saved stacks are matched to the template's by their root route, not their position,
+    // so stacks can be added, removed or reordered between app versions.
+    val savedStacks = navigation.backStacks.map(::parseRoutes)
+    val rootIdsToSavedRoutes = savedStacks
+        .filter(List<Route>::isNotEmpty)
+        .associateBy { it.first().id }
+    val activeRootId = savedStacks
+        .getOrNull(navigation.activeNav)
+        ?.firstOrNull()
+        ?.id
+
+    val restored = templateNav.copy(
+        currentIndex = templateNav.stacks
+            .indexOfFirst { it.children.first().id == activeRootId }
+            .coerceAtLeast(0),
+        stacks = templateNav.stacks.map { stackNav ->
+            when (val savedRoutes = rootIdsToSavedRoutes[stackNav.children.first().id]) {
+                null -> stackNav
+                else -> stackNav.copy(children = savedRoutes)
+            }
+        },
+    )
 
     // Don't put a signed in or guest user on the sign in screen
     return if (restored.current?.id == AppStack.Auth.rootRoute.id) NavigationState.SignedIn
     else restored
 }
+
+private fun RouteParser.parseRoutes(
+    pathsAndQueries: List<String>,
+): List<Route> = pathsAndQueries.map { parse(pathAndQueries = it) ?: unknownRoute() }
+
+// The OAuth callback replaces the root of whichever stack received it, so it matches no stack.
+internal fun RouteParser.wasInOauthFlow(
+    navigation: SavedState.Navigation,
+): Boolean = navigation.backStacks
+    .getOrNull(navigation.activeNav)
+    ?.lastOrNull()
+    ?.let { parse(pathAndQueries = it) }
+    ?.id
+    ?.contains(NavigationState.OAuthUrlPathSegment) == true
 
 private fun MultiStackNav.toSavedState() = SavedState.Navigation(
     activeNav = currentIndex,
