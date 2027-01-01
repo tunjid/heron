@@ -50,6 +50,7 @@ import com.tunjid.heron.sheets.profile.ProfileRestrictionDialogState.Companion.r
 import com.tunjid.heron.sheets.rememberMutedWordsSheetState
 import com.tunjid.heron.sheets.rememberPostInteractionsSheetState
 import com.tunjid.heron.sheets.rememberPostOptionsSheetState
+import com.tunjid.heron.sheets.rememberPostVersionsSheetState
 import com.tunjid.heron.sheets.rememberProfileVerificationsSheetState
 import com.tunjid.heron.sheets.rememberTimelineThreadGateSheetState
 import com.tunjid.heron.timeline.ui.PostAction
@@ -115,6 +116,7 @@ internal fun PostDetailScreen(
         sharedElementPrefix = state.sharedElementPrefix,
     )
     val threadGateSheetState = paneScaffoldState.rememberTimelineThreadGateSheetState()
+    val postVersionsSheetState = paneScaffoldState.rememberPostVersionsSheetState()
     val mutedWordsSheetState = paneScaffoldState.rememberMutedWordsSheetState()
     val verificationsSheetState = paneScaffoldState.rememberProfileVerificationsSheetState(
         onProfileClick = { profile ->
@@ -367,6 +369,9 @@ internal fun PostDetailScreen(
                                                     items.firstOrNull { it.post.uri == postMetadata.postUri }
                                                         ?.let(threadGateSheetState::show)
                                                 }
+
+                                            is PostMetadata.EditHistory ->
+                                                postVersionsSheetState.show(postMetadata.postUri)
                                         }
                                     }
 

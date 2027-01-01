@@ -28,6 +28,8 @@ import com.tunjid.heron.sheets.postinteractions.PostInteractionsStateHolder
 import com.tunjid.heron.sheets.postinteractions.PostInteractionsViewModelInitializer
 import com.tunjid.heron.sheets.postoptions.PostOptionsStateHolder
 import com.tunjid.heron.sheets.postoptions.PostOptionsViewModelInitializer
+import com.tunjid.heron.sheets.postversions.PostVersionsStateHolder
+import com.tunjid.heron.sheets.postversions.PostVersionsViewModelInitializer
 import com.tunjid.heron.sheets.profile.ProfileSearchStateHolder
 import com.tunjid.heron.sheets.profile.ProfileSearchViewModelInitializer
 import com.tunjid.heron.sheets.profileverifications.ProfileVerificationsStateHolder
@@ -123,6 +125,14 @@ object SheetBindings {
     @ClassKey(ProfileSearchStateHolder::class)
     internal fun provideProfileSearchSViewModelInitializer(
         initializer: ProfileSearchViewModelInitializer,
+    ): SheetStateHolderInitializer =
+        SheetStateHolderInitializer(initializer::invoke)
+
+    @Provides
+    @IntoMap
+    @ClassKey(PostVersionsStateHolder::class)
+    internal fun providePostVersionsViewModelInitializer(
+        initializer: PostVersionsViewModelInitializer,
     ): SheetStateHolderInitializer =
         SheetStateHolderInitializer(initializer::invoke)
 

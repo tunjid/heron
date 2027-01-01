@@ -36,6 +36,8 @@ import com.tunjid.heron.sheets.postinteractions.PostInteractionsStateHolder
 import com.tunjid.heron.sheets.postoptions.PostOption
 import com.tunjid.heron.sheets.postoptions.PostOptionsSheetState
 import com.tunjid.heron.sheets.postoptions.PostOptionsStateHolder
+import com.tunjid.heron.sheets.postversions.PostVersionsSheetState
+import com.tunjid.heron.sheets.postversions.PostVersionsStateHolder
 import com.tunjid.heron.sheets.profile.ProfileSearchSheetState
 import com.tunjid.heron.sheets.profile.ProfileSearchStateHolder
 import com.tunjid.heron.sheets.profileverifications.ProfileVerificationsSheetState
@@ -166,4 +168,10 @@ fun PaneScaffoldState.rememberProfileVerificationsSheetState(
     ProfileVerificationsSheetState.rememberUpdatedProfileVerificationsSheetState(
         stateHolder = retainSheetStateHolder<ProfileVerificationsStateHolder>(),
         onProfileClick = onProfileClick,
+    )
+
+@Composable
+fun PaneScaffoldState.rememberPostVersionsSheetState(): PostVersionsSheetState =
+    PostVersionsSheetState.rememberUpdatedPostVersionsSheetState(
+        stateHolder = retainSheetStateHolder<PostVersionsStateHolder>(),
     )

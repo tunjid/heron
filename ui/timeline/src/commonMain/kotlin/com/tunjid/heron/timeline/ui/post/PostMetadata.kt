@@ -100,6 +100,14 @@ internal fun PostMetadata(
                 style = textStyle,
             )
             if (editedAt != null) Row(
+                modifier = Modifier
+                    .clickable(
+                        interactionSource = remember { MutableInteractionSource() },
+                        indication = ripple(bounded = false),
+                        onClick = {
+                            onMetadataClick(PostMetadata.EditHistory(postUri))
+                        },
+                    ),
                 horizontalArrangement = Arrangement.spacedBy(2.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -293,6 +301,10 @@ sealed class PostMetadata {
     ) : PostMetadata()
 
     data class Gate(
+        val postUri: PostUri,
+    ) : PostMetadata()
+
+    data class EditHistory(
         val postUri: PostUri,
     ) : PostMetadata()
 }
