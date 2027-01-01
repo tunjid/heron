@@ -69,23 +69,29 @@ import org.jetbrains.compose.resources.stringResource
 class MediaAltTextSheetState(
     scope: BottomSheetScope,
 ) : BottomSheetState(scope) {
-    internal var media by mutableStateOf<RestrictedFile.Media?>(null)
+    internal var target by mutableStateOf<Target?>(null)
 
     override fun onHidden() {
-        media = null
+        target = null
     }
 
-    fun editAltText(
-        media: RestrictedFile.Media,
+    internal fun editAltText(
+        target: Target,
     ) {
-        this.media = media
+        this.target = target
         show()
+    }
+
+    internal sealed interface Target {
+        data class Upload(
+            val media: RestrictedFile.Media,
+        ) : Target
     }
 
     companion object {
         @Composable
-        fun rememberMediaAltTextSheetState(
-            onMediaItemUpdate: (RestrictedFile.Media) -> Unit,
+        internal fun rememberMediaAltTextSheetState(
+            onAltTextSave: (target: Target, altText: String) -> Unit,
         ): MediaAltTextSheetState {
             val state = rememberBottomSheetState {
                 MediaAltTextSheetState(
@@ -95,7 +101,7 @@ class MediaAltTextSheetState(
 
             MediaAltTextBottomSheet(
                 state = state,
-                onMediaItemUpdate = onMediaItemUpdate,
+                onAltTextSave = onAltTextSave,
             )
 
             return state
@@ -106,16 +112,15 @@ class MediaAltTextSheetState(
 @Composable
 private fun MediaAltTextBottomSheet(
     state: MediaAltTextSheetState,
-    onMediaItemUpdate: (RestrictedFile.Media) -> Unit,
+    onAltTextSave: (target: MediaAltTextSheetState.Target, altText: String) -> Unit,
 ) {
-    val media = state.media
-    if (media != null) state.ModalBottomSheet {
-        var altText by remember(media) {
+    val target = state.target
+    if (target != null) state.ModalBottomSheet {
+        var altText by remember(target) {
             mutableStateOf(
-                when (media) {
-                    is RestrictedFile.Media.Photo -> media.altText
-                    is RestrictedFile.Media.Video -> media.altText
-                } ?: "",
+                when (target) {
+                    is MediaAltTextSheetState.Target.Upload -> target.media.altText
+                }.orEmpty(),
             )
         }
         Column(
@@ -130,46 +135,10 @@ private fun MediaAltTextBottomSheet(
                 style = MaterialTheme.typography.titleLarge,
             )
 
-            when (media) {
-                is RestrictedFile.Media.Photo -> {
-                    AsyncImage(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .heightIn(max = 200.dp)
-                            .background(MaterialTheme.colorScheme.surfaceContainer),
-                        state = rememberUpdatedImageState(
-                            args = ImageArgs(
-                                item = media,
-                                contentDescription = null,
-                                contentScale = ContentScale.Crop,
-                                shape = MediaUploadItemShape,
-                            ),
-                        ),
-                    )
-                }
-                is RestrictedFile.Media.Video -> {
-                    media.path?.let { videoPath ->
-                        val videoPlayerController = LocalVideoPlayerController.current
-                        val videoPlayerState =
-                            videoPlayerController.rememberUpdatedVideoPlayerState(
-                                videoUrl = videoPath,
-                                thumbnail = null,
-                                shape = MediaUploadItemShape,
-                            )
-                        VideoPlayer(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .heightIn(max = 200.dp),
-                            state = videoPlayerState,
-                        )
-                        LaunchedEffect(media) {
-                            videoPlayerController.play(videoPath)
-                            snapshotFlow { videoPlayerState.hasRenderedFirstFrame }
-                                .first(true::equals)
-                            videoPlayerController.pauseActiveVideo()
-                        }
-                    }
-                }
+            when (target) {
+                is MediaAltTextSheetState.Target.Upload -> UploadPreview(
+                    media = target.media,
+                )
             }
 
             Row(
@@ -203,7 +172,7 @@ private fun MediaAltTextBottomSheet(
                 modifier = Modifier
                     .fillMaxWidth(),
                 onClick = {
-                    onMediaItemUpdate(media.withAltText(altText))
+                    onAltTextSave(target, altText)
                     state.hide()
                 },
             ) {
@@ -211,6 +180,53 @@ private fun MediaAltTextBottomSheet(
             }
 
             Spacer(Modifier.height(100.dp))
+        }
+    }
+}
+
+@Composable
+private fun UploadPreview(
+    media: RestrictedFile.Media,
+) {
+    when (media) {
+        is RestrictedFile.Media.Photo -> {
+            AsyncImage(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(max = 200.dp)
+                    .background(MaterialTheme.colorScheme.surfaceContainer),
+                state = rememberUpdatedImageState(
+                    args = ImageArgs(
+                        item = media,
+                        contentDescription = null,
+                        contentScale = ContentScale.Crop,
+                        shape = MediaUploadItemShape,
+                    ),
+                ),
+            )
+        }
+        is RestrictedFile.Media.Video -> {
+            media.path?.let { videoPath ->
+                val videoPlayerController = LocalVideoPlayerController.current
+                val videoPlayerState =
+                    videoPlayerController.rememberUpdatedVideoPlayerState(
+                        videoUrl = videoPath,
+                        thumbnail = null,
+                        shape = MediaUploadItemShape,
+                    )
+                VideoPlayer(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(max = 200.dp),
+                    state = videoPlayerState,
+                )
+                LaunchedEffect(media) {
+                    videoPlayerController.play(videoPath)
+                    snapshotFlow { videoPlayerState.hasRenderedFirstFrame }
+                        .first(true::equals)
+                    videoPlayerController.pauseActiveVideo()
+                }
+            }
         }
     }
 }

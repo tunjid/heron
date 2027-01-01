@@ -49,7 +49,6 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.tunjid.heron.compose.ui.MediaAltTextSheetState.Companion.rememberMediaAltTextSheetState
 import com.tunjid.heron.data.files.RestrictedFile
 import com.tunjid.heron.media.images.AsyncImage
 import com.tunjid.heron.media.images.ImageArgs
@@ -71,12 +70,9 @@ internal fun MediaUploadItems(
     photos: List<RestrictedFile.Media.Photo>,
     video: RestrictedFile.Media.Video?,
     removeMediaItem: (RestrictedFile.Media) -> Unit,
-    onMediaItemUpdate: (RestrictedFile.Media) -> Unit,
+    onAltClick: (RestrictedFile.Media) -> Unit,
     modifier: Modifier = Modifier,
 ) = LookaheadScope {
-    val altTextSheetState = rememberMediaAltTextSheetState(
-        onMediaItemUpdate = onMediaItemUpdate,
-    )
     Box(modifier = modifier) {
         val itemSum = photos.size + if (video == null) 0 else 1
         if (video != null) VideoUpload(
@@ -85,7 +81,7 @@ internal fun MediaUploadItems(
                 .aspectRatio(1f),
             video = video,
             removeMediaItem = removeMediaItem,
-            onAltClick = { altTextSheetState.editAltText(video) },
+            onAltClick = { onAltClick(video) },
         )
         else FlowRow(
             modifier = Modifier
@@ -107,7 +103,7 @@ internal fun MediaUploadItems(
                             ),
                         photo = it,
                         removeMediaItem = removeMediaItem,
-                        onAltClick = { altTextSheetState.editAltText(it) },
+                        onAltClick = { onAltClick(it) },
                     )
                 }
             }
