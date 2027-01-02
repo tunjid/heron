@@ -31,7 +31,6 @@ import com.tunjid.mutator.coroutines.actionSuspendingStateMutator
 import com.tunjid.mutator.coroutines.launchedCollect
 import com.tunjid.mutator.coroutines.mapToMutation
 import com.tunjid.treenav.MultiStackNav
-import com.tunjid.treenav.StackNav
 import com.tunjid.treenav.current
 import com.tunjid.treenav.strings.Route
 import com.tunjid.treenav.strings.RouteParser
@@ -104,10 +103,7 @@ internal class PersistedNavigationStateHolder(
                 else -> routeParser.parseMultiStackNav(
                     navigation = savedNavigation,
                     isSignedIn = true,
-                ).let {
-                    val wasInOauthFlow = it.current?.id?.contains(NavigationState.OAuthUrlPathSegment) == true
-                    if (wasInOauthFlow) NavigationState.SignedOut else it
-                }
+                )
             }
 
             val elapsed = startTime.elapsedNow()
@@ -198,32 +194,27 @@ internal fun RouteParser.parseMultiStackNav(
         isSignedIn || isGuest -> NavigationState.SignedIn
         else -> NavigationState.SignedOut
     }
-    val restored = navigation.backStacks
-        .foldIndexed(
-            initial = MultiStackNav(
-                name = templateNav.name,
-            ),
-            operation = { index, multiStackNav, routesForStack ->
-                multiStackNav.copy(
-                    stacks = multiStackNav.stacks +
-                        routesForStack.fold(
-                            initial = StackNav(
-                                name = templateNav.stacks.getOrNull(index)?.name ?: "Unknown",
-                            ),
-                            operation = innerFold@{ stackNav, route ->
-                                val resolvedRoute =
-                                    parse(pathAndQueries = route) ?: unknownRoute()
-                                stackNav.copy(
-                                    children = stackNav.children + resolvedRoute,
-                                )
-                            },
-                        ),
-                )
-            },
-        )
-        .copy(
-            currentIndex = navigation.activeNav,
-        )
+    val savedStacks = navigation.backStacks.map { routes ->
+        routes.map { route -> parse(pathAndQueries = route) ?: unknownRoute() }
+    }
+    // Match by root route; positions shift when stacks are added or reordered between versions.
+    val restored = templateNav.stacks.foldIndexed(
+        initial = MultiStackNav(
+            name = templateNav.name,
+        ),
+        operation = { index, multiStackNav, stackNav ->
+            val savedIndex = savedStacks.indexOfFirst { savedRoutes ->
+                savedRoutes.firstOrNull()?.id == stackNav.children.first().id
+            }
+            multiStackNav.copy(
+                currentIndex = if (savedIndex == navigation.activeNav) index
+                else multiStackNav.currentIndex,
+                stacks = multiStackNav.stacks +
+                    if (savedIndex < 0) stackNav
+                    else stackNav.copy(children = savedStacks[savedIndex]),
+            )
+        },
+    )
 
     // Don't put a signed in or guest user on the sign in screen
     return if (restored.current?.id == AppStack.Auth.rootRoute.id) NavigationState.SignedIn

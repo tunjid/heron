@@ -19,6 +19,7 @@ class ParseMultiStackNavTest {
             "/messages",
             "/notifications",
             "/auth",
+            "/oauth/callback",
             "/profile/{profileHandleOrId}",
             "/profile/{profileHandleOrId}/post/{postRecordKey}",
         ).map { pattern ->
@@ -267,6 +268,124 @@ class ParseMultiStackNavTest {
         assertEquals(
             expected = 2,
             actual = result.stacks[1].children.size,
+        )
+    }
+
+    // endregion
+
+    // region Saved stacks that do not line up with the current ones
+
+    @Test
+    fun saved_stacks_in_a_different_order_restore_by_root_route() {
+        val navigation = SavedState.Navigation(
+            activeNav = 0,
+            backStacks = listOf(
+                listOf("/notifications", "/profile/alice.bsky.social"),
+                listOf("/home"),
+                listOf("/messages"),
+                listOf("/search", "/profile/bob.bsky.social"),
+            ),
+        )
+
+        val result = routeParser.parseMultiStackNav(
+            navigation = navigation,
+            isSignedIn = true,
+        )
+
+        assertEquals(
+            expected = NavigationState.SignedIn.stacks.map { it.name },
+            actual = result.stacks.map { it.name },
+        )
+        assertEquals(
+            expected = listOf(
+                listOf("/home"),
+                listOf("/search", "/profile/bob.bsky.social"),
+                listOf("/messages"),
+                listOf("/notifications", "/profile/alice.bsky.social"),
+            ),
+            actual = result.stacks.map { stack -> stack.children.map { it.id } },
+        )
+        assertEquals(
+            expected = AppStack.Notifications.stackName,
+            actual = result.stacks[result.currentIndex].name,
+        )
+    }
+
+    @Test
+    fun stack_missing_from_saved_state_starts_at_its_root() {
+        val navigation = SavedState.Navigation(
+            activeNav = 2,
+            backStacks = listOf(
+                listOf("/home"),
+                listOf("/search"),
+                listOf("/notifications", "/profile/alice.bsky.social"),
+            ),
+        )
+
+        val result = routeParser.parseMultiStackNav(
+            navigation = navigation,
+            isSignedIn = true,
+        )
+
+        assertEquals(
+            expected = listOf(
+                listOf("/home"),
+                listOf("/search"),
+                listOf("/messages"),
+                listOf("/notifications", "/profile/alice.bsky.social"),
+            ),
+            actual = result.stacks.map { stack -> stack.children.map { it.id } },
+        )
+        assertEquals(
+            expected = AppStack.Notifications.stackName,
+            actual = result.stacks[result.currentIndex].name,
+        )
+    }
+
+    @Test
+    fun active_stack_that_no_longer_exists_falls_back_to_home() {
+        val navigation = SavedState.Navigation(
+            activeNav = 2,
+            backStacks = listOf(
+                listOf("/home"),
+                listOf("/search"),
+                listOf("/removed", "/profile/alice.bsky.social"),
+                listOf("/messages"),
+                listOf("/notifications"),
+            ),
+        )
+
+        val result = routeParser.parseMultiStackNav(
+            navigation = navigation,
+            isSignedIn = true,
+        )
+
+        assertEquals(
+            expected = NavigationState.SignedIn,
+            actual = result,
+        )
+    }
+
+    @Test
+    fun interrupted_oauth_callback_is_not_restored() {
+        val navigation = SavedState.Navigation(
+            activeNav = 0,
+            backStacks = listOf(
+                listOf("/oauth/callback?code=abc"),
+                listOf("/search"),
+                listOf("/messages"),
+                listOf("/notifications"),
+            ),
+        )
+
+        val result = routeParser.parseMultiStackNav(
+            navigation = navigation,
+            isSignedIn = true,
+        )
+
+        assertEquals(
+            expected = NavigationState.SignedIn,
+            actual = result,
         )
     }
 
