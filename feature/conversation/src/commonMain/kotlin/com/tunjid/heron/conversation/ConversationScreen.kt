@@ -77,9 +77,12 @@ import com.tunjid.heron.data.core.models.Record
 import com.tunjid.heron.data.core.models.path
 import com.tunjid.heron.media.images.AsyncImage
 import com.tunjid.heron.media.images.ImageArgs
+import com.tunjid.heron.sheets.postversions.PostVersionsSheetState
+import com.tunjid.heron.sheets.rememberPostVersionsSheetState
 import com.tunjid.heron.tiling.TilingState
 import com.tunjid.heron.timeline.ui.PostAction
 import com.tunjid.heron.timeline.ui.PostActions
+import com.tunjid.heron.timeline.ui.post.PostMetadata
 import com.tunjid.heron.timeline.ui.sharedElementPrefix
 import com.tunjid.heron.timeline.ui.withEmbeddingPostUriPrefix
 import com.tunjid.heron.timeline.utilities.EmbeddedRecord
@@ -116,6 +119,7 @@ internal fun ConversationScreen(
     val listState = rememberLazyListState()
 
     val emojiPickerSheetState = rememberEmojiPickerState()
+    val postVersionsSheetState = paneScaffoldState.rememberPostVersionsSheetState()
     val mergedMessages by remember {
         derivedStateOf(state::mergedMessages)
     }
@@ -164,6 +168,7 @@ internal fun ConversationScreen(
                     isNewerMessageByAuthor = isNewerMessageByAuthor,
                     isOlderMessageByAuthor = isOlderMessageByAuthor,
                     paneScaffoldState = paneScaffoldState,
+                    postVersionsSheetState = postVersionsSheetState,
                     actions = actions,
                     onMessageLongPress = { item ->
                         when (item) {
@@ -264,6 +269,7 @@ private fun Message(
     isNewerMessageByAuthor: Boolean,
     isOlderMessageByAuthor: Boolean,
     paneScaffoldState: PaneScaffoldState,
+    postVersionsSheetState: PostVersionsSheetState,
     actions: (Action) -> Unit,
     onMessageLongPress: (MessageItem) -> Unit,
     onLinkTargetClick: (LinkTarget) -> Unit,
@@ -302,6 +308,7 @@ private fun Message(
                         record = record,
                         item = item,
                         paneScaffoldState = paneScaffoldState,
+                        postVersionsSheetState = postVersionsSheetState,
                         actions = actions,
                     )
                 }
@@ -550,6 +557,7 @@ private fun MessageRecord(
     record: Record.Embeddable.Native,
     item: MessageItem,
     paneScaffoldState: PaneScaffoldState,
+    postVersionsSheetState: PostVersionsSheetState,
     actions: (Action) -> Unit,
 ) {
     EmbeddedRecord(
@@ -562,7 +570,7 @@ private fun MessageRecord(
         appliedLabels = AppliedLabels.Empty,
         sharedElementPrefix = item.id,
         paneTransitionScope = paneScaffoldState,
-        postActions = remember(item.id, actions) {
+        postActions = remember(item.id, actions, postVersionsSheetState) {
             PostActions { action ->
                 when (action) {
                     is PostAction.OfLinkTarget -> {
@@ -633,6 +641,10 @@ private fun MessageRecord(
                     is PostAction.RecordInteraction -> actions(
                         Action.RecordInteraction(action),
                     )
+                    is PostAction.OfMetadata -> when (val metadata = action.metadata) {
+                        is PostMetadata.EditHistory -> postVersionsSheetState.show(metadata.postUri)
+                        else -> Unit
+                    }
                     is PostAction.Options -> Unit
                 }
             }

@@ -129,6 +129,7 @@ internal fun NotificationPostScaffold(
                     onPostMediaClick = onPostMediaClick,
                     onEmbeddedRecordClick = onEmbeddedRecordClick,
                     onQuotedProfileClick = onQuotedProfileClick,
+                    onPostInteraction = onPostInteraction,
                 )
 
                 PostInteractions(

@@ -86,10 +86,12 @@ import com.tunjid.heron.sheets.profile.ProfileRestrictionDialogState.Companion.r
 import com.tunjid.heron.sheets.rememberMutedWordsSheetState
 import com.tunjid.heron.sheets.rememberPostInteractionsSheetState
 import com.tunjid.heron.sheets.rememberPostOptionsSheetState
+import com.tunjid.heron.sheets.rememberPostVersionsSheetState
 import com.tunjid.heron.tiling.TilingState
 import com.tunjid.heron.tiling.isRefreshing
 import com.tunjid.heron.tiling.tiledItems
 import com.tunjid.heron.timeline.ui.PostAction
+import com.tunjid.heron.timeline.ui.post.PostMetadata
 import com.tunjid.heron.timeline.ui.profile.ProfileWithViewerState
 import com.tunjid.heron.timeline.ui.withEmbeddingPostUriPrefix
 import com.tunjid.heron.timeline.utilities.avatarSharedElementKey
@@ -170,6 +172,7 @@ internal fun NotificationsScreen(
             }
         },
     )
+    val postVersionsSheetState = paneScaffoldState.rememberPostVersionsSheetState()
     val postOptionsSheetState = paneScaffoldState.rememberPostOptionsSheetState(
         onOptionClick = { option ->
             when (option) {
@@ -346,7 +349,10 @@ internal fun NotificationsScreen(
         { item, options ->
             when (options) {
                 is PostAction.OfInteraction -> postInteractionSheetState.onInteraction(options)
-                is PostAction.OfMetadata -> Unit
+                is PostAction.OfMetadata -> when (val metadata = options.metadata) {
+                    is PostMetadata.EditHistory -> postVersionsSheetState.show(metadata.postUri)
+                    else -> Unit
+                }
                 is PostAction.OfMore -> postOptionsSheetState.showOptions(options.post)
                 is PostAction.OfReply -> actions(
                     Action.Navigate.To(
@@ -687,6 +693,7 @@ private fun NotificationItemRow(
                 onEmbeddedRecordClick = onEmbeddedRecordClick,
                 onQuotedProfileClick = onQuotedProfileClick,
                 onLinkTargetClick = onLinkTargetClick,
+                onPostInteraction = onPostInteraction,
             )
 
             is Notification.Mentioned -> MentionRow(
@@ -748,6 +755,7 @@ private fun NotificationItemRow(
                 onEmbeddedRecordClick = onEmbeddedRecordClick,
                 onQuotedProfileClick = onQuotedProfileClick,
                 onLinkTargetClick = onLinkTargetClick,
+                onPostInteraction = onPostInteraction,
             )
 
             is Notification.SubscribedPost -> SubscribedRow(
@@ -763,6 +771,7 @@ private fun NotificationItemRow(
                 onEmbeddedRecordClick = onEmbeddedRecordClick,
                 onQuotedProfileClick = onQuotedProfileClick,
                 onLinkTargetClick = onLinkTargetClick,
+                onPostInteraction = onPostInteraction,
             )
         }
         is NotificationItem.Aggregated.Other -> when (val notification = item.notification) {
@@ -867,6 +876,7 @@ private fun NotificationItemRow(
                 onEmbeddedRecordClick = onEmbeddedRecordClick,
                 onQuotedProfileClick = onQuotedProfileClick,
                 onLinkTargetClick = onLinkTargetClick,
+                onPostInteraction = onPostInteraction,
             )
 
             is NotificationGroup.Reposted -> RepostRow(
@@ -883,6 +893,7 @@ private fun NotificationItemRow(
                 onEmbeddedRecordClick = onEmbeddedRecordClick,
                 onQuotedProfileClick = onQuotedProfileClick,
                 onLinkTargetClick = onLinkTargetClick,
+                onPostInteraction = onPostInteraction,
             )
 
             is NotificationGroup.Mentioned -> MentionRow(
@@ -943,6 +954,7 @@ private fun NotificationItemRow(
                 onEmbeddedRecordClick = onEmbeddedRecordClick,
                 onQuotedProfileClick = onQuotedProfileClick,
                 onLinkTargetClick = onLinkTargetClick,
+                onPostInteraction = onPostInteraction,
             )
 
             // Groups without a single post are held by NotificationItem.Grouped.Other.

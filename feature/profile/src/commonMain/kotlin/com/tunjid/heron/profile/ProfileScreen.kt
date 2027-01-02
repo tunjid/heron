@@ -123,6 +123,7 @@ import com.tunjid.heron.sheets.rememberInferenceSheetState
 import com.tunjid.heron.sheets.rememberMutedWordsSheetState
 import com.tunjid.heron.sheets.rememberPostInteractionsSheetState
 import com.tunjid.heron.sheets.rememberPostOptionsSheetState
+import com.tunjid.heron.sheets.rememberPostVersionsSheetState
 import com.tunjid.heron.sheets.rememberProfileVerificationsSheetState
 import com.tunjid.heron.sheets.rememberTimelineThreadGateSheetState
 import com.tunjid.heron.tiling.TilingState
@@ -138,6 +139,7 @@ import com.tunjid.heron.timeline.ui.effects.TimelineRefreshEffect
 import com.tunjid.heron.timeline.ui.feed.FeedGenerator
 import com.tunjid.heron.timeline.ui.list.FeedList
 import com.tunjid.heron.timeline.ui.list.StarterPack
+import com.tunjid.heron.timeline.ui.post.PostMetadata
 import com.tunjid.heron.timeline.ui.profile.ProfileHandle
 import com.tunjid.heron.timeline.ui.profile.ProfileName
 import com.tunjid.heron.timeline.ui.profile.ProfileViewerState
@@ -1346,6 +1348,7 @@ private fun ProfileTimeline(
     )
 
     val threadGateSheetState = paneScaffoldState.rememberTimelineThreadGateSheetState()
+    val postVersionsSheetState = paneScaffoldState.rememberPostVersionsSheetState()
     val mutedWordsSheetState = paneScaffoldState.rememberMutedWordsSheetState()
 
     val profileRestrictionDialogState = rememberProfileRestrictionDialogState(
@@ -1585,6 +1588,11 @@ private fun ProfileTimeline(
 
                                     is PostAction.RecordInteraction ->
                                         actions(Action.RecordInteraction(action))
+
+                                    is PostAction.OfMetadata -> when (val metadata = action.metadata) {
+                                        is PostMetadata.EditHistory -> postVersionsSheetState.show(metadata.postUri)
+                                        else -> Unit
+                                    }
 
                                     else -> Unit
                                 }

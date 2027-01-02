@@ -51,6 +51,7 @@ import com.tunjid.heron.sheets.profile.ProfileRestrictionDialogState.Companion.r
 import com.tunjid.heron.sheets.rememberMutedWordsSheetState
 import com.tunjid.heron.sheets.rememberPostInteractionsSheetState
 import com.tunjid.heron.sheets.rememberPostOptionsSheetState
+import com.tunjid.heron.sheets.rememberPostVersionsSheetState
 import com.tunjid.heron.sheets.rememberTimelineThreadGateSheetState
 import com.tunjid.heron.tiling.TilingState
 import com.tunjid.heron.tiling.isRefreshing
@@ -63,6 +64,7 @@ import com.tunjid.heron.timeline.ui.PostAction
 import com.tunjid.heron.timeline.ui.PostActions
 import com.tunjid.heron.timeline.ui.TimelineItem
 import com.tunjid.heron.timeline.ui.effects.TimelineRefreshEffect
+import com.tunjid.heron.timeline.ui.post.PostMetadata
 import com.tunjid.heron.timeline.ui.sharedElementPrefix
 import com.tunjid.heron.timeline.utilities.avatarSharedElementKey
 import com.tunjid.heron.timeline.utilities.contentType
@@ -146,6 +148,7 @@ private fun FeedTimeline(
         sharedElementPrefix = timelineState.timeline.sharedElementPrefix,
     )
     val threadGateSheetState = paneScaffoldState.rememberTimelineThreadGateSheetState()
+    val postVersionsSheetState = paneScaffoldState.rememberPostVersionsSheetState()
     val mutedWordsSheetState = paneScaffoldState.rememberMutedWordsSheetState()
     val profileRestrictionDialogState = rememberProfileRestrictionDialogState(
         onProfileRestrict = { profileRestriction ->
@@ -426,6 +429,11 @@ private fun FeedTimeline(
 
                                         is PostAction.RecordInteraction ->
                                             actions(Action.RecordInteraction(action))
+
+                                        is PostAction.OfMetadata -> when (val metadata = action.metadata) {
+                                            is PostMetadata.EditHistory -> postVersionsSheetState.show(metadata.postUri)
+                                            else -> Unit
+                                        }
 
                                         else -> Unit
                                     }
