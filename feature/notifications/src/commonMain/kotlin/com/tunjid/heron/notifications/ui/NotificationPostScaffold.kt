@@ -46,6 +46,7 @@ import com.tunjid.heron.notifications.NotificationItem
 import com.tunjid.heron.timeline.ui.PostAction
 import com.tunjid.heron.timeline.ui.post.PostHeadline
 import com.tunjid.heron.timeline.ui.post.PostInteractions
+import com.tunjid.heron.timeline.ui.post.PostMetadata
 import com.tunjid.heron.timeline.ui.post.PostText
 import com.tunjid.heron.timeline.utilities.avatarSharedElementKey
 import com.tunjid.heron.ui.AttributionLayout
@@ -83,6 +84,7 @@ internal fun NotificationPostScaffold(
             avatarShape = PolygonShape.Circle,
             onPostClick = onPostClick,
             onProfileClick = onProfileClick,
+            onPostInteraction = onPostInteraction,
             item = item,
             sharedElementPrefix = item.sharedElementPrefix(),
             now = now,
@@ -150,6 +152,7 @@ private fun PostAttribution(
     avatarShape: PolygonShape,
     onPostClick: (NotificationItem.OfPost) -> Unit,
     onProfileClick: (NotificationItem.OfPost, Profile) -> Unit,
+    onPostInteraction: (NotificationItem.OfPost, PostAction.Options) -> Unit,
     item: NotificationItem.OfPost,
     sharedElementPrefix: String,
     now: Instant,
@@ -198,6 +201,14 @@ private fun PostAttribution(
                 },
                 onAuthorClick = {
                     onProfileClick(item, post.author)
+                },
+                onPostEditedClick = {
+                    onPostInteraction(
+                        item,
+                        PostAction.OfMetadata(
+                            metadata = PostMetadata.EditHistory(post.uri),
+                        ),
+                    )
                 },
             )
         },

@@ -287,6 +287,13 @@ private fun AttributionContent(
                             ),
                         )
                     },
+                    onPostEditedClick = {
+                        data.postActions.onPostAction(
+                            PostAction.OfMetadata(
+                                PostMetadata.EditHistory(data.post.uri),
+                            ),
+                        )
+                    },
                 )
             },
         )
@@ -526,7 +533,6 @@ private fun MetadataContent(
                 vertical = 4.dp,
             ),
         time = data.post.createdAt,
-        editedAt = data.post.editedAt,
         interactionStatus = data.interactionStatus,
         postUri = data.post.uri,
         profileId = data.post.author.did,
