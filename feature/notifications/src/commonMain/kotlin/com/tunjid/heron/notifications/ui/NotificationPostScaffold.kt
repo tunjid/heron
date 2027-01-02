@@ -34,11 +34,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
-import com.tunjid.heron.data.core.models.Embed
-import com.tunjid.heron.data.core.models.LinkTarget
-import com.tunjid.heron.data.core.models.Post
 import com.tunjid.heron.data.core.models.Profile
-import com.tunjid.heron.data.core.models.Record
 import com.tunjid.heron.data.core.models.Timeline
 import com.tunjid.heron.media.images.AsyncImage
 import com.tunjid.heron.media.images.ImageArgs
@@ -65,11 +61,7 @@ internal fun NotificationPostScaffold(
     item: NotificationItem.OfPost,
     onProfileClick: (NotificationItem.OfPost, Profile) -> Unit,
     onPostClick: (NotificationItem.OfPost) -> Unit,
-    onPostMediaClick: (NotificationItem.OfPost, Embed.Media, Int, Post?) -> Unit,
-    onLinkTargetClick: (NotificationItem, LinkTarget) -> Unit,
-    onEmbeddedRecordClick: (NotificationItem.OfPost, Record, Post?) -> Unit,
-    onQuotedProfileClick: (NotificationItem.OfPost, Post, Profile) -> Unit,
-    onPostInteraction: (NotificationItem.OfPost, PostAction.Options) -> Unit,
+    onPostAction: (NotificationItem.OfPost, PostAction) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val post = item.post
@@ -84,7 +76,7 @@ internal fun NotificationPostScaffold(
             avatarShape = PolygonShape.Circle,
             onPostClick = onPostClick,
             onProfileClick = onProfileClick,
-            onPostInteraction = onPostInteraction,
+            onPostAction = onPostAction,
             item = item,
             sharedElementPrefix = item.sharedElementPrefix(),
             now = now,
@@ -118,18 +110,20 @@ internal fun NotificationPostScaffold(
                     modifier = Modifier
                         .fillMaxWidth(),
                     onClick = { onPostClick(item) },
-                    onLinkTargetClick = { _, linkTarget ->
-                        onLinkTargetClick(item, linkTarget)
+                    onLinkTargetClick = { post, linkTarget ->
+                        onPostAction(
+                            item,
+                            PostAction.OfLinkTarget(
+                                post = post,
+                                linkTarget = linkTarget,
+                            ),
+                        )
                     },
                 )
                 NotificationEmbed(
                     item = item,
                     paneTransitionScope = paneTransitionScope,
-                    onLinkTargetClick = onLinkTargetClick,
-                    onPostMediaClick = onPostMediaClick,
-                    onEmbeddedRecordClick = onEmbeddedRecordClick,
-                    onQuotedProfileClick = onQuotedProfileClick,
-                    onPostInteraction = onPostInteraction,
+                    onPostAction = onPostAction,
                 )
 
                 PostInteractions(
@@ -139,7 +133,7 @@ internal fun NotificationPostScaffold(
                     showEngagementMetrics = showEngagementMetrics,
                     paneTransitionScope = paneTransitionScope,
                     onInteraction = { action ->
-                        onPostInteraction(item, action)
+                        onPostAction(item, action)
                     },
                 )
             }
@@ -153,7 +147,7 @@ private fun PostAttribution(
     avatarShape: PolygonShape,
     onPostClick: (NotificationItem.OfPost) -> Unit,
     onProfileClick: (NotificationItem.OfPost, Profile) -> Unit,
-    onPostInteraction: (NotificationItem.OfPost, PostAction.Options) -> Unit,
+    onPostAction: (NotificationItem.OfPost, PostAction) -> Unit,
     item: NotificationItem.OfPost,
     sharedElementPrefix: String,
     now: Instant,
@@ -204,7 +198,7 @@ private fun PostAttribution(
                     onProfileClick(item, post.author)
                 },
                 onPostEditedClick = {
-                    onPostInteraction(
+                    onPostAction(
                         item,
                         PostAction.OfMetadata(
                             metadata = PostMetadata.EditHistory(post.uri),

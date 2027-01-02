@@ -53,7 +53,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import com.tunjid.heron.data.core.models.CursorQuery
-import com.tunjid.heron.data.core.models.Embed
 import com.tunjid.heron.data.core.models.FeedGenerator
 import com.tunjid.heron.data.core.models.LinkTarget
 import com.tunjid.heron.data.core.models.Notification
@@ -61,7 +60,6 @@ import com.tunjid.heron.data.core.models.NotificationGroup
 import com.tunjid.heron.data.core.models.Post
 import com.tunjid.heron.data.core.models.Profile
 import com.tunjid.heron.data.core.models.ProfileWithViewerState
-import com.tunjid.heron.data.core.models.Record
 import com.tunjid.heron.data.core.models.path
 import com.tunjid.heron.data.core.types.ProfileId
 import com.tunjid.heron.data.utilities.asGenericUri
@@ -93,6 +91,7 @@ import com.tunjid.heron.tiling.tiledItems
 import com.tunjid.heron.timeline.ui.PostAction
 import com.tunjid.heron.timeline.ui.post.PostMetadata
 import com.tunjid.heron.timeline.ui.profile.ProfileWithViewerState
+import com.tunjid.heron.timeline.ui.sharedElementPrefix
 import com.tunjid.heron.timeline.ui.withEmbeddingPostUriPrefix
 import com.tunjid.heron.timeline.utilities.avatarSharedElementKey
 import com.tunjid.heron.ui.PagerTopGapCloseEffect
@@ -239,18 +238,6 @@ internal fun NotificationsScreen(
             )
         }
     }
-    val onLinkTargetClick: (NotificationItem, LinkTarget) -> Unit = remember {
-        { _, linkTarget ->
-            if (linkTarget is LinkTarget.Navigable) actions(
-                Action.Navigate.To(
-                    pathDestination(
-                        path = linkTarget.path,
-                        referringRouteOption = NavigationAction.ReferringRouteOption.ParentOrCurrent,
-                    ),
-                ),
-            )
-        }
-    }
     val onProfileClick: (NotificationItem.OfPost, Profile) -> Unit = remember {
         { item, profile ->
             actions(
@@ -292,79 +279,84 @@ internal fun NotificationsScreen(
             )
         }
     }
-    val onPostMediaClick: (NotificationItem.OfPost, Embed.Media, Int, Post?) -> Unit = remember {
-        { item, media, index, quote ->
-            actions(
-                Action.Navigate.To(
-                    galleryDestination(
-                        postUri = (quote ?: item.post).uri,
-                        media = media,
-                        startIndex = index,
-                        sharedElementPrefix = item.sharedElementPrefix().withEmbeddingPostUriPrefix(
-                            embeddingPostUri = item.post.uri.takeIf { quote != null },
-                        ),
-                    ),
-                ),
-            )
-        }
-    }
-    val onEmbeddedRecordClick: (NotificationItem.OfPost, Record, Post?) -> Unit = remember {
-        { item, record, quote ->
-            actions(
-                Action.Navigate.To(
-                    recordDestination(
-                        referringRouteOption = NavigationAction.ReferringRouteOption.ParentOrCurrent,
-                        // Records in quotes are scoped by the quoting post, then the quoted post.
-                        sharedElementPrefix = item.sharedElementPrefix()
-                            .withEmbeddingPostUriPrefix(
-                                embeddingPostUri = item.post.uri.takeIf { quote != null },
-                            )
-                            .withEmbeddingPostUriPrefix(
-                                embeddingPostUri = quote?.uri ?: item.post.uri,
-                            ),
-                        record = record,
-                    ),
-                ),
-            )
-        }
-    }
-    val onQuotedProfileClick: (NotificationItem.OfPost, Post, Profile) -> Unit = remember {
-        { item, quotedPost, profile ->
-            actions(
-                Action.Navigate.To(
-                    profileDestination(
-                        referringRouteOption = NavigationAction.ReferringRouteOption.ParentOrCurrent,
-                        profile = profile,
-                        avatarSharedElementKey = quotedPost.avatarSharedElementKey(
-                            prefix = item.sharedElementPrefix().withEmbeddingPostUriPrefix(
-                                embeddingPostUri = item.post.uri,
+    val onPostAction: (NotificationItem.OfPost, PostAction) -> Unit = remember {
+        { item, action ->
+            when (action) {
+                is PostAction.OfLinkTarget -> {
+                    val linkTarget = action.linkTarget
+                    if (linkTarget is LinkTarget.Navigable) actions(
+                        Action.Navigate.To(
+                            pathDestination(
+                                path = linkTarget.path,
+                                referringRouteOption = NavigationAction.ReferringRouteOption.ParentOrCurrent,
                             ),
                         ),
-                    ),
-                ),
-            )
-        }
-    }
-    val onPostInteraction: (NotificationItem.OfPost, PostAction.Options) -> Unit = remember {
-        { item, options ->
-            when (options) {
-                is PostAction.OfInteraction -> postInteractionSheetState.onInteraction(options)
-                is PostAction.OfMetadata -> when (val metadata = options.metadata) {
-                    is PostMetadata.EditHistory -> postVersionsSheetState.show(metadata.postUri)
-                    else -> Unit
+                    )
                 }
-                is PostAction.OfMore -> postOptionsSheetState.showOptions(options.post)
+
+                is PostAction.OfProfile -> actions(
+                    Action.Navigate.To(
+                        profileDestination(
+                            referringRouteOption = NavigationAction.ReferringRouteOption.ParentOrCurrent,
+                            profile = action.profile,
+                            avatarSharedElementKey = action.post.avatarSharedElementKey(
+                                prefix = item.sharedElementPrefix().withEmbeddingPostUriPrefix(
+                                    embeddingPostUri = action.quotingPostUri,
+                                ),
+                            ),
+                        ),
+                    ),
+                )
+
+                is PostAction.OfRecord -> actions(
+                    Action.Navigate.To(
+                        recordDestination(
+                            referringRouteOption = NavigationAction.ReferringRouteOption.ParentOrCurrent,
+                            sharedElementPrefix = action.sharedElementPrefix(
+                                prefix = item.sharedElementPrefix(),
+                            ),
+                            record = action.record,
+                        ),
+                    ),
+                )
+
+                is PostAction.OfMedia -> actions(
+                    Action.Navigate.To(
+                        galleryDestination(
+                            postUri = action.postUri,
+                            media = action.media,
+                            startIndex = action.index,
+                            sharedElementPrefix = item.sharedElementPrefix().withEmbeddingPostUriPrefix(
+                                embeddingPostUri = action.quotingPostUri,
+                            ),
+                        ),
+                    ),
+                )
+
                 is PostAction.OfReply -> actions(
                     Action.Navigate.To(
                         if (paneScaffoldState.isSignedOut) signInDestination()
                         else composePostDestination(
                             type = Post.Create.Reply(
-                                parent = item.post,
+                                parent = action.post,
                             ),
                             sharedElementPrefix = item.sharedElementPrefix(),
                         ),
                     ),
                 )
+
+                is PostAction.OfInteraction -> postInteractionSheetState.onInteraction(action)
+
+                is PostAction.OfMore -> postOptionsSheetState.showOptions(action.post)
+
+                is PostAction.OfMetadata -> when (val metadata = action.metadata) {
+                    is PostMetadata.EditHistory -> postVersionsSheetState.show(metadata.postUri)
+                    else -> Unit
+                }
+
+                is PostAction.OfPost,
+                is PostAction.RecordInteraction,
+                -> Unit
             }
         }
     }
@@ -390,14 +382,10 @@ internal fun NotificationsScreen(
             signedInProfileId = signedInProfileId,
             onAggregatedProfileClick = onAggregatedProfileClick,
             onViewerStateClick = onViewerStateClick,
-            onLinkTargetClick = onLinkTargetClick,
             onProfileClick = onProfileClick,
             onPostClick = onPostClick,
             onFeedGeneratorClick = onFeedGeneratorClick,
-            onPostMediaClick = onPostMediaClick,
-            onEmbeddedRecordClick = onEmbeddedRecordClick,
-            onQuotedProfileClick = onQuotedProfileClick,
-            onPostInteraction = onPostInteraction,
+            onPostAction = onPostAction,
         )
     }
 
@@ -667,14 +655,10 @@ private fun NotificationItemRow(
     signedInProfileId: ProfileId?,
     onAggregatedProfileClick: (NotificationItem, Profile) -> Unit,
     onViewerStateClick: (ProfileWithViewerState) -> Unit,
-    onLinkTargetClick: (NotificationItem, LinkTarget) -> Unit,
     onProfileClick: (NotificationItem.OfPost, Profile) -> Unit,
     onPostClick: (NotificationItem.OfPost) -> Unit,
     onFeedGeneratorClick: (FeedGenerator) -> Unit,
-    onPostMediaClick: (NotificationItem.OfPost, Embed.Media, Int, Post?) -> Unit,
-    onEmbeddedRecordClick: (NotificationItem.OfPost, Record, Post?) -> Unit,
-    onQuotedProfileClick: (NotificationItem.OfPost, Post, Profile) -> Unit,
-    onPostInteraction: (NotificationItem.OfPost, PostAction.Options) -> Unit,
+    onPostAction: (NotificationItem.OfPost, PostAction) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     when (item) {
@@ -689,11 +673,7 @@ private fun NotificationItemRow(
                 onProfileClick = onAggregatedProfileClick,
                 onViewerStateClick = onViewerStateClick,
                 onPostClick = onPostClick,
-                onPostMediaClick = onPostMediaClick,
-                onEmbeddedRecordClick = onEmbeddedRecordClick,
-                onQuotedProfileClick = onQuotedProfileClick,
-                onLinkTargetClick = onLinkTargetClick,
-                onPostInteraction = onPostInteraction,
+                onPostAction = onPostAction,
             )
 
             is Notification.Mentioned -> MentionRow(
@@ -702,13 +682,9 @@ private fun NotificationItemRow(
                 now = now,
                 showEngagementMetrics = showEngagementMetrics,
                 item = item,
-                onLinkTargetClick = onLinkTargetClick,
                 onProfileClick = onProfileClick,
                 onPostClick = onPostClick,
-                onPostMediaClick = onPostMediaClick,
-                onEmbeddedRecordClick = onEmbeddedRecordClick,
-                onQuotedProfileClick = onQuotedProfileClick,
-                onPostInteraction = onPostInteraction,
+                onPostAction = onPostAction,
             )
 
             is Notification.Quoted -> QuoteRow(
@@ -717,13 +693,9 @@ private fun NotificationItemRow(
                 now = now,
                 showEngagementMetrics = showEngagementMetrics,
                 item = item,
-                onLinkTargetClick = onLinkTargetClick,
                 onProfileClick = onProfileClick,
                 onPostClick = onPostClick,
-                onPostMediaClick = onPostMediaClick,
-                onEmbeddedRecordClick = onEmbeddedRecordClick,
-                onQuotedProfileClick = onQuotedProfileClick,
-                onPostInteraction = onPostInteraction,
+                onPostAction = onPostAction,
             )
 
             is Notification.RepliedTo -> ReplyRow(
@@ -732,13 +704,9 @@ private fun NotificationItemRow(
                 now = now,
                 showEngagementMetrics = showEngagementMetrics,
                 item = item,
-                onLinkTargetClick = onLinkTargetClick,
                 onProfileClick = onProfileClick,
                 onPostClick = onPostClick,
-                onPostMediaClick = onPostMediaClick,
-                onEmbeddedRecordClick = onEmbeddedRecordClick,
-                onQuotedProfileClick = onQuotedProfileClick,
-                onPostInteraction = onPostInteraction,
+                onPostAction = onPostAction,
             )
 
             is Notification.Reposted -> RepostRow(
@@ -751,11 +719,7 @@ private fun NotificationItemRow(
                 onProfileClick = onAggregatedProfileClick,
                 onViewerStateClick = onViewerStateClick,
                 onPostClick = onPostClick,
-                onPostMediaClick = onPostMediaClick,
-                onEmbeddedRecordClick = onEmbeddedRecordClick,
-                onQuotedProfileClick = onQuotedProfileClick,
-                onLinkTargetClick = onLinkTargetClick,
-                onPostInteraction = onPostInteraction,
+                onPostAction = onPostAction,
             )
 
             is Notification.SubscribedPost -> SubscribedRow(
@@ -767,11 +731,7 @@ private fun NotificationItemRow(
                 onProfileClick = onAggregatedProfileClick,
                 onViewerStateClick = onViewerStateClick,
                 onPostClick = onPostClick,
-                onPostMediaClick = onPostMediaClick,
-                onEmbeddedRecordClick = onEmbeddedRecordClick,
-                onQuotedProfileClick = onQuotedProfileClick,
-                onLinkTargetClick = onLinkTargetClick,
-                onPostInteraction = onPostInteraction,
+                onPostAction = onPostAction,
             )
         }
         is NotificationItem.Aggregated.Other -> when (val notification = item.notification) {
@@ -872,11 +832,7 @@ private fun NotificationItemRow(
                 onProfileClick = onAggregatedProfileClick,
                 onViewerStateClick = onViewerStateClick,
                 onPostClick = onPostClick,
-                onPostMediaClick = onPostMediaClick,
-                onEmbeddedRecordClick = onEmbeddedRecordClick,
-                onQuotedProfileClick = onQuotedProfileClick,
-                onLinkTargetClick = onLinkTargetClick,
-                onPostInteraction = onPostInteraction,
+                onPostAction = onPostAction,
             )
 
             is NotificationGroup.Reposted -> RepostRow(
@@ -889,11 +845,7 @@ private fun NotificationItemRow(
                 onProfileClick = onAggregatedProfileClick,
                 onViewerStateClick = onViewerStateClick,
                 onPostClick = onPostClick,
-                onPostMediaClick = onPostMediaClick,
-                onEmbeddedRecordClick = onEmbeddedRecordClick,
-                onQuotedProfileClick = onQuotedProfileClick,
-                onLinkTargetClick = onLinkTargetClick,
-                onPostInteraction = onPostInteraction,
+                onPostAction = onPostAction,
             )
 
             is NotificationGroup.Mentioned -> MentionRow(
@@ -902,13 +854,9 @@ private fun NotificationItemRow(
                 now = now,
                 showEngagementMetrics = showEngagementMetrics,
                 item = item,
-                onLinkTargetClick = onLinkTargetClick,
                 onProfileClick = onProfileClick,
                 onPostClick = onPostClick,
-                onPostMediaClick = onPostMediaClick,
-                onEmbeddedRecordClick = onEmbeddedRecordClick,
-                onQuotedProfileClick = onQuotedProfileClick,
-                onPostInteraction = onPostInteraction,
+                onPostAction = onPostAction,
             )
 
             is NotificationGroup.Quoted -> QuoteRow(
@@ -917,13 +865,9 @@ private fun NotificationItemRow(
                 now = now,
                 showEngagementMetrics = showEngagementMetrics,
                 item = item,
-                onLinkTargetClick = onLinkTargetClick,
                 onProfileClick = onProfileClick,
                 onPostClick = onPostClick,
-                onPostMediaClick = onPostMediaClick,
-                onEmbeddedRecordClick = onEmbeddedRecordClick,
-                onQuotedProfileClick = onQuotedProfileClick,
-                onPostInteraction = onPostInteraction,
+                onPostAction = onPostAction,
             )
 
             is NotificationGroup.RepliedTo -> ReplyRow(
@@ -932,13 +876,9 @@ private fun NotificationItemRow(
                 now = now,
                 showEngagementMetrics = showEngagementMetrics,
                 item = item,
-                onLinkTargetClick = onLinkTargetClick,
                 onProfileClick = onProfileClick,
                 onPostClick = onPostClick,
-                onPostMediaClick = onPostMediaClick,
-                onEmbeddedRecordClick = onEmbeddedRecordClick,
-                onQuotedProfileClick = onQuotedProfileClick,
-                onPostInteraction = onPostInteraction,
+                onPostAction = onPostAction,
             )
 
             is NotificationGroup.SubscribedPosts -> SubscribedRow(
@@ -950,11 +890,7 @@ private fun NotificationItemRow(
                 onProfileClick = onAggregatedProfileClick,
                 onViewerStateClick = onViewerStateClick,
                 onPostClick = onPostClick,
-                onPostMediaClick = onPostMediaClick,
-                onEmbeddedRecordClick = onEmbeddedRecordClick,
-                onQuotedProfileClick = onQuotedProfileClick,
-                onLinkTargetClick = onLinkTargetClick,
-                onPostInteraction = onPostInteraction,
+                onPostAction = onPostAction,
             )
 
             // Groups without a single post are held by NotificationItem.Grouped.Other.

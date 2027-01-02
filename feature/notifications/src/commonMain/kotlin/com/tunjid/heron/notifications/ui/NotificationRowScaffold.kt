@@ -56,12 +56,8 @@ import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.tunjid.heron.data.core.models.Embed
-import com.tunjid.heron.data.core.models.LinkTarget
-import com.tunjid.heron.data.core.models.Post
 import com.tunjid.heron.data.core.models.Profile
 import com.tunjid.heron.data.core.models.ProfileWithViewerState
-import com.tunjid.heron.data.core.models.Record
 import com.tunjid.heron.data.core.models.isRestricted
 import com.tunjid.heron.data.core.types.ProfileId
 import com.tunjid.heron.media.images.AsyncImage
@@ -92,11 +88,7 @@ fun NotificationAggregateScaffold(
     onViewerStateClick: (ProfileWithViewerState) -> Unit,
     icon: @Composable () -> Unit,
     modifier: Modifier = Modifier,
-    onPostMediaClick: (NotificationItem.OfPost, Embed.Media, Int, Post?) -> Unit = { _, _, _, _ -> },
-    onLinkTargetClick: (NotificationItem, LinkTarget) -> Unit = { _, _ -> },
-    onEmbeddedRecordClick: (NotificationItem.OfPost, Record, Post?) -> Unit = { _, _, _ -> },
-    onQuotedProfileClick: (NotificationItem.OfPost, Post, Profile) -> Unit = { _, _, _ -> },
-    onPostInteraction: (NotificationItem.OfPost, PostAction.Options) -> Unit = { _, _ -> },
+    onPostAction: (NotificationItem.OfPost, PostAction) -> Unit = { _, _ -> },
     content: @Composable () -> Unit,
 ) {
     Row(
@@ -211,11 +203,7 @@ fun NotificationAggregateScaffold(
                     NotificationEmbed(
                         item = item,
                         paneTransitionScope = paneTransitionScope,
-                        onLinkTargetClick = onLinkTargetClick,
-                        onPostMediaClick = onPostMediaClick,
-                        onEmbeddedRecordClick = onEmbeddedRecordClick,
-                        onQuotedProfileClick = onQuotedProfileClick,
-                        onPostInteraction = onPostInteraction,
+                        onPostAction = onPostAction,
                     )
                 }
             }

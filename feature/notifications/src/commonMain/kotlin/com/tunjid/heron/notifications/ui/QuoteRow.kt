@@ -18,11 +18,7 @@ package com.tunjid.heron.notifications.ui
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import com.tunjid.heron.data.core.models.Embed
-import com.tunjid.heron.data.core.models.LinkTarget
-import com.tunjid.heron.data.core.models.Post
 import com.tunjid.heron.data.core.models.Profile
-import com.tunjid.heron.data.core.models.Record
 import com.tunjid.heron.notifications.NotificationItem
 import com.tunjid.heron.timeline.ui.PostAction
 import com.tunjid.heron.ui.PaneTransitionScope
@@ -34,13 +30,9 @@ fun QuoteRow(
     now: Instant,
     showEngagementMetrics: Boolean,
     item: NotificationItem.OfPost,
-    onLinkTargetClick: (NotificationItem, LinkTarget) -> Unit,
     onProfileClick: (NotificationItem.OfPost, Profile) -> Unit,
     onPostClick: (NotificationItem.OfPost) -> Unit,
-    onPostMediaClick: (NotificationItem.OfPost, Embed.Media, Int, Post?) -> Unit,
-    onEmbeddedRecordClick: (NotificationItem.OfPost, Record, Post?) -> Unit,
-    onQuotedProfileClick: (NotificationItem.OfPost, Post, Profile) -> Unit,
-    onPostInteraction: (NotificationItem.OfPost, PostAction.Options) -> Unit,
+    onPostAction: (NotificationItem.OfPost, PostAction) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     NotificationPostScaffold(
@@ -49,12 +41,8 @@ fun QuoteRow(
         now = now,
         showEngagementMetrics = showEngagementMetrics,
         item = item,
-        onLinkTargetClick = onLinkTargetClick,
         onProfileClick = onProfileClick,
         onPostClick = onPostClick,
-        onPostMediaClick = onPostMediaClick,
-        onEmbeddedRecordClick = onEmbeddedRecordClick,
-        onQuotedProfileClick = onQuotedProfileClick,
-        onPostInteraction = onPostInteraction,
+        onPostAction = onPostAction,
     )
 }

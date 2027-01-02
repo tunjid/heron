@@ -28,12 +28,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.tunjid.heron.data.core.models.Embed
-import com.tunjid.heron.data.core.models.LinkTarget
-import com.tunjid.heron.data.core.models.Post
 import com.tunjid.heron.data.core.models.Profile
 import com.tunjid.heron.data.core.models.ProfileWithViewerState
-import com.tunjid.heron.data.core.models.Record
 import com.tunjid.heron.data.core.types.ProfileId
 import com.tunjid.heron.notifications.NotificationItem
 import com.tunjid.heron.timeline.ui.PostAction
@@ -64,11 +60,7 @@ fun LikeRow(
     onProfileClick: (NotificationItem, Profile) -> Unit,
     onViewerStateClick: (ProfileWithViewerState) -> Unit,
     onPostClick: (NotificationItem.OfPost) -> Unit,
-    onPostMediaClick: (NotificationItem.OfPost, Embed.Media, Int, Post?) -> Unit,
-    onEmbeddedRecordClick: (NotificationItem.OfPost, Record, Post?) -> Unit,
-    onQuotedProfileClick: (NotificationItem.OfPost, Post, Profile) -> Unit,
-    onLinkTargetClick: (NotificationItem, LinkTarget) -> Unit,
-    onPostInteraction: (NotificationItem.OfPost, PostAction.Options) -> Unit,
+    onPostAction: (NotificationItem.OfPost, PostAction) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     NotificationAggregateScaffold(
@@ -82,11 +74,7 @@ fun LikeRow(
         signedInProfileId = signedInProfileId,
         onProfileClick = onProfileClick,
         onViewerStateClick = onViewerStateClick,
-        onPostMediaClick = onPostMediaClick,
-        onEmbeddedRecordClick = onEmbeddedRecordClick,
-        onQuotedProfileClick = onQuotedProfileClick,
-        onLinkTargetClick = onLinkTargetClick,
-        onPostInteraction = onPostInteraction,
+        onPostAction = onPostAction,
         icon = {
             Icon(
                 painter = rememberVectorPainter(HeronIcons.Regular.Favorite),
