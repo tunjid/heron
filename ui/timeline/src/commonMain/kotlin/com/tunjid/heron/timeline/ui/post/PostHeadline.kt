@@ -17,6 +17,7 @@
 package com.tunjid.heron.timeline.ui.post
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement.spacedBy
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -26,6 +27,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -38,8 +40,9 @@ import com.tunjid.heron.timeline.ui.profile.ProfileHandle
 import com.tunjid.heron.timeline.ui.profile.ProfileName
 import com.tunjid.heron.ui.PaneTransitionScope
 import com.tunjid.heron.ui.icons.HeronIcons
-import com.tunjid.heron.ui.icons.regular.Edit
+import com.tunjid.heron.ui.icons.regular.Info
 import com.tunjid.heron.ui.modifiers.shapedClickable
+import com.tunjid.heron.ui.text.SmallOutlinedText
 import heron.ui.timeline.generated.resources.Res
 import heron.ui.timeline.generated.resources.edited
 import kotlin.time.Instant
@@ -56,6 +59,7 @@ fun PostHeadline(
     paneTransitionScope: PaneTransitionScope,
     onPostClick: () -> Unit,
     onAuthorClick: () -> Unit,
+    onPostEditedClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) = with(paneTransitionScope) {
     Column(
@@ -96,14 +100,6 @@ fun PostHeadline(
                 modifier = Modifier.alignByBaseline(),
                 delta = now - createdAt,
             )
-            if (editedAt != null) Icon(
-                modifier = Modifier
-                    .align(Alignment.CenterVertically)
-                    .size(14.dp),
-                imageVector = HeronIcons.Regular.Edit,
-                contentDescription = stringResource(Res.string.edited),
-                tint = MaterialTheme.colorScheme.outline,
-            )
         }
         if (secondaryText != null) {
             Spacer(Modifier.height(2.dp))
@@ -132,6 +128,41 @@ fun PostHeadline(
                         .weight(1f)
                         .clickable { onPostClick() },
                 )
+                if (editedAt != null) PaneStickySharedElement(
+                    boundsTransform = sharedElementBoundsTransform,
+                    clipInOverlayDuringTransition = paneOverlayClip,
+                    modifier = Modifier
+                        .align(Alignment.CenterVertically),
+                    sharedContentState = rememberSharedContentState(
+                        key = author.rememberTextSharedElementKey(
+                            prefix = sharedElementPrefix,
+                            postId = postId,
+                            text = Res.string.edited.key,
+                        ),
+                    ),
+                ) {
+                    Row(
+                        horizontalArrangement = spacedBy(4.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier
+                            .clickable(
+                                interactionSource = remember { MutableInteractionSource() },
+                                indication = ripple(bounded = false),
+                                onClick = onPostEditedClick,
+                            ),
+                    ) {
+                        Icon(
+                            imageVector = HeronIcons.Regular.Info,
+                            contentDescription = stringResource(Res.string.edited),
+                            modifier = Modifier
+                                .size(14.dp),
+                            tint = MaterialTheme.colorScheme.outline,
+                        )
+                        SmallOutlinedText(
+                            text = stringResource(Res.string.edited),
+                        )
+                    }
+                }
             }
         }
     }

@@ -57,6 +57,7 @@ import com.tunjid.heron.timeline.ui.PostActions
 import com.tunjid.heron.timeline.ui.post.PostExternalEmbed
 import com.tunjid.heron.timeline.ui.post.PostHeadline
 import com.tunjid.heron.timeline.ui.post.PostMedia
+import com.tunjid.heron.timeline.ui.post.PostMetadata
 import com.tunjid.heron.timeline.ui.post.PostText
 import com.tunjid.heron.timeline.ui.post.PostVideo
 import com.tunjid.heron.timeline.utilities.SensitiveContentBox
@@ -151,6 +152,13 @@ internal fun QuotedPost(
                     paneTransitionScope = paneTransitionScope,
                     onPostClick = onClick,
                     onAuthorClick = onAuthorClick,
+                    onPostEditedClick = {
+                        postActions.onPostAction(
+                            PostAction.OfMetadata(
+                                metadata = PostMetadata.EditHistory(quotedPost.uri),
+                            ),
+                        )
+                    },
                 )
             }
             Spacer(Modifier.height(2.dp))
