@@ -33,6 +33,7 @@ import com.tunjid.heron.data.core.models.Profile
 import com.tunjid.heron.data.core.models.Record
 import com.tunjid.heron.data.core.models.Timeline
 import com.tunjid.heron.data.core.models.TimelineItem
+import com.tunjid.heron.data.core.types.PostUri
 import com.tunjid.heron.data.core.types.ProfileId
 import com.tunjid.heron.data.core.types.RecordUri
 import com.tunjid.heron.data.utilities.asGenericUri
@@ -86,7 +87,7 @@ internal fun PostSearchResults(
     onReplyToPost: (post: Post, sharedElementPrefix: String) -> Unit,
     onPostRecordClick: (record: Record, sharedElementPrefix: String) -> Unit,
     onRecordInteraction: (PostAction.RecordInteraction) -> Unit,
-    onMediaClick: (media: Embed.Media, index: Int, post: Post, sharedElementPrefix: String) -> Unit,
+    onMediaClick: (media: Embed.Media, index: Int, postUri: PostUri, sharedElementPrefix: String) -> Unit,
     onNavigate: (NavigationAction.Destination) -> Unit,
     onMuteAccountClick: (signedInProfileId: ProfileId, profileId: ProfileId) -> Unit,
     onBlockAccountClick: (signedInProfileId: ProfileId, profileId: ProfileId) -> Unit,
@@ -195,7 +196,7 @@ internal fun PostSearchResults(
                 is PostAction.OfMedia -> onMediaClick(
                     action.media,
                     action.index,
-                    action.post,
+                    action.postUri,
                     sharedElementPrefix.withEmbeddingPostUriPrefix(action.quotingPostUri),
                 )
 

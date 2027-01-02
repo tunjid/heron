@@ -618,7 +618,7 @@ private fun MessageRecord(
                     is PostAction.OfMedia -> actions(
                         Action.Navigate.To(
                             galleryDestination(
-                                post = action.post,
+                                postUri = action.postUri,
                                 media = action.media,
                                 startIndex = action.index,
                                 sharedElementPrefix = item.id.withEmbeddingPostUriPrefix(

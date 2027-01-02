@@ -477,7 +477,7 @@ internal fun EventComments(
 
                                     is PostAction.OfMedia -> navigateTo(
                                         galleryDestination(
-                                            post = action.post,
+                                            postUri = action.postUri,
                                             media = action.media,
                                             startIndex = action.index,
                                             sharedElementPrefix = sharedElementPrefix.withEmbeddingPostUriPrefix(

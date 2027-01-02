@@ -660,12 +660,12 @@ private fun ListTimeline(
                                     is PostAction.OfMedia -> {
                                         val media = action.media
                                         val index = action.index
-                                        val post = action.post
+                                        val postUri = action.postUri
                                         val quotingPostUri = action.quotingPostUri
                                         actions(
                                             Action.Navigate.To(
                                                 galleryDestination(
-                                                    post = post,
+                                                    postUri = postUri,
                                                     media = media,
                                                     startIndex = index,
                                                     sharedElementPrefix = timelineState.timeline.sharedElementPrefix(
