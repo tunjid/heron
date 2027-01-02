@@ -24,11 +24,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
 import com.tunjid.heron.data.core.models.AppliedLabels
-import com.tunjid.heron.data.core.models.Embed
-import com.tunjid.heron.data.core.models.LinkTarget
 import com.tunjid.heron.data.core.models.Post
-import com.tunjid.heron.data.core.models.Profile
-import com.tunjid.heron.data.core.models.Record
 import com.tunjid.heron.data.core.models.Timeline
 import com.tunjid.heron.data.core.models.externalEmbeddedRecord
 import com.tunjid.heron.data.core.models.nativeEmbeddedRecord
@@ -44,11 +40,7 @@ import kotlin.time.Clock
 fun NotificationEmbed(
     item: NotificationItem.OfPost,
     paneTransitionScope: PaneTransitionScope,
-    onPostMediaClick: (NotificationItem.OfPost, Embed.Media, Int, Post?) -> Unit,
-    onLinkTargetClick: (NotificationItem, LinkTarget) -> Unit,
-    onEmbeddedRecordClick: (NotificationItem.OfPost, Record, Post?) -> Unit,
-    onQuotedProfileClick: (NotificationItem.OfPost, Post, Profile) -> Unit,
-    onPostInteraction: (NotificationItem.OfPost, PostAction.Options) -> Unit,
+    onPostAction: (NotificationItem.OfPost, PostAction) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val post = item.post
@@ -73,46 +65,9 @@ fun NotificationEmbed(
         sharedElementPrefix = item.sharedElementPrefix(),
         appliedLabels = AppliedLabels.Empty,
         paneTransitionScope = paneTransitionScope,
-        postActions = remember(
-            item,
-            onPostMediaClick,
-            onLinkTargetClick,
-            onEmbeddedRecordClick,
-            onQuotedProfileClick,
-            onPostInteraction,
-        ) {
+        postActions = remember(item, onPostAction) {
             PostActions { action ->
-                when (action) {
-                    is PostAction.OfLinkTarget -> onLinkTargetClick(
-                        item,
-                        action.linkTarget,
-                    )
-                    is PostAction.OfMedia -> onPostMediaClick(
-                        item,
-                        action.media,
-                        action.index,
-                        (post.nativeEmbeddedRecord as? Post)
-                            ?.takeIf { action.quotingPostUri != null },
-                    )
-                    is PostAction.OfRecord -> onEmbeddedRecordClick(
-                        item,
-                        action.record,
-                        (post.nativeEmbeddedRecord as? Post)
-                            ?.takeIf { action.quotingPostUri != null },
-                    )
-                    is PostAction.OfProfile -> onQuotedProfileClick(
-                        item,
-                        action.post,
-                        action.profile,
-                    )
-                    is PostAction.Options -> onPostInteraction(
-                        item,
-                        action,
-                    )
-                    is PostAction.OfPost,
-                    is PostAction.RecordInteraction,
-                    -> Unit
-                }
+                onPostAction(item, action)
             }
         },
         onUnblurClick = { },
