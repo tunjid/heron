@@ -59,6 +59,7 @@ import com.tunjid.heron.sheets.profile.ProfileRestrictionDialogState.Companion.r
 import com.tunjid.heron.sheets.rememberMutedWordsSheetState
 import com.tunjid.heron.sheets.rememberPostInteractionsSheetState
 import com.tunjid.heron.sheets.rememberPostOptionsSheetState
+import com.tunjid.heron.sheets.rememberPostVersionsSheetState
 import com.tunjid.heron.sheets.rememberTimelineThreadGateSheetState
 import com.tunjid.heron.tiling.TilingState
 import com.tunjid.heron.tiling.tiledItems
@@ -67,6 +68,7 @@ import com.tunjid.heron.timeline.ui.PostActions
 import com.tunjid.heron.timeline.ui.TimelineItem
 import com.tunjid.heron.timeline.ui.event.Event
 import com.tunjid.heron.timeline.ui.event.EventDetails
+import com.tunjid.heron.timeline.ui.post.PostMetadata
 import com.tunjid.heron.timeline.ui.profile.ProfileHandle
 import com.tunjid.heron.timeline.ui.profile.ProfileName
 import com.tunjid.heron.timeline.ui.sharedElementPrefix
@@ -339,6 +341,7 @@ internal fun EventComments(
         sharedElementPrefix = sharedElementPrefix,
     )
     val threadGateSheetState = paneScaffoldState.rememberTimelineThreadGateSheetState()
+    val postVersionsSheetState = paneScaffoldState.rememberPostVersionsSheetState()
     val mutedWordsSheetState = paneScaffoldState.rememberMutedWordsSheetState()
     val profileRestrictionDialogState = rememberProfileRestrictionDialogState(
         onProfileRestrict = { profileRestriction ->
@@ -506,6 +509,11 @@ internal fun EventComments(
 
                                     is PostAction.RecordInteraction ->
                                         actions(Action.RecordInteraction(action))
+
+                                    is PostAction.OfMetadata -> when (val metadata = action.metadata) {
+                                        is PostMetadata.EditHistory -> postVersionsSheetState.show(metadata.postUri)
+                                        else -> Unit
+                                    }
 
                                     else -> Unit
                                 }

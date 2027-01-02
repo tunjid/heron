@@ -36,6 +36,7 @@ import com.tunjid.heron.data.core.models.ProfileWithViewerState
 import com.tunjid.heron.data.core.models.Record
 import com.tunjid.heron.data.core.types.ProfileId
 import com.tunjid.heron.notifications.NotificationItem
+import com.tunjid.heron.timeline.ui.PostAction
 import com.tunjid.heron.timeline.ui.TimeDelta
 import com.tunjid.heron.ui.PaneTransitionScope
 import com.tunjid.heron.ui.UiTokens.RepostGreen
@@ -67,6 +68,7 @@ fun RepostRow(
     onEmbeddedRecordClick: (NotificationItem.OfPost, Record, Post?) -> Unit,
     onQuotedProfileClick: (NotificationItem.OfPost, Post, Profile) -> Unit,
     onLinkTargetClick: (NotificationItem, LinkTarget) -> Unit,
+    onPostInteraction: (NotificationItem.OfPost, PostAction.Options) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     NotificationAggregateScaffold(
@@ -84,6 +86,7 @@ fun RepostRow(
         onEmbeddedRecordClick = onEmbeddedRecordClick,
         onQuotedProfileClick = onQuotedProfileClick,
         onLinkTargetClick = onLinkTargetClick,
+        onPostInteraction = onPostInteraction,
         icon = {
             Icon(
                 painter = rememberVectorPainter(HeronIcons.Regular.Repeat),

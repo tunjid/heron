@@ -67,6 +67,7 @@ import com.tunjid.heron.data.core.types.ProfileId
 import com.tunjid.heron.media.images.AsyncImage
 import com.tunjid.heron.media.images.ImageArgs
 import com.tunjid.heron.notifications.NotificationItem
+import com.tunjid.heron.timeline.ui.PostAction
 import com.tunjid.heron.timeline.ui.profile.ProfileViewerState
 import com.tunjid.heron.ui.CountDown
 import com.tunjid.heron.ui.PaneTransitionScope
@@ -95,6 +96,7 @@ fun NotificationAggregateScaffold(
     onLinkTargetClick: (NotificationItem, LinkTarget) -> Unit = { _, _ -> },
     onEmbeddedRecordClick: (NotificationItem.OfPost, Record, Post?) -> Unit = { _, _, _ -> },
     onQuotedProfileClick: (NotificationItem.OfPost, Post, Profile) -> Unit = { _, _, _ -> },
+    onPostInteraction: (NotificationItem.OfPost, PostAction.Options) -> Unit = { _, _ -> },
     content: @Composable () -> Unit,
 ) {
     Row(
@@ -213,6 +215,7 @@ fun NotificationAggregateScaffold(
                         onPostMediaClick = onPostMediaClick,
                         onEmbeddedRecordClick = onEmbeddedRecordClick,
                         onQuotedProfileClick = onQuotedProfileClick,
+                        onPostInteraction = onPostInteraction,
                     )
                 }
             }

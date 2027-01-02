@@ -86,9 +86,11 @@ import com.tunjid.heron.data.core.models.path
 import com.tunjid.heron.gallery.Action
 import com.tunjid.heron.sheets.postoptions.PostOptionsSheetState
 import com.tunjid.heron.sheets.rememberPostInteractionsSheetState
+import com.tunjid.heron.sheets.rememberPostVersionsSheetState
 import com.tunjid.heron.timeline.ui.PostAction
 import com.tunjid.heron.timeline.ui.PostActions
 import com.tunjid.heron.timeline.ui.TimelineItem
+import com.tunjid.heron.timeline.ui.post.PostMetadata
 import com.tunjid.heron.timeline.ui.sharedElementPrefix
 import com.tunjid.heron.timeline.ui.withEmbeddingPostUriPrefix
 import com.tunjid.heron.timeline.utilities.avatarSharedElementKey
@@ -205,6 +207,7 @@ fun Comments(
         val postInteractionSheetState = paneScaffoldState.rememberPostInteractionsSheetState(
             sharedElementPrefix = commentSharedElementPrefix,
         )
+        val postVersionsSheetState = paneScaffoldState.rememberPostVersionsSheetState()
 
         ElevatedCard(
             shape = TopShape,
@@ -351,7 +354,10 @@ fun Comments(
                                                 }
                                                 is PostAction.RecordInteraction ->
                                                     actions(Action.RecordInteraction(action))
-                                                is PostAction.OfMetadata -> Unit
+                                                is PostAction.OfMetadata -> when (val metadata = action.metadata) {
+                                                    is PostMetadata.EditHistory -> postVersionsSheetState.show(metadata.postUri)
+                                                    else -> Unit
+                                                }
                                             }
                                         }
                                     },

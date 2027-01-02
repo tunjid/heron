@@ -43,6 +43,7 @@ import com.tunjid.heron.sheets.profile.ProfileRestrictionDialogState.Companion.r
 import com.tunjid.heron.sheets.rememberMutedWordsSheetState
 import com.tunjid.heron.sheets.rememberPostInteractionsSheetState
 import com.tunjid.heron.sheets.rememberPostOptionsSheetState
+import com.tunjid.heron.sheets.rememberPostVersionsSheetState
 import com.tunjid.heron.sheets.rememberTimelineThreadGateSheetState
 import com.tunjid.heron.tiling.TilingState
 import com.tunjid.heron.tiling.tiledItems
@@ -51,6 +52,7 @@ import com.tunjid.heron.timeline.state.TimelineStateHolder
 import com.tunjid.heron.timeline.ui.PostAction
 import com.tunjid.heron.timeline.ui.PostActions
 import com.tunjid.heron.timeline.ui.TimelineItem
+import com.tunjid.heron.timeline.ui.post.PostMetadata
 import com.tunjid.heron.timeline.ui.sharedElementPrefix
 import com.tunjid.heron.timeline.ui.withEmbeddingPostUriPrefix
 import com.tunjid.heron.timeline.utilities.contentType
@@ -105,6 +107,7 @@ internal fun PostSearchResults(
         sharedElementPrefix = null,
     )
     val threadGateSheetState = paneScaffoldState.rememberTimelineThreadGateSheetState()
+    val postVersionsSheetState = paneScaffoldState.rememberPostVersionsSheetState()
     val mutedWordsSheetState = paneScaffoldState.rememberMutedWordsSheetState()
 
     val profileRestrictionDialogState = rememberProfileRestrictionDialogState(
@@ -205,6 +208,11 @@ internal fun PostSearchResults(
                 is PostAction.OfInteraction -> postInteractionSheetState.onInteraction(action)
 
                 is PostAction.OfMore -> postOptionsSheetState.showOptions(action.post)
+
+                is PostAction.OfMetadata -> when (val metadata = action.metadata) {
+                    is PostMetadata.EditHistory -> postVersionsSheetState.show(metadata.postUri)
+                    else -> Unit
+                }
 
                 else -> Unit
             }

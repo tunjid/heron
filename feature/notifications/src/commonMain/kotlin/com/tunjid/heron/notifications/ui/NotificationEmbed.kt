@@ -48,6 +48,7 @@ fun NotificationEmbed(
     onLinkTargetClick: (NotificationItem, LinkTarget) -> Unit,
     onEmbeddedRecordClick: (NotificationItem.OfPost, Record, Post?) -> Unit,
     onQuotedProfileClick: (NotificationItem.OfPost, Post, Profile) -> Unit,
+    onPostInteraction: (NotificationItem.OfPost, PostAction.Options) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val post = item.post
@@ -78,6 +79,7 @@ fun NotificationEmbed(
             onLinkTargetClick,
             onEmbeddedRecordClick,
             onQuotedProfileClick,
+            onPostInteraction,
         ) {
             PostActions { action ->
                 when (action) {
@@ -103,8 +105,11 @@ fun NotificationEmbed(
                         action.post,
                         action.profile,
                     )
+                    is PostAction.Options -> onPostInteraction(
+                        item,
+                        action,
+                    )
                     is PostAction.OfPost,
-                    is PostAction.Options,
                     is PostAction.RecordInteraction,
                     -> Unit
                 }
