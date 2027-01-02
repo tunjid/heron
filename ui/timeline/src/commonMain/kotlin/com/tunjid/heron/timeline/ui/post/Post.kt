@@ -470,6 +470,7 @@ private fun EmbedContent(
         embeddedRecordReference = data.post.record?.embeddedRecordReference,
         externalEmbeddedRecord = data.post.externalEmbeddedRecord,
         postUri = data.post.uri,
+        isMainPost = data.isMainPost,
         isBlurred = data.mediaBlurred,
         canUnblur = data.canUnblurMedia,
         blurIcon = data.appliedLabels.blurredMediaSeverity.icon(),
@@ -478,48 +479,10 @@ private fun EmbedContent(
         presentation = data.presentation,
         sharedElementPrefix = data.sharedElementPrefix,
         paneTransitionScope = data.paneTransitionScope,
+        postActions = data.postActions,
         onUnblurClick = {
             data.hasClickedThroughSensitiveMedia = true
         },
-        onLinkTargetClick = { post, linkTarget ->
-            data.postActions.onPostAction(
-                PostAction.OfLinkTarget(
-                    post = post,
-                    linkTarget = linkTarget,
-                ),
-            )
-        },
-        onPostMediaClick = { media, index, quote ->
-            data.postActions.onPostAction(
-                PostAction.OfMedia(
-                    media = media,
-                    index = index,
-                    post = quote ?: data.post,
-                    isMainPost = quote == null && data.isMainPost,
-                    quotingPostUri = data.post.uri.takeIf { quote != null },
-                ),
-            )
-        },
-        onEmbeddedRecordClick = { record, quote ->
-            data.postActions.onPostAction(
-                PostAction.OfRecord(
-                    record = record,
-                    owningPostUri = quote?.uri ?: data.post.uri,
-                    quotingPostUri = data.post.uri.takeIf { quote != null },
-                ),
-            )
-        },
-        onQuotedProfileClick = { quotedPost, quotedProfile ->
-            data.postActions.onPostAction(
-                PostAction.OfProfile(
-                    profile = quotedProfile,
-                    post = quotedPost,
-                    quotingPostUri = data.post.uri,
-                    clickedElement = PostAction.OfProfile.ClickedElement.Name,
-                ),
-            )
-        },
-        onRecordInteraction = data.postActions::onPostAction,
     )
 }
 

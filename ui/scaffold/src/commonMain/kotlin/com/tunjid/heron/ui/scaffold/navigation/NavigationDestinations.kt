@@ -11,8 +11,10 @@ import com.tunjid.heron.data.core.models.StandardPublication
 import com.tunjid.heron.data.core.models.UrlEncodableModel
 import com.tunjid.heron.data.core.types.ConversationId
 import com.tunjid.heron.data.core.types.GenericUri
+import com.tunjid.heron.data.core.types.PostUri
 import com.tunjid.heron.data.core.types.ProfileId
 import com.tunjid.heron.data.core.types.RecordKey
+import com.tunjid.heron.data.core.types.profileId
 import com.tunjid.heron.data.core.types.recordKey
 import com.tunjid.heron.data.utilities.path
 import com.tunjid.treenav.pop
@@ -93,13 +95,13 @@ fun editProfileDestination(
 )
 
 fun galleryDestination(
-    post: Post,
+    postUri: PostUri,
     media: Embed.Media,
     startIndex: Int,
     sharedElementPrefix: String,
     otherModels: List<UrlEncodableModel> = emptyList(),
 ): NavigationAction.Destination = pathDestination(
-    path = "/profile/${post.author.did.id}/post/${post.uri.recordKey.value}/gallery",
+    path = "/profile/${postUri.profileId().id}/post/${postUri.recordKey.value}/gallery",
     models = buildList {
         add(media)
         addAll(otherModels)

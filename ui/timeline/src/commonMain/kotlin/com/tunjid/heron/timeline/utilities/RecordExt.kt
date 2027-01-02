@@ -89,6 +89,8 @@ fun EmbeddedRecord(
                 editedSinceQuoted = false,
                 appliedLabels = appliedLabels,
                 sharedElementPrefix = sharedElementPrefix,
+                quotingPostUri = null,
+                postActions = postActions,
                 onClick = {
                     postActions.onPostAction(
                         PostAction.OfPost(
@@ -98,45 +100,6 @@ fun EmbeddedRecord(
                         ),
                     )
                 },
-                onEmbeddedRecordClick = { embeddedRecord ->
-                    postActions.onPostAction(
-                        PostAction.OfRecord(
-                            record = embeddedRecord,
-                            owningPostUri = record.uri,
-                            quotingPostUri = null,
-                        ),
-                    )
-                },
-                onLinkTargetClick = { post, linkTarget ->
-                    postActions.onPostAction(
-                        PostAction.OfLinkTarget(
-                            post = post,
-                            linkTarget = linkTarget,
-                        ),
-                    )
-                },
-                onProfileClick = { post, profile ->
-                    postActions.onPostAction(
-                        PostAction.OfProfile(
-                            profile = profile,
-                            post = post,
-                            quotingPostUri = null,
-                            clickedElement = PostAction.OfProfile.ClickedElement.Name,
-                        ),
-                    )
-                },
-                onPostMediaClick = { mediaEmbed, index, post ->
-                    postActions.onPostAction(
-                        PostAction.OfMedia(
-                            isMainPost = false,
-                            media = mediaEmbed,
-                            index = index,
-                            post = post,
-                            quotingPostUri = null,
-                        ),
-                    )
-                },
-                onRecordInteraction = postActions::onPostAction,
             )
             is FeedGenerator -> FeedGenerator(
                 modifier = NonPostRecordModifier,

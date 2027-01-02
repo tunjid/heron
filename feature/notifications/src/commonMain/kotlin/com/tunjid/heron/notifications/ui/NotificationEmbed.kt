@@ -33,6 +33,8 @@ import com.tunjid.heron.data.core.models.Timeline
 import com.tunjid.heron.data.core.models.externalEmbeddedRecord
 import com.tunjid.heron.data.core.models.nativeEmbeddedRecord
 import com.tunjid.heron.notifications.NotificationItem
+import com.tunjid.heron.timeline.ui.PostAction
+import com.tunjid.heron.timeline.ui.PostActions
 import com.tunjid.heron.timeline.ui.post.PostEmbed
 import com.tunjid.heron.ui.PaneTransitionScope
 import com.tunjid.heron.ui.modifiers.ifTrue
@@ -62,6 +64,7 @@ fun NotificationEmbed(
         embeddedRecordReference = post.record?.embeddedRecordReference,
         externalEmbeddedRecord = post.externalEmbeddedRecord,
         postUri = post.uri,
+        isMainPost = false,
         isBlurred = false,
         canUnblur = true,
         blurLabel = "",
@@ -69,36 +72,45 @@ fun NotificationEmbed(
         sharedElementPrefix = item.sharedElementPrefix(),
         appliedLabels = AppliedLabels.Empty,
         paneTransitionScope = paneTransitionScope,
+        postActions = remember(
+            item,
+            onPostMediaClick,
+            onLinkTargetClick,
+            onEmbeddedRecordClick,
+            onQuotedProfileClick,
+        ) {
+            PostActions { action ->
+                when (action) {
+                    is PostAction.OfLinkTarget -> onLinkTargetClick(
+                        item,
+                        action.linkTarget,
+                    )
+                    is PostAction.OfMedia -> onPostMediaClick(
+                        item,
+                        action.media,
+                        action.index,
+                        (post.nativeEmbeddedRecord as? Post)
+                            ?.takeIf { action.quotingPostUri != null },
+                    )
+                    is PostAction.OfRecord -> onEmbeddedRecordClick(
+                        item,
+                        action.record,
+                        (post.nativeEmbeddedRecord as? Post)
+                            ?.takeIf { action.quotingPostUri != null },
+                    )
+                    is PostAction.OfProfile -> onQuotedProfileClick(
+                        item,
+                        action.post,
+                        action.profile,
+                    )
+                    is PostAction.OfPost,
+                    is PostAction.Options,
+                    is PostAction.RecordInteraction,
+                    -> Unit
+                }
+            }
+        },
         onUnblurClick = { },
-        onLinkTargetClick = { _, linkTarget ->
-            onLinkTargetClick(
-                item,
-                linkTarget,
-            )
-        },
-        onPostMediaClick = { media, index, quote ->
-            onPostMediaClick(
-                item,
-                media,
-                index,
-                quote,
-            )
-        },
-        onEmbeddedRecordClick = { record, quote ->
-            onEmbeddedRecordClick(
-                item,
-                record,
-                quote,
-            )
-        },
-        onQuotedProfileClick = { quotedPost, profile ->
-            onQuotedProfileClick(
-                item,
-                quotedPost,
-                profile,
-            )
-        },
-        onRecordInteraction = {},
         presentation = when (post.nativeEmbeddedRecord) {
             is Post -> Timeline.Presentation.Text.WithEmbed
             else -> Timeline.Presentation.Media.Condensed

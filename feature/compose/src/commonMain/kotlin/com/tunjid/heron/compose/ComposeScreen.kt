@@ -569,6 +569,7 @@ private fun EditedPostEmbed(
         embeddedRecordReference = post.record?.embeddedRecordReference,
         externalEmbeddedRecord = post.externalEmbeddedRecord,
         postUri = post.uri,
+        isMainPost = false,
         isBlurred = false,
         canUnblur = true,
         blurLabel = "",
@@ -576,12 +577,8 @@ private fun EditedPostEmbed(
         sharedElementPrefix = NeverMatchedSharedElementPrefix,
         appliedLabels = AppliedLabels.Empty,
         paneTransitionScope = paneTransitionScope,
+        postActions = PostActions.NoOp,
         onUnblurClick = {},
-        onLinkTargetClick = { _, _ -> },
-        onPostMediaClick = { _, _, _ -> },
-        onEmbeddedRecordClick = { _, _ -> },
-        onQuotedProfileClick = { _, _ -> },
-        onRecordInteraction = {},
         presentation = Timeline.Presentation.Text.WithEmbed,
     )
 }

@@ -53,6 +53,7 @@ import com.tunjid.heron.data.core.models.ProfileWithViewerState
 import com.tunjid.heron.data.core.models.Record
 import com.tunjid.heron.data.core.models.StarterPack
 import com.tunjid.heron.data.core.models.Timeline
+import com.tunjid.heron.data.core.types.PostUri
 import com.tunjid.heron.data.core.types.ProfileId
 import com.tunjid.heron.data.core.types.RecordUri
 import com.tunjid.heron.search.RouteQuery
@@ -100,7 +101,7 @@ internal fun GeneralSearchResults(
     onReplyToPost: (post: Post, sharedElementPrefix: String) -> Unit,
     onPostRecordClick: (record: Record, sharedElementPrefix: String) -> Unit,
     onRecordInteraction: (PostAction.RecordInteraction) -> Unit,
-    onMediaClick: (media: Embed.Media, index: Int, post: Post, sharedElementPrefix: String) -> Unit,
+    onMediaClick: (media: Embed.Media, index: Int, postUri: PostUri, sharedElementPrefix: String) -> Unit,
     onNavigate: (NavigationAction.Destination) -> Unit,
     onFeedGeneratorClick: (FeedGenerator, String) -> Unit,
     onStarterPackClick: (StarterPack, String) -> Unit,

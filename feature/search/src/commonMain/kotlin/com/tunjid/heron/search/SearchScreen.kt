@@ -38,6 +38,7 @@ import com.tunjid.heron.data.core.models.Timeline
 import com.tunjid.heron.data.core.models.Trend
 import com.tunjid.heron.data.core.models.destinationPath
 import com.tunjid.heron.data.core.models.path
+import com.tunjid.heron.data.core.types.PostUri
 import com.tunjid.heron.data.utilities.path
 import com.tunjid.heron.search.ui.searchresults.AutoCompleteProfileSearchResults
 import com.tunjid.heron.search.ui.searchresults.GeneralSearchResults
@@ -215,10 +216,10 @@ internal fun SearchScreen(
         }
     }
     val onMediaClick = remember(navigateTo) {
-        { media: Embed.Media, index: Int, post: Post, sharedElementPrefix: String ->
+        { media: Embed.Media, index: Int, postUri: PostUri, sharedElementPrefix: String ->
             navigateTo(
                 galleryDestination(
-                    post = post,
+                    postUri = postUri,
                     media = media,
                     startIndex = index,
                     sharedElementPrefix = sharedElementPrefix,

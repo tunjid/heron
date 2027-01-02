@@ -70,7 +70,7 @@ sealed interface PostAction {
     data class OfMedia(
         val media: Embed.Media,
         val index: Int,
-        val post: Post,
+        val postUri: PostUri,
         val isMainPost: Boolean,
         val quotingPostUri: PostUri?,
     ) : PostAction

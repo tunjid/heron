@@ -43,18 +43,17 @@ import androidx.compose.ui.unit.dp
 import com.tunjid.heron.data.core.models.AppliedLabels
 import com.tunjid.heron.data.core.models.Embed
 import com.tunjid.heron.data.core.models.ExternalEmbed
-import com.tunjid.heron.data.core.models.LinkTarget
 import com.tunjid.heron.data.core.models.MediaList
 import com.tunjid.heron.data.core.models.Post
-import com.tunjid.heron.data.core.models.Profile
-import com.tunjid.heron.data.core.models.Record
 import com.tunjid.heron.data.core.models.Timeline
 import com.tunjid.heron.data.core.models.UnknownEmbed
 import com.tunjid.heron.data.core.models.Video
 import com.tunjid.heron.data.core.models.externalEmbeddedRecord
+import com.tunjid.heron.data.core.types.PostUri
 import com.tunjid.heron.media.images.AsyncImage
 import com.tunjid.heron.media.images.ImageArgs
 import com.tunjid.heron.timeline.ui.PostAction
+import com.tunjid.heron.timeline.ui.PostActions
 import com.tunjid.heron.timeline.ui.post.PostExternalEmbed
 import com.tunjid.heron.timeline.ui.post.PostHeadline
 import com.tunjid.heron.timeline.ui.post.PostMedia
@@ -80,18 +79,36 @@ internal fun QuotedPost(
     sharedElementPrefix: String,
     appliedLabels: AppliedLabels,
     paneTransitionScope: PaneTransitionScope,
+    quotingPostUri: PostUri?,
+    postActions: PostActions,
     onClick: () -> Unit,
-    onEmbeddedRecordClick: (Record) -> Unit,
-    onLinkTargetClick: (Post, LinkTarget) -> Unit,
-    onProfileClick: (Post, Profile) -> Unit,
-    onPostMediaClick: (Embed.Media, Int, Post) -> Unit,
-    onRecordInteraction: (PostAction.RecordInteraction) -> Unit,
     modifier: Modifier = Modifier,
 ) = with(paneTransitionScope) {
     val author = quotedPost.author
     var hasClickedThroughSensitiveMedia by rememberSaveable { mutableStateOf(false) }
     val mediaBlurred = appliedLabels.shouldBlurMedia && !hasClickedThroughSensitiveMedia
     val canUnblurMedia = appliedLabels.shouldBlurMedia
+    val onAuthorClick: () -> Unit = {
+        postActions.onPostAction(
+            PostAction.OfProfile(
+                profile = author,
+                post = quotedPost,
+                quotingPostUri = quotingPostUri,
+                clickedElement = PostAction.OfProfile.ClickedElement.Name,
+            ),
+        )
+    }
+    val onMediaClick: (Embed.Media, Int) -> Unit = { media, index ->
+        postActions.onPostAction(
+            PostAction.OfMedia(
+                media = media,
+                index = index,
+                postUri = quotedPost.uri,
+                isMainPost = false,
+                quotingPostUri = quotingPostUri,
+            ),
+        )
+    }
     Box(
         modifier = modifier,
     ) {
@@ -115,9 +132,7 @@ internal fun QuotedPost(
                     AsyncImage(
                         modifier = Modifier
                             .fillParentAxisIfFixedOrWrap()
-                            .clickable {
-                                onProfileClick(quotedPost, author)
-                            },
+                            .clickable(onClick = onAuthorClick),
                         args = ImageArgs(
                             url = author.avatar?.uri,
                             contentDescription = author.displayName ?: author.handle.id,
@@ -135,9 +150,7 @@ internal fun QuotedPost(
                     sharedElementPrefix = sharedElementPrefix,
                     paneTransitionScope = paneTransitionScope,
                     onPostClick = onClick,
-                    onAuthorClick = {
-                        onProfileClick(quotedPost, author)
-                    },
+                    onAuthorClick = onAuthorClick,
                 )
             }
             Spacer(Modifier.height(2.dp))
@@ -148,7 +161,14 @@ internal fun QuotedPost(
                 maxLines = 3,
                 modifier = Modifier,
                 onClick = onClick,
-                onLinkTargetClick = onLinkTargetClick,
+                onLinkTargetClick = { post, linkTarget ->
+                    postActions.onPostAction(
+                        PostAction.OfLinkTarget(
+                            post = post,
+                            linkTarget = linkTarget,
+                        ),
+                    )
+                },
             )
 
             Spacer(Modifier.height(8.dp))
@@ -177,8 +197,16 @@ internal fun QuotedPost(
                         onUriClick = { uri ->
                             uriHandler.openUri(uri.uri)
                         },
-                        onRecordClick = onEmbeddedRecordClick,
-                        onRecordInteraction = onRecordInteraction,
+                        onRecordClick = { record ->
+                            postActions.onPostAction(
+                                PostAction.OfRecord(
+                                    record = record,
+                                    owningPostUri = quotedPost.uri,
+                                    quotingPostUri = quotingPostUri,
+                                ),
+                            )
+                        },
+                        onRecordInteraction = postActions::onPostAction,
                     )
 
                     is MediaList -> PostMedia(
@@ -192,7 +220,7 @@ internal fun QuotedPost(
                         matchHeightConstraintsFirst = true,
                         paneTransitionScope = paneTransitionScope,
                         onMediaClick = { index ->
-                            onPostMediaClick(embed, index, quotedPost)
+                            onMediaClick(embed, index)
                         },
                         // Quotes are exclusively in blog view types
                         presentation = Timeline.Presentation.Text.WithEmbed,
@@ -212,7 +240,7 @@ internal fun QuotedPost(
                         // Quote videos only show in text and embeds
                         presentation = Timeline.Presentation.Text.WithEmbed,
                         onClick = {
-                            onPostMediaClick(embed, 0, quotedPost)
+                            onMediaClick(embed, 0)
                         },
                     )
 

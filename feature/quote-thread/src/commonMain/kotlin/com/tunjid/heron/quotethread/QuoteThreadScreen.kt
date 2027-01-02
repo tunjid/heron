@@ -299,14 +299,14 @@ internal fun QuoteThreadScreen(
                                         is PostAction.OfMedia -> {
                                             navigateTo(
                                                 galleryDestination(
-                                                    post = action.post,
+                                                    postUri = action.postUri,
                                                     media = action.media,
                                                     startIndex = action.index,
                                                     sharedElementPrefix = state.sharedElementPrefix.withEmbeddingPostUriPrefix(
                                                         embeddingPostUri = action.quotingPostUri,
                                                     ),
                                                     otherModels = when {
-                                                        action.isMainPost && action.post.uri == state.anchorPost?.uri -> buildList {
+                                                        action.isMainPost && action.postUri == state.anchorPost?.uri -> buildList {
                                                             state.source?.let(::add)
                                                             state.referringTimelineCursors?.let(::add)
                                                         }

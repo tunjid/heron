@@ -38,10 +38,8 @@ import com.tunjid.heron.data.core.models.ExternalEmbed
 import com.tunjid.heron.data.core.models.FeedGenerator
 import com.tunjid.heron.data.core.models.FeedList
 import com.tunjid.heron.data.core.models.Labeler
-import com.tunjid.heron.data.core.models.LinkTarget
 import com.tunjid.heron.data.core.models.MediaList
 import com.tunjid.heron.data.core.models.Post
-import com.tunjid.heron.data.core.models.Profile
 import com.tunjid.heron.data.core.models.Record
 import com.tunjid.heron.data.core.models.StarterPack
 import com.tunjid.heron.data.core.models.Timeline
@@ -49,6 +47,7 @@ import com.tunjid.heron.data.core.models.UnknownEmbed
 import com.tunjid.heron.data.core.models.Video
 import com.tunjid.heron.data.core.types.PostUri
 import com.tunjid.heron.timeline.ui.PostAction
+import com.tunjid.heron.timeline.ui.PostActions
 import com.tunjid.heron.timeline.ui.feed.FeedGenerator
 import com.tunjid.heron.timeline.ui.label.Labeler
 import com.tunjid.heron.timeline.ui.list.FeedList
@@ -76,6 +75,7 @@ fun PostEmbed(
     embeddedRecordReference: Record.Reference?,
     externalEmbeddedRecord: Record.Embeddable.External?,
     postUri: PostUri,
+    isMainPost: Boolean,
     isBlurred: Boolean,
     canUnblur: Boolean,
     blurLabel: String,
@@ -83,16 +83,32 @@ fun PostEmbed(
     sharedElementPrefix: String,
     appliedLabels: AppliedLabels,
     paneTransitionScope: PaneTransitionScope,
+    postActions: PostActions,
     onUnblurClick: () -> Unit,
-    onLinkTargetClick: (Post, LinkTarget) -> Unit,
-    onPostMediaClick: (media: Embed.Media, index: Int, quote: Post?) -> Unit,
-    onEmbeddedRecordClick: (record: Record, quote: Post?) -> Unit,
-    onQuotedProfileClick: (Post, Profile) -> Unit,
-    onRecordInteraction: (PostAction.RecordInteraction) -> Unit,
     presentation: Timeline.Presentation,
     modifier: Modifier = Modifier,
 ) {
     val uriHandler = LocalUriHandler.current
+    val onMediaClick: (Embed.Media, Int) -> Unit = { media, index ->
+        postActions.onPostAction(
+            PostAction.OfMedia(
+                media = media,
+                index = index,
+                postUri = postUri,
+                isMainPost = isMainPost,
+                quotingPostUri = null,
+            ),
+        )
+    }
+    val onRecordClick: (Record) -> Unit = { record ->
+        postActions.onPostAction(
+            PostAction.OfRecord(
+                record = record,
+                owningPostUri = postUri,
+                quotingPostUri = null,
+            ),
+        )
+    }
     SensitiveContentBox(
         modifier = modifier,
         isBlurred = isBlurred,
@@ -118,13 +134,8 @@ fun PostEmbed(
                     onUriClick = { uri ->
                         uriHandler.openUri(uri.uri)
                     },
-                    onRecordClick = { record ->
-                        onEmbeddedRecordClick(
-                            record,
-                            null,
-                        )
-                    },
-                    onRecordInteraction = onRecordInteraction,
+                    onRecordClick = onRecordClick,
+                    onRecordInteraction = postActions::onPostAction,
                 )
 
                 is MediaList -> PostMedia(
@@ -138,7 +149,7 @@ fun PostEmbed(
                     isBlurred = isBlurred,
                     matchHeightConstraintsFirst = false,
                     onMediaClick = { index ->
-                        onPostMediaClick(embed, index, null)
+                        onMediaClick(embed, index)
                     },
                 )
                 UnknownEmbed -> UnknownPostPost(onClick = {})
@@ -153,7 +164,7 @@ fun PostEmbed(
                     matchHeightConstraintsFirst = false,
                     presentation = presentation,
                     onClick = {
-                        onPostMediaClick(embed, 0, null)
+                        onMediaClick(embed, 0)
                     },
                 )
 
@@ -202,24 +213,16 @@ fun PostEmbed(
                                 )
                             },
                             paneTransitionScope = paneTransitionScope,
-                            onLinkTargetClick = onLinkTargetClick,
-                            onProfileClick = onQuotedProfileClick,
-                            onPostMediaClick = onPostMediaClick,
+                            quotingPostUri = postUri,
+                            postActions = postActions,
                             onClick = {
-                                onEmbeddedRecordClick(nativeEmbeddedRecord, null)
+                                onRecordClick(nativeEmbeddedRecord)
                             },
-                            onEmbeddedRecordClick = { record ->
-                                onEmbeddedRecordClick(
-                                    record,
-                                    nativeEmbeddedRecord,
-                                )
-                            },
-                            onRecordInteraction = onRecordInteraction,
                         )
                     }
                     is FeedGenerator -> FeatureContainer(
                         onClick = {
-                            onEmbeddedRecordClick(nativeEmbeddedRecord, null)
+                            onRecordClick(nativeEmbeddedRecord)
                         },
                     ) {
                         FeedGenerator(
@@ -233,10 +236,7 @@ fun PostEmbed(
                     }
                     is FeedList -> FeatureContainer(
                         onClick = {
-                            onEmbeddedRecordClick(
-                                nativeEmbeddedRecord,
-                                null,
-                            )
+                            onRecordClick(nativeEmbeddedRecord)
                         },
                     ) {
                         FeedList(
@@ -250,10 +250,7 @@ fun PostEmbed(
                     }
                     is StarterPack -> FeatureContainer(
                         onClick = {
-                            onEmbeddedRecordClick(
-                                nativeEmbeddedRecord,
-                                null,
-                            )
+                            onRecordClick(nativeEmbeddedRecord)
                         },
                     ) {
                         StarterPack(

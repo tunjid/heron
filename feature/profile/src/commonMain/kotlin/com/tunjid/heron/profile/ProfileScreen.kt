@@ -1543,7 +1543,7 @@ private fun ProfileTimeline(
                                         actions(
                                             Action.Navigate.To(
                                                 galleryDestination(
-                                                    post = action.post,
+                                                    postUri = action.postUri,
                                                     media = action.media,
                                                     startIndex = action.index,
                                                     sharedElementPrefix = timelineState.timeline.sharedElementPrefix(

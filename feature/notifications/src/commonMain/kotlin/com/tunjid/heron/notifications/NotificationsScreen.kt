@@ -294,7 +294,7 @@ internal fun NotificationsScreen(
             actions(
                 Action.Navigate.To(
                     galleryDestination(
-                        post = quote ?: item.post,
+                        postUri = (quote ?: item.post).uri,
                         media = media,
                         startIndex = index,
                         sharedElementPrefix = item.sharedElementPrefix().withEmbeddingPostUriPrefix(
