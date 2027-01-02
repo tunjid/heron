@@ -100,7 +100,6 @@ internal class PersistedNavigationStateHolder(
                     isSignedIn = false,
                     isGuest = true,
                 )
-                routeParser.wasInOauthFlow(savedNavigation) -> NavigationState.SignedOut
                 else -> routeParser.parseMultiStackNav(
                     navigation = savedNavigation,
                     isSignedIn = true,
@@ -195,26 +194,25 @@ internal fun RouteParser.parseMultiStackNav(
         isSignedIn || isGuest -> NavigationState.SignedIn
         else -> NavigationState.SignedOut
     }
-    // Saved stacks are matched to the template's by their root route, not their position,
-    // so stacks can be added, removed or reordered between app versions.
-    val savedStacks = navigation.backStacks.map(::parseRoutes)
-    val rootIdsToSavedRoutes = savedStacks
-        .filter(List<Route>::isNotEmpty)
-        .associateBy { it.first().id }
-    val activeRootId = savedStacks
-        .getOrNull(navigation.activeNav)
-        ?.firstOrNull()
-        ?.id
-
-    val restored = templateNav.copy(
-        currentIndex = templateNav.stacks
-            .indexOfFirst { it.children.first().id == activeRootId }
-            .coerceAtLeast(0),
-        stacks = templateNav.stacks.map { stackNav ->
-            when (val savedRoutes = rootIdsToSavedRoutes[stackNav.children.first().id]) {
-                null -> stackNav
-                else -> stackNav.copy(children = savedRoutes)
+    val savedStacks = navigation.backStacks.map { routes ->
+        routes.map { route -> parse(pathAndQueries = route) ?: unknownRoute() }
+    }
+    // Match by root route; positions shift when stacks are added or reordered between versions.
+    val restored = templateNav.stacks.foldIndexed(
+        initial = MultiStackNav(
+            name = templateNav.name,
+        ),
+        operation = { index, multiStackNav, stackNav ->
+            val savedIndex = savedStacks.indexOfFirst { savedRoutes ->
+                savedRoutes.firstOrNull()?.id == stackNav.children.first().id
             }
+            multiStackNav.copy(
+                currentIndex = if (savedIndex == navigation.activeNav) index
+                else multiStackNav.currentIndex,
+                stacks = multiStackNav.stacks +
+                    if (savedIndex < 0) stackNav
+                    else stackNav.copy(children = savedStacks[savedIndex]),
+            )
         },
     )
 
@@ -222,20 +220,6 @@ internal fun RouteParser.parseMultiStackNav(
     return if (restored.current?.id == AppStack.Auth.rootRoute.id) NavigationState.SignedIn
     else restored
 }
-
-private fun RouteParser.parseRoutes(
-    pathsAndQueries: List<String>,
-): List<Route> = pathsAndQueries.map { parse(pathAndQueries = it) ?: unknownRoute() }
-
-// The OAuth callback replaces the root of whichever stack received it, so it matches no stack.
-internal fun RouteParser.wasInOauthFlow(
-    navigation: SavedState.Navigation,
-): Boolean = navigation.backStacks
-    .getOrNull(navigation.activeNav)
-    ?.lastOrNull()
-    ?.let { parse(pathAndQueries = it) }
-    ?.id
-    ?.contains(NavigationState.OAuthUrlPathSegment) == true
 
 private fun MultiStackNav.toSavedState() = SavedState.Navigation(
     activeNav = currentIndex,

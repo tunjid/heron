@@ -7,8 +7,6 @@ import com.tunjid.treenav.strings.routeParserFrom
 import com.tunjid.treenav.strings.urlRouteMatcher
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFalse
-import kotlin.test.assertTrue
 
 class ParseMultiStackNavTest {
 
@@ -369,27 +367,25 @@ class ParseMultiStackNavTest {
     }
 
     @Test
-    fun oauth_flow_is_detected_from_the_active_stack_only() {
-        val backStacks = listOf(
-            listOf("/oauth/callback?code=abc"),
-            listOf("/search"),
+    fun interrupted_oauth_callback_is_not_restored() {
+        val navigation = SavedState.Navigation(
+            activeNav = 0,
+            backStacks = listOf(
+                listOf("/oauth/callback?code=abc"),
+                listOf("/search"),
+                listOf("/messages"),
+                listOf("/notifications"),
+            ),
         )
 
-        assertTrue(
-            routeParser.wasInOauthFlow(
-                navigation = SavedState.Navigation(
-                    activeNav = 0,
-                    backStacks = backStacks,
-                ),
-            ),
+        val result = routeParser.parseMultiStackNav(
+            navigation = navigation,
+            isSignedIn = true,
         )
-        assertFalse(
-            routeParser.wasInOauthFlow(
-                navigation = SavedState.Navigation(
-                    activeNav = 1,
-                    backStacks = backStacks,
-                ),
-            ),
+
+        assertEquals(
+            expected = NavigationState.SignedIn,
+            actual = result,
         )
     }
 
